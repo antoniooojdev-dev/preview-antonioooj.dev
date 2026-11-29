@@ -146,6 +146,18 @@ export const scriptsFivem: ScriptFivem[] = [
     datos: [{ v: "100%", l: "personalizable" }],
   },
   {
+    id: "pausemenu",
+    nombre: "Pause menu",
+    recurso: "antoniooojdev_pausemenu",
+    icono: "pause",
+    categoria: "Interfaz",
+    estado: "desarrollo",
+    resumen: "Menú de pausa propio en lugar del de GTA: mapa, ajustes, ficha del personaje y accesos del servidor con tu diseño.",
+    claves: ["Sustituye el ESC de GTA", "Ficha del personaje y su dinero", "Mapa, ajustes y salir del servidor"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    datos: [{ v: "ESC", l: "con tu diseño" }],
+  },
+  {
     id: "rascas",
     nombre: "Rascas",
     recurso: "antoniooojdev_rascas",

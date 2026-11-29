@@ -70,6 +70,26 @@ export const fivem: Record<string, Trad> = {
   "Enlaces a Discord, tienda y redes": { en: "Links to Discord, the store and socials", pt: "Links para o Discord, a loja e as redes" },
   "Logo, colores y textos desde la config": { en: "Logo, colours and texts from the config", pt: "Logo, cores e textos pela config" },
 
+  // ── Pause menu ──
+  "Pause menu": { en: "Pause menu", pt: "Menu de pausa" },
+  "Menú de pausa propio en lugar del de GTA: mapa, ajustes, ficha del personaje y accesos del servidor con tu diseño.": {
+    en: "A custom pause menu instead of GTA's: map, settings, character profile and server shortcuts with your design.",
+    pt: "Menu de pausa próprio no lugar do do GTA: mapa, configurações, ficha do personagem e atalhos do servidor com o seu design.",
+  },
+  "Sustituye el ESC de GTA": { en: "Replaces GTA's ESC menu", pt: "Substitui o ESC do GTA" },
+  "Ficha del personaje y su dinero": { en: "Character profile and money", pt: "Ficha do personagem e seu dinheiro" },
+  "Mapa, ajustes y salir del servidor": { en: "Map, settings and leaving the server", pt: "Mapa, configurações e sair do servidor" },
+  "con tu diseño": { en: "with your design", pt: "com o seu design" },
+  "Un menú de pausa propio que sustituye al de GTA al pulsar ESC: todo lo del servidor a mano y con la imagen de tu servidor.": {
+    en: "A custom pause menu that replaces GTA's when you press ESC: everything about the server to hand, with your server's look.",
+    pt: "Um menu de pausa próprio que substitui o do GTA ao apertar ESC: tudo do servidor à mão e com a cara do seu servidor.",
+  },
+  "Se abre con ESC en lugar del menú de GTA": { en: "Opens with ESC instead of GTA's menu", pt: "Abre com ESC no lugar do menu do GTA" },
+  "Ficha del personaje: nombre, trabajo y dinero": { en: "Character profile: name, job and money", pt: "Ficha do personagem: nome, trabalho e dinheiro" },
+  "Mapa, ajustes y teclas del juego a un clic": { en: "Map, settings and game keys one click away", pt: "Mapa, configurações e teclas do jogo a um clique" },
+  "Noticias, normas y enlaces del servidor": { en: "Server news, rules and links", pt: "Notícias, regras e links do servidor" },
+  "Botón para salir del servidor con confirmación": { en: "Button to leave the server, with confirmation", pt: "Botão para sair do servidor com confirmação" },
+
   // ── Rascas ──
   Rascas: { en: "Scratch cards", pt: "Raspadinhas" },
   "Boletos de rasca y gana que se compran en las tiendas y se rascan con el ratón, con premios configurables.": {

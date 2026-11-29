@@ -162,7 +162,10 @@ const resmon = detail.incluye.map((x, i) => ({
         </div>
 
         <div class="fx-cat-bar">
-          <div class="fx-filtro" role="group" aria-label="Filtrar por categoría">
+          <div class="fx-filtro" role="group" aria-label="Filtrar por categoría" data-filtro-grupo>
+            <!-- píldoras que se deslizan entre botones: la rellena marca el elegido, la de borde sigue al ratón -->
+            <span class="fx-filtro__pill" aria-hidden="true"></span>
+            <span class="fx-filtro__fantasma" aria-hidden="true"></span>
             <button type="button" class="fx-filtro__b" aria-pressed="true" data-filtro="">
               Todos <small class="mono">{lista.length}</small>
             </button>
@@ -528,10 +531,44 @@ const resmon = detail.incluye.map((x, i) => ({
       }
       if (vacio) vacio.hidden = n > 0;
     };
+    // píldoras deslizantes: se colocan encima del botón con su posición y tamaño
+    const grupo = catalogo.querySelector<HTMLElement>("[data-filtro-grupo]");
+    const pill = grupo?.querySelector<HTMLElement>(".fx-filtro__pill");
+    const fantasma = grupo?.querySelector<HTMLElement>(".fx-filtro__fantasma");
+    const sobre = (el: HTMLElement, b: HTMLElement) => {
+      el.style.width = `${b.offsetWidth}px`;
+      el.style.height = `${b.offsetHeight}px`;
+      el.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+    };
+    const activo = () => botones.find((x) => x.getAttribute("aria-pressed") === "true") ?? botones[0];
+    const colocar = () => {
+      if (pill && activo()) sobre(pill, activo());
+    };
+    if (grupo && pill && fantasma) {
+      colocar();
+      // la primera colocación sin animar; desde ahí, ya desliza
+      requestAnimationFrame(() => grupo.classList.add("is-anim"));
+      new ResizeObserver(colocar).observe(grupo);
+      window.addEventListener("aj:idioma", () => requestAnimationFrame(colocar));
+      botones.forEach((b) => {
+        b.addEventListener("pointerenter", () => {
+          sobre(fantasma, b);
+          fantasma.classList.toggle("is-on", b !== activo());
+        });
+        b.addEventListener("focus", () => {
+          sobre(fantasma, b);
+          fantasma.classList.toggle("is-on", b !== activo());
+        });
+      });
+      grupo.addEventListener("pointerleave", () => fantasma.classList.remove("is-on"));
+      grupo.addEventListener("focusout", () => fantasma.classList.remove("is-on"));
+    }
     botones.forEach((b) =>
       b.addEventListener("click", () => {
         filtro = b.dataset.filtro ?? "";
         botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        colocar();
+        fantasma?.classList.remove("is-on");
         aplicar();
       }),
     );
@@ -1014,6 +1051,64 @@ const resmon = detail.incluye.map((x, i) => ({
     background: var(--fg);
     border-color: var(--fg);
     color: var(--bg);
+  }
+  /* píldoras deslizantes (las mueve el script; sin JS se queda el fondo de arriba) */
+  .fx-filtro {
+    position: relative;
+    isolation: isolate;
+  }
+  .fx-filtro__pill,
+  .fx-filtro__fantasma {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    border-radius: 99px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .fx-filtro__pill {
+    background: var(--fg);
+    box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--acc) 80%, transparent);
+  }
+  .fx-filtro__fantasma {
+    border: 1px solid var(--fg);
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    scale: 0.92;
+  }
+  .fx-filtro.is-anim .fx-filtro__pill {
+    opacity: 1;
+    transition:
+      transform 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+      width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
+      height 0.5s ease;
+  }
+  .fx-filtro.is-anim .fx-filtro__fantasma {
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.32s ease,
+      opacity 0.2s ease,
+      scale 0.25s ease;
+  }
+  .fx-filtro__fantasma.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+  .fx-filtro.is-anim .fx-filtro__b[aria-pressed="true"] {
+    background: transparent;
+  }
+  .fx-filtro.is-anim .fx-filtro__b:hover {
+    border-color: transparent;
+  }
+  .fx-filtro.is-anim .fx-filtro__b[aria-pressed="true"]:hover {
+    border-color: var(--fg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fx-filtro.is-anim .fx-filtro__pill,
+    .fx-filtro.is-anim .fx-filtro__fantasma {
+      transition: opacity 0.2s ease;
+    }
   }
   .fx-buscar {
     display: flex;
