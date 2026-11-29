@@ -73,7 +73,7 @@ function ticketMessageExtra(t, type, { claimedName = null, icono = null } = {}) 
       [
         `👤 **SOLICITANTE** · <@${t.ownerId}>`,
         `🕒 **ABIERTO** · ${discordTime(t.openedAt, "f")} (${discordTime(t.openedAt)})`,
-        `📌 **ESTADO** · ${claimedName ? `🙋 Atendido por **${claimedName}**` : "⏳ Pendiente de un encargado"}`,
+        `📌 **ESTADO** · ${claimedName ? `🙋 Atendido por ${t.claimedBy ? `<@${t.claimedBy}>` : `**${claimedName}**`}` : "⏳ Pendiente de un encargado"}`,
       ].join("\n"),
       "---",
       t.answers.map((a, i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${a.name.toLocaleUpperCase("es-ES")}**\n${cita(a.value)}`).join("\n\n"),
@@ -364,6 +364,12 @@ async function close(interaction) {
   setTimeout(() => channel.delete("Ticket cerrado").catch(() => {}), 5000);
 }
 
+/** De qué trata el ticket: la respuesta «Asunto» del formulario o, si no la tiene, la primera */
+const asuntoDe = (ticket) => {
+  const a = ticket.answers?.find((x) => /^asunto$/i.test(x.name)) ?? ticket.answers?.[0];
+  return (a?.value ?? "—").slice(0, 900);
+};
+
 /** Cierre en un servidor extra: transcripción HTML al registro y al privado, con el logo y el enlace a los tickets */
 async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
   const { channel, member, guild, client } = interaction;
@@ -384,7 +390,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
     ticket,
     tipo: type,
     numero,
-    motivo: reason,
+    asunto: asuntoDe(ticket),
     abiertoPor,
     atendidoPor,
     cerradoPor: member.displayName,
@@ -424,14 +430,16 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
         box([
           icono ? withThumb(icono, ...cabecera) : cabecera,
           "===",
+          // mismo formato que las normas: número en casilla, título en negrita y texto normal debajo
           [
-            `🏠 **SERVIDOR** · ${g.nombre ?? guild.name}`,
-            `🕒 **ABIERTO** · ${discordTime(ticket.openedAt, "f")}`,
-            `🙋 **ATENDIDO POR** · ${atendidoPor ?? "el equipo"}`,
-            `🔒 **CERRADO POR** · ${member.displayName}`,
-          ].join("\n"),
-          "---",
-          `**📝 MOTIVO**\n> ${reason.replace(/\n/g, "\n> ")}`,
+            ["🌐", "Servidor", g.nombre ?? guild.name],
+            ["🕒", "Abierto", `${discordTime(ticket.openedAt, "f")} · ${discordTime(ticket.openedAt)}`],
+            ["🙋", "Atendido por", ticket.claimedBy ? `<@${ticket.claimedBy}>` : "El equipo"],
+            ["🔒", "Cerrado por", `<@${member.id}>`],
+            ["📝", "Asunto", asuntoDe(ticket)],
+          ]
+            .map(([emoji, t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${emoji} ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
+            .join("\n\n"),
           "===",
           "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
         ], g.tema.color),
