@@ -40,6 +40,19 @@ export const servidores = {
     // y de los avisos; los botones verdes pasan a grises oscuros
     tema: { color: 0xfad97f, botones: "oscuros" },
     modulos: ["verificacion", "tickets"],
+    // normas del recuadro de 【📕】reglas (título, texto). Editables: npm run paneles-extra para aplicarlas
+    normas: [
+      ["Respeto", "Fuera del rol (OOC) se trata a todos con respeto. Insultos, acoso o discriminación = sanción directa."],
+      ["Rol serio", "Se interpreta un personaje creíble y coherente. Trollear o romper el rol sin motivo es **antirol**."],
+      ["Metagaming", "Usar dentro del rol información sacada de fuera (streams, Discord, llamadas) está prohibido."],
+      ["Powergaming", "No se fuerzan acciones imposibles ni se obliga a otros a un rol sin darles opción de responder."],
+      ["VDM y RDM", "Atropellar o matar sin un motivo de rol previo y suficiente está prohibido."],
+      ["Valorar la vida", "El personaje teme por su vida ante armas o desventaja. Tras morir se olvida lo ocurrido (PK); el **CK** solo con aprobación por ticket."],
+      ["Zonas seguras", "Hospitales, comisarías y puntos de aparición no son lugar para delitos ni secuestros."],
+      ["Desconectarse en rol", "Salir del servidor para evitar un arresto, un robo o cualquier rol en curso está prohibido."],
+      ["Bugs y trampas", "Hacks, mods con ventaja o aprovechar bugs = ban. Los fallos se reportan por ticket."],
+      ["Staff", "Las decisiones del staff se respetan en el momento. Si no estás de acuerdo, se apela por ticket, nunca en público."],
+    ],
     channels: {
       rules: "845710323516571689", // 【📕】reglas: debajo va el botón de aceptarlas
       verificacion: "932729618576834630", // 【✔】verificación

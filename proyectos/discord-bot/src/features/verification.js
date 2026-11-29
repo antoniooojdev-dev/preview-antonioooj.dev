@@ -5,7 +5,8 @@
 // enseña en respuestas que solo ve quien pulsa.
 
 import { ButtonStyle } from "discord.js";
-import { box, btn, etiqueta, h1, h3, linkBtn, row, v2, v2Ephemeral } from "../lib/ui.js";
+import { box, btn, etiqueta, h1, h3, linkBtn, MAYUS, row, v2, v2Ephemeral } from "../lib/ui.js";
+import { extra } from "../servidores.js";
 import config, { de } from "../config.js";
 import { db, save } from "../lib/store.js";
 import { sendLog } from "../lib/logger.js";
@@ -42,14 +43,18 @@ export function panelMessage(guildId) {
   );
 }
 
-/** Botón de aceptar las normas para servidores extra: va debajo de sus reglas, que ya están escritas */
+/** Normas de un servidor extra (src/servidores.js → normas) con el botón de aceptarlas debajo */
 export function normasMessage(guildId) {
   const { nombre, tema } = de(guildId);
+  const normas = extra(guildId)?.normas ?? [];
   return v2(
     box([
       nombre && etiqueta(nombre),
-      h3("Normas", "📜"),
-      `Para entrar a${nombre ? ` **${nombre}**` : "l servidor"} hace falta **leer las normas** de este canal y confirmarlo con el botón.`,
+      h1("Normas", "📜"),
+      `Para entrar a${nombre ? ` **${nombre}**` : "l servidor"} hace falta **leerlas** y confirmarlo con el botón de abajo.`,
+      "===",
+      normas.length && normas.map(([t, d], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${MAYUS(t)}**\n${d}`).join("\n\n"),
+      normas.length && "===",
       "-# Rolear en la ciudad implica conocerlas: no saberlas __no exime__ de una sanción.",
       "-# Después, el último paso es el botón de verificación.",
     ], tema.color),

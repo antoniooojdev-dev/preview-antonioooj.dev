@@ -29,17 +29,19 @@ const tiposDe = (guildId) => de(guildId).ticketTypes;
 /** Mensaje del panel con el menú de tipos de ticket */
 export function panelMessage(guildId) {
   const ticketTypes = tiposDe(guildId);
-  const { nombre, tema } = de(guildId);
+  const { nombre, tema, extra: esExtra } = de(guildId);
+  // servidores extra: más aire (línea en blanco entre tipos y separadores grandes)
+  const corte = esExtra ? "===" : "---";
   return v2(
     box([
       nombre && etiqueta(nombre),
       h1("Soporte"),
       "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
-      "---",
+      corte,
       Object.values(ticketTypes)
         .map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.emoji} **${t.label.toLocaleUpperCase("es-ES")}**\n-# ${t.desc}`)
-        .join("\n"),
-      "---",
+        .join(esExtra ? "\n\n" : "\n"),
+      corte,
       "-# **Un ticket a la vez**  ·  al cerrarlo, la conversación llega por privado  ·  el equipo __nunca__ pide pagos ni contraseñas fuera de un ticket",
     ], tema.color),
     // el menú va debajo, fuera del recuadro (como el botón de las normas)
