@@ -27,9 +27,11 @@ const medios: Medio[] = [...yt, ...p.modulos.flatMap((m) => [
 ])];
 // el visor empieza por el primer vídeo de verdad (YouTube o .webm)
 const primero = Math.max(0, medios.findIndex((m) => m.tipo === "yt" || m.tipo === "video"));
-// con imagen de presentación (promo), esa va delante y el primer vídeo justo después
-const promo: Medio[] = p.promo ? [{ tipo: "img", src: p.promo.src, t: p.promo.t, mod: p.titulo }] : [];
-const ordenados = [...promo, ...medios.slice(primero), ...medios.slice(0, primero)];
+// con imagen de presentación (promo), el visor solo lleva esa imagen y el primer vídeo
+const primerVideo = medios.find((m) => m.tipo === "yt" || m.tipo === "video");
+const ordenados: Medio[] = p.promo
+  ? [{ tipo: "img", src: p.promo.src, t: p.promo.t, mod: p.titulo }, ...(primerVideo ? [primerVideo] : [])]
+  : [...medios.slice(primero), ...medios.slice(0, primero)];
 ---
 
 <BaseLayout
@@ -162,7 +164,9 @@ const ordenados = [...promo, ...medios.slice(primero), ...medios.slice(0, primer
             <article class="pf-mod" id={`mod-${m.id}`} data-rv>
               <div class="pf-mod__media">
                 <div class="pf-marco pf-marco--s">
-                  {m.video ? (
+                  {m.imagen ? (
+                    <img class="pf-mod__img" src={m.imagen} alt={m.nombre} loading="lazy" />
+                  ) : m.video ? (
                     <video class="pf-mod__vid" src={m.video} poster={m.poster} muted loop playsinline preload="none" data-auto></video>
                   ) : m.galeria.length ? (
                     <div class="pf-mod__cap">
@@ -261,7 +265,7 @@ const ordenados = [...promo, ...medios.slice(primero), ...medios.slice(0, primer
           <h2 class="pf-h2">También te puede interesar</h2>
         </header>
         <!-- el resto del catálogo de /servicios/fivem, con las mismas tarjetas e imágenes -->
-        <TarjetasScripts />
+        <TarjetasScripts compactas />
       </section>
     </div>
 
@@ -725,6 +729,7 @@ const ordenados = [...promo, ...medios.slice(primero), ...medios.slice(0, primer
   .pf-mods { display: grid; gap: var(--space-9); }
   .pf-mod { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; scroll-margin-top: calc(var(--header-h) + var(--space-5)); }
   .pf-mod:nth-child(even) .pf-mod__media { order: 2; }
+  .pf-mod__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 15px; background: #0b0b0b; }
   .pf-mod__vid { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 15px; background: #0b0b0b; }
   .pf-mod__n { margin: 0 0 var(--space-3); font-size: var(--fs-xs); color: var(--fg-subtle); }
   .pf-mod h3 { margin: 0; font-size: clamp(1.6rem, 1rem + 1.6vw, 2.4rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }

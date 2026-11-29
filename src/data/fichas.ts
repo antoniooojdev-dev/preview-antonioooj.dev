@@ -10,6 +10,8 @@ export interface FichaModulo {
   /** vídeo del módulo (.webm en public/); vacío = hueco «vídeo en grabación» */
   video: string;
   poster?: string;
+  /** imagen fija para el bloque del módulo en lugar de su vídeo (el vídeo sigue en el visor de arriba) */
+  imagen?: string;
   galeria: { src: string; t: string }[];
 }
 
@@ -45,7 +47,7 @@ export interface Ficha {
   modulosSub: string;
   /** recorrido completo en YouTube: primero en el visor (portada + play) */
   youtube?: { id: string; portada: string; t: string };
-  /** imagen de presentación: lo primero que sale en el visor al entrar (antes que los vídeos) */
+  /** imagen de presentación: con ella, el visor de arriba solo enseña esta imagen y el primer vídeo */
   promo?: { src: string; t: string };
   modulos: FichaModulo[];
   docs: DocSeccion[];

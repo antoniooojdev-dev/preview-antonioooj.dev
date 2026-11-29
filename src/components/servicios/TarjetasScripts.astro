@@ -9,6 +9,8 @@ interface Props {
   actual?: string;
   /** clase extra para la animación de aparición de cada ficha (data-rv, data-reveal…) */
   rv?: string;
+  /** tarjetas sin descripción ni características */
+  compactas?: boolean;
 }
 const actual = Astro.props.actual ?? Astro.url.pathname.replace(/\/$/, "").split("/").pop();
 // mismo orden que el catálogo: disponibles primero (los nuevos delante), luego en desarrollo
@@ -20,7 +22,7 @@ const otros = scriptsFivem
 <ul role="list" class="tss">
   {otros.map((s, i) => (
     <li style={`--i:${i}`} {...(Astro.props.rv ? { [Astro.props.rv]: "" } : {})}>
-      <TarjetaScript s={s} />
+      <TarjetaScript s={s} compacta={Astro.props.compactas} />
     </li>
   ))}
 </ul>

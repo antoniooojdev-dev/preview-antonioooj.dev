@@ -8,8 +8,10 @@ import { bandas } from "@/data/bandas";
 
 interface Props {
   s: ScriptFivem;
+  /** sin la descripción ni las tres características (las de «También te puede interesar») */
+  compacta?: boolean;
 }
-const { s } = Astro.props;
+const { s, compacta = false } = Astro.props;
 
 // precio de los que se venden en Tebex (los demás enseñan «disponible» o «próximamente»)
 const precios: Record<string, { precio: number; antes?: number; descuento?: number }> = {
@@ -48,14 +50,18 @@ const idiomas = ["ES", "EN"];
       </span>
     </span>
     <span class="tsc__t">{s.nombre}</span>
-    <span class="tsc__r">{s.resumen}</span>
-    <span class="tsc__claves">
-      {s.claves.map((k) => (
-        <span>
-          <Icono nombre={dev ? "hourglass" : "check"} size={13} /> {k}
+    {!compacta && (
+      <>
+        <span class="tsc__r">{s.resumen}</span>
+        <span class="tsc__claves">
+          {s.claves.map((k) => (
+            <span>
+              <Icono nombre={dev ? "hourglass" : "check"} size={13} /> {k}
+            </span>
+          ))}
         </span>
-      ))}
-    </span>
+      </>
+    )}
     <span class="tsc__pie">
       <span class="tsc__precio">
         {dev ? (
