@@ -19,7 +19,8 @@ import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, ok } from "../lib/embeds.js";
 import { sendLog } from "../lib/logger.js";
-import { box, btn, etiqueta, gallery, h1, h2, row, v2, withThumb } from "../lib/ui.js";
+import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withThumb } from "../lib/ui.js";
+import { incrustarImagenes, transcriptHtml } from "../lib/transcript-html.js";
 
 const pad = (n) => String(n).padStart(4, "0");
 
@@ -317,7 +318,13 @@ async function close(interaction) {
   await interaction.reply({ content: `-# 🔒 Cerrado por ${member} · el canal se borrará en 5 segundos…`, allowedMentions: { parse: [] } });
 
   const type = tiposDe(guild.id)[ticket.type] ?? { label: "Ticket", emoji: "🎫" };
-  const transcript = await buildTranscript(channel);
+  const mensajes = await fetchMessages(channel);
+  const g = de(guild.id);
+
+  // servidores extra: transcripción en HTML y aviso por privado con su diseño
+  if (g.extra) return closeExtra({ interaction, ticket, type, reason, mensajes, g });
+
+  const transcript = buildTranscript(mensajes, channel);
   const fileName = `${ticket.type ?? "ticket"}-${pad(ticket.number)}.txt`;
   const summary = [
     { name: "Ticket", value: `${type.emoji} ${type.label} · #${pad(ticket.number)}`, inline: true },
@@ -357,8 +364,89 @@ async function close(interaction) {
   setTimeout(() => channel.delete("Ticket cerrado").catch(() => {}), 5000);
 }
 
-/** Descarga hasta 1000 mensajes y los convierte en texto plano */
-async function buildTranscript(channel) {
+/** Cierre en un servidor extra: transcripción HTML al registro y al privado, con el logo y el enlace a los tickets */
+async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
+  const { channel, member, guild, client } = interaction;
+  const numero = pad(ticket.number);
+  const icono = iconoDe(guild);
+  const nombreDe = async (id) =>
+    id ? ((await guild.members.fetch(id).catch(() => null))?.displayName ?? (await client.users.fetch(id).catch(() => null))?.username ?? id) : null;
+  const abiertoPor = await nombreDe(ticket.ownerId);
+  const atendidoPor = await nombreDe(ticket.claimedBy);
+
+  const html = transcriptHtml(mensajes, {
+    guild,
+    channel,
+    nombre: g.nombre ?? guild.name,
+    logo: icono,
+    color: g.tema.color,
+    tz: config.timezone,
+    ticket,
+    tipo: type,
+    numero,
+    motivo: reason,
+    abiertoPor,
+    atendidoPor,
+    cerradoPor: member.displayName,
+    incrustadas: await incrustarImagenes(mensajes),
+  });
+  const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: `ticket-${numero}-${ticket.type ?? "ticket"}.html` });
+
+  await sendLog(
+    guild,
+    {
+      title: "🔒 TICKET CERRADO",
+      color: g.tema.color,
+      fields: [
+        { name: "Ticket", value: `${type.emoji} ${type.label} · #${numero}`, inline: true },
+        { name: "Abierto por", value: `<@${ticket.ownerId}>`, inline: true },
+        { name: "Cerrado por", value: member.toString(), inline: true },
+        { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
+        { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
+        { name: "Motivo", value: reason.slice(0, 1024) },
+      ],
+    },
+    [archivo()],
+    "ticketLogs",
+  );
+
+  // copia para el usuario (si tiene los privados abiertos)
+  const panel = g.channels.abrir_ticket;
+  const cabecera = [
+    etiqueta(g.nombre ?? guild.name, `Ticket **#${numero}**`),
+    h1("Ticket cerrado", "🔒"),
+    `${type.emoji} **${type.label}**`,
+  ];
+  const owner = await client.users.fetch(ticket.ownerId).catch(() => null);
+  await owner
+    ?.send({
+      ...v2(
+        box([
+          icono ? withThumb(icono, ...cabecera) : cabecera,
+          "===",
+          [
+            `🏠 **SERVIDOR** · ${g.nombre ?? guild.name}`,
+            `🕒 **ABIERTO** · ${discordTime(ticket.openedAt, "f")}`,
+            `🙋 **ATENDIDO POR** · ${atendidoPor ?? "el equipo"}`,
+            `🔒 **CERRADO POR** · ${member.displayName}`,
+          ].join("\n"),
+          "---",
+          `**📝 MOTIVO**\n> ${reason.replace(/\n/g, "\n> ")}`,
+          "===",
+          "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
+        ], g.tema.color),
+        panel ? row(linkBtn("Abrir otro ticket", `https://discord.com/channels/${guild.id}/${panel}`, "📩")) : [],
+      ),
+      files: [archivo()],
+      allowedMentions: { parse: [] },
+    })
+    .catch(() => {});
+
+  setTimeout(() => channel.delete("Ticket cerrado").catch(() => {}), 5000);
+}
+
+/** Descarga hasta 1000 mensajes del canal, en orden cronológico */
+async function fetchMessages(channel) {
   const messages = [];
   let before;
   while (messages.length < 1000) {
@@ -367,8 +455,12 @@ async function buildTranscript(channel) {
     messages.push(...batch.values());
     before = batch.last().id;
   }
+  return messages.reverse();
+}
 
-  const lines = messages.reverse().map((m) => {
+/** Mensajes → texto plano */
+function buildTranscript(messages, channel) {
+  const lines = messages.map((m) => {
     const when = m.createdAt.toLocaleString("es-ES", { timeZone: config.timezone });
     const embedText = m.embeds
       .map((e) => [e.title, e.description, ...e.fields.map((f) => `${f.name}: ${f.value}`)].filter(Boolean).join(" | "))
