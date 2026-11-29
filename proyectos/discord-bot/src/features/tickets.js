@@ -68,7 +68,7 @@ const iconoDe = (guild) => (de(guild.id).extra ? guild.members.me?.displayAvatar
 /** Mensaje dentro del ticket en un servidor extra: cabecera con logo, datos, respuestas y encargados */
 function ticketMessageExtra(t, type, { claimedName = null, icono = null } = {}) {
   const { tema, nombre } = de(t.guildId);
-  const cabecera = [etiqueta(nombre ?? "Ticket", `Ticket **#${pad(t.number)}**`), h1(type.label, type.emoji), `-# ${type.desc ?? ""}`];
+  const cabecera = [etiqueta(nombre ?? "Ticket", `Ticket **#${pad(t.number)}**`), h1(type.label), `-# ${type.emoji} ${type.desc ?? ""}`];
   return v2(
     box([
       icono ? withThumb(icono, ...cabecera) : cabecera,
@@ -375,8 +375,23 @@ const asuntoDe = (ticket) => {
 
 // ── Resolución (/resolucion, servidores extra) ──────────────────
 
+/** Estados de /resolucion */
+export const ESTADOS = {
+  aceptado: { emoji: "✅", label: "Aceptado" },
+  rechazado: { emoji: "❌", label: "Rechazado" },
+  pendiente: { emoji: "⏳", label: "Pendiente" },
+};
+
+/** «✅ Aceptado» (+ motivo en otra línea si se pide) */
+export const resolucionTexto = (r, conMotivo = true) => {
+  if (!r) return null;
+  const e = ESTADOS[r.estado];
+  const cabeza = e ? `${e.emoji} **${e.label}**` : null;
+  return [cabeza, conMotivo && r.texto].filter(Boolean).join("\n");
+};
+
 /** Guarda la resolución del ticket y la publica en el canal */
-export async function resolucion(interaction, texto) {
+export async function resolucion(interaction, estado, texto) {
   const ticket = db.tickets[interaction.channelId];
   if (!ticket) return interaction.reply({ embeds: [fail("Este comando solo funciona **dentro de un ticket**.")], flags: MessageFlags.Ephemeral });
   if (!isSupport(interaction.member, ticket)) {
@@ -384,7 +399,8 @@ export async function resolucion(interaction, texto) {
   }
   const limpio = String(texto ?? "").trim().slice(0, 1000);
   const anterior = !!ticket.resolucion;
-  ticket.resolucion = { texto: limpio, por: interaction.user.id, at: Date.now() };
+  ticket.resolucion = { estado: ESTADOS[estado] ? estado : "pendiente", texto: limpio, por: interaction.user.id, at: Date.now() };
+  const e = ESTADOS[ticket.resolucion.estado];
   save();
 
   const g = de(interaction.guildId);
@@ -392,8 +408,10 @@ export async function resolucion(interaction, texto) {
     ...v2(
       box([
         etiqueta(g.nombre ?? interaction.guild.name, `Ticket **#${pad(ticket.number)}**`),
-        h2(anterior ? "Resolución actualizada" : "Resolución", "⚖️"),
-        cita(limpio),
+        h2(anterior ? "Resolución actualizada" : "Resolución"),
+        "---",
+        `**\`01\`  ESTADO**\n${e.emoji} **${e.label}**`,
+        `**\`02\`  MOTIVO**\n${limpio}`,
         "---",
         `-# Por <@${interaction.user.id}> · ${discordTime(Date.now(), "f")}  ·  la recibirá <@${ticket.ownerId}> al cerrar el ticket`,
       ], g.tema.color),
@@ -441,7 +459,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
     tipo: type,
     numero,
     asunto: asuntoDe(ticket),
-    resolucion: ticket.resolucion?.texto,
+    resolucion: ticket.resolucion ? `${ESTADOS[ticket.resolucion.estado]?.label ?? ""} · ${ticket.resolucion.texto}` : null,
     abiertoPor,
     atendidoPor,
     cerradoPor: member.displayName,
@@ -462,7 +480,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
         { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
         { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
         { name: "Motivo", value: reason.slice(0, 1024) },
-        ...(ticket.resolucion ? [{ name: "Resolución", value: ticket.resolucion.texto.slice(0, 1024) }] : []),
+        ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion).slice(0, 1024) }] : []),
         ...(enlace ? [{ name: "Transcripción", value: `[Ver ticket](${enlace})` }] : []),
       ],
     },
@@ -474,7 +492,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
   const panel = g.channels.abrir_ticket;
   const cabecera = [
     etiqueta(g.nombre ?? guild.name, `Ticket **#${numero}**`),
-    h1("Ticket cerrado", "🔒"),
+    h1("Ticket cerrado"),
     `${type.emoji} **${type.label}**`,
   ];
   const owner = await client.users.fetch(ticket.ownerId).catch(() => null);
@@ -491,7 +509,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
             ["🙋", "Atendido por", ticket.claimedBy ? `<@${ticket.claimedBy}>` : "El equipo"],
             ["🔒", "Cerrado por", `<@${member.id}>`],
             ["📝", "Asunto", asuntoDe(ticket)],
-            ["⚖️", "Resolución", ticket.resolucion?.texto ?? "Sin resolución escrita"],
+            ["⚖️", "Resolución", resolucionTexto(ticket.resolucion) ?? "Sin resolución escrita"],
           ]
             .map(([emoji, t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${emoji} ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
             .join("\n\n"),

@@ -46,6 +46,8 @@ export const servidores = {
     // /limpiar, /advertir y /advertencias solo los ven quienes tienen permisos de moderación;
     // /resolucion solo funciona dentro de un ticket y para el equipo o los encargados de ese tipo
     comandos: ["ayuda", "creditos", "resolucion", "limpiar", "advertir", "advertencias"],
+    // TEMPORAL (pruebas 2026-11-29): permite /advertir sobre uno mismo (sin sanción automática). Quitar al acabar.
+    pruebas: { autoAdvertir: true },
     // normas del recuadro de 【📕】reglas (título, texto). Editables: npm run paneles-extra para aplicarlas
     normas: [
       ["Respeto", "Fuera del rol (OOC) se trata a todos con respeto. Insultos, acoso o discriminación = sanción directa."],

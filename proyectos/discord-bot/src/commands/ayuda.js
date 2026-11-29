@@ -18,12 +18,15 @@ export default {
     // servidores extra: solo sus comandos, con su diseño
     if (extra(interaction.guildId)) {
       const g = de(interaction.guildId);
-      const visibles = todos.filter(({ data }) => tieneComando(interaction.guildId, data.name) && puede(interaction, data));
+      // solo los de usuarios: ni los que piden permisos de moderación ni los de staff (soloStaff)
+      const visibles = todos.filter(
+        ({ data, soloStaff }) => tieneComando(interaction.guildId, data.name) && !soloStaff && !data.default_member_permissions,
+      );
       return interaction.reply(
         v2Ephemeral(
           box([
             etiqueta(g.nombre),
-            h1("Comandos", "📖"),
+            h1("Comandos"),
             "===",
             visibles
               .map(({ data }, i) => `**\`${String(i + 1).padStart(2, "0")}\`  /${data.name.toLocaleUpperCase("es-ES")}**\n${data.description}`)

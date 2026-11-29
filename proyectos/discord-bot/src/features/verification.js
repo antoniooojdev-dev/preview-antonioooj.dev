@@ -52,7 +52,7 @@ export function normasMessage(guildId, { banner } = {}) {
     box([
       banner && gallery(banner),
       nombre && etiqueta(nombre),
-      h1("Normas", "📜"),
+      h1("Normas"),
       `Para entrar a${nombre ? ` **${nombre}**` : "l servidor"} hace falta **leerlas** y confirmarlo con el botón de abajo.`,
       "===",
       normas.length && normas.map(([t, d], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${MAYUS(t)}**\n${d}`).join("\n\n"),
@@ -90,7 +90,7 @@ export async function onButton(interaction, action) {
     return responder(
       caja([
         etiqueta("Paso 1 de 2", "**completado**"),
-        h3("Normas aceptadas", "✅"),
+        h3("Normas aceptadas", g.extra ? undefined : "✅"),
         `Queda un último paso: el botón de ${canal(verificacion, "#verificación")}.`,
       ]),
       yaConfirmado(g.tema.ok),
@@ -106,7 +106,7 @@ export async function onButton(interaction, action) {
     const { rules } = g.channels;
     return responder(
       caja([
-        h3("Faltan las normas", "📜"),
+        h3("Faltan las normas", g.extra ? undefined : "📜"),
         `Para verificarse hace falta haber aceptado antes las normas de ${canal(rules, "#normas")}.`,
       ]),
       ...(rules ? [row(linkBtn("Ir a las normas", enlaceCanal(guild.id, rules), "📜"))] : []),
@@ -128,7 +128,7 @@ export async function onButton(interaction, action) {
   return responder(
     caja([
       etiqueta("Paso 2 de 2", "**completado**"),
-      h3("Verificado", "🔓"),
+      h3("Verificado", g.extra ? undefined : "🔓"),
       "Ya tienes acceso a **todo el servidor**.",
       guia && `-# En <#${guia}> se eligen los avisos e intereses.`,
     ]),

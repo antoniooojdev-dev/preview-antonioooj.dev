@@ -3,6 +3,33 @@ import config, { de } from "../config.js";
 import { guildBucket, save } from "../lib/store.js";
 import { fail } from "../lib/embeds.js";
 import { sendLog } from "../lib/logger.js";
+import { extra } from "../servidores.js";
+import { box, etiqueta, h1, linkBtn, row, v2 } from "../lib/ui.js";
+
+/** Aviso por privado al advertido en un servidor extra, con su diseño */
+function avisoExtra(interaction, { reason, count, sanction }) {
+  const g = de(interaction.guildId);
+  const panel = g.channels.abrir_ticket;
+  return v2(
+    box([
+      etiqueta(g.nombre ?? interaction.guild.name, "Moderación"),
+      h1("Advertencia"),
+      "Has recibido una **advertencia** del equipo del servidor.",
+      "===",
+      [
+        ["📝", "Motivo", reason],
+        ["🔢", "Total", `${count} advertencia${count === 1 ? "" : "s"}`],
+        ["🛡️", "Moderador", `<@${interaction.user.id}>`],
+        ...(sanction ? [["⚖️", "Sanción automática", sanction]] : []),
+      ]
+        .map(([emoji, t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${emoji} ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
+        .join("\n\n"),
+      "===",
+      `-# Si crees que es un error, se puede apelar con un ticket${panel ? ` en <#${panel}>` : ""}.`,
+    ], g.tema.color),
+    panel ? row(linkBtn("Apelar", `https://discord.com/channels/${interaction.guildId}/${panel}`, "⚖️")) : [],
+  );
+}
 
 export default {
   data: new SlashCommandBuilder()
@@ -19,8 +46,11 @@ export default {
 
     if (!target) return failReply("Ese usuario no está en el servidor.");
     if (target.user.bot) return failReply("No se puede advertir a un bot.");
-    if (target.id === interaction.user.id) return failReply("No puedes advertirte a ti mismo.");
-    if (target.roles.highest.position >= interaction.member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
+    const aMiMismo = target.id === interaction.user.id;
+    // pruebas: un servidor extra puede permitir advertirse a uno mismo (servidores.js → pruebas.autoAdvertir)
+    const autoPermitido = aMiMismo && !!extra(interaction.guildId)?.pruebas?.autoAdvertir;
+    if (aMiMismo && !autoPermitido) return failReply("No puedes advertirte a ti mismo.");
+    if (!aMiMismo && target.roles.highest.position >= interaction.member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
       return failReply("No puedes advertir a alguien con un rol igual o superior al tuyo.");
     }
 
@@ -33,8 +63,13 @@ export default {
     // sanción escalonada
     const { timeoutAt, timeoutMinutes, kickAt } = config.warns;
     let sanction = null;
-    if (count >= kickAt && target.kickable) {
-      await target.send(`Has sido expulsado de **${de(interaction.guildId).nombre ?? interaction.guild.name}** por acumular ${count} advertencias.`).catch(() => {});
+    if (autoPermitido) {
+      // prueba sobre uno mismo: sin aislamiento ni expulsión
+    } else if (count >= kickAt && target.kickable) {
+      const dm = extra(interaction.guildId)
+        ? avisoExtra(interaction, { reason, count, sanction: "👢 Expulsión del servidor" })
+        : `Has sido expulsado de **${interaction.guild.name}** por acumular ${count} advertencias.`;
+      await target.send(typeof dm === "string" ? dm : { ...dm, allowedMentions: { parse: [] } }).catch(() => {});
       await target.kick(`Acumula ${count} advertencias`);
       sanction = "👢 Expulsado del servidor";
     } else if (count >= timeoutAt && target.moderatable) {
@@ -43,9 +78,10 @@ export default {
     }
 
     if (!sanction || !sanction.startsWith("👢")) {
-      await target
-        .send(`⚠️ Has recibido una advertencia en **${de(interaction.guildId).nombre ?? interaction.guild.name}**.\n**Motivo:** ${reason}\n**Total:** ${count}`)
-        .catch(() => {});
+      const dm = extra(interaction.guildId)
+        ? { ...avisoExtra(interaction, { reason, count, sanction }), allowedMentions: { parse: [] } }
+        : `⚠️ Has recibido una advertencia en **${interaction.guild.name}**.\n**Motivo:** ${reason}\n**Total:** ${count}`;
+      await target.send(dm).catch(() => {});
     }
 
     const embed = new EmbedBuilder()

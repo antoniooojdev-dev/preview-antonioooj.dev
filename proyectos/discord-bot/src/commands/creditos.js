@@ -18,7 +18,7 @@ export default {
           withThumb(
             LOGO,
             etiqueta(g.nombre ?? interaction.guild.name, "Créditos"),
-            h1("Desarrollado por AntonioooJ", "⚙️"),
+            h1("Desarrollado por AntonioooJ"),
             "Este bot está hecho a medida por **AntonioooJ**: tickets, verificación, transcripciones y todo lo que ves en el servidor.",
           ),
           "===",
