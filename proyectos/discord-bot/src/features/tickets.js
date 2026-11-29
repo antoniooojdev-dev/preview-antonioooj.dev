@@ -29,7 +29,7 @@ const tiposDe = (guildId) => de(guildId).ticketTypes;
 /** Mensaje del panel con el menú de tipos de ticket */
 export function panelMessage(guildId) {
   const ticketTypes = tiposDe(guildId);
-  const { nombre } = de(guildId);
+  const { nombre, tema } = de(guildId);
   return v2(
     box([
       nombre && etiqueta(nombre),
@@ -41,7 +41,7 @@ export function panelMessage(guildId) {
         .join("\n"),
       "---",
       "-# **Un ticket a la vez**  ·  al cerrarlo, la conversación llega por privado  ·  el equipo __nunca__ pide pagos ni contraseñas fuera de un ticket",
-    ]),
+    ], tema.color),
     // el menú va debajo, fuera del recuadro (como el botón de las normas)
     row(
       new StringSelectMenuBuilder()
@@ -54,6 +54,7 @@ export function panelMessage(guildId) {
 
 /** Mensaje de bienvenida dentro del ticket (se reconstruye al reclamarlo) */
 function ticketMessage(t, type, { claimedName = null } = {}) {
+  const { tema } = de(t.guildId);
   return v2(
     box([
       etiqueta(`${type.emoji} Ticket`, `**#${pad(t.number)}**`, discordTime(t.openedAt)),
@@ -64,12 +65,12 @@ function ticketMessage(t, type, { claimedName = null } = {}) {
       "---",
       claimedName ? `-# 🙋 Atendido por **${claimedName}**` : "-# ⏳ **Pendiente**: en cuanto alguien del equipo lo reclame, aparece aquí",
       t.pings?.length && `-# Aviso al equipo: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
-    ]),
+    ], tema.color),
     // botones debajo, fuera del recuadro
     row(
       btn("ticket:claim", claimedName ? `Atendido por ${claimedName}`.slice(0, 80) : "Reclamar", {
         emoji: "🙋",
-        style: ButtonStyle.Success,
+        style: tema.ok,
         disabled: !!claimedName,
       }),
       btn("ticket:close", "Cerrar", { emoji: "🔒", style: ButtonStyle.Danger }),
@@ -198,7 +199,7 @@ async function create(interaction, typeKey) {
     guild,
     {
       title: "🎫 Ticket abierto",
-      color: config.colors.primary,
+      color: g.tema.color,
       fields: [
         { name: "Tipo", value: `${type.emoji} ${type.label}`, inline: true },
         { name: "Usuario", value: `${user} (${user.id})`, inline: true },
@@ -209,7 +210,9 @@ async function create(interaction, typeKey) {
     "ticketLogs",
   );
 
-  return interaction.editReply({ embeds: [ok(`El canal privado con el equipo ya está abierto: ${channel}`, "Ticket abierto", "Allí se puede añadir cualquier captura o detalle")] });
+  return interaction.editReply({
+    embeds: [ok(`El canal privado con el equipo ya está abierto: ${channel}`, "Ticket abierto", "Allí se puede añadir cualquier captura o detalle").setColor(g.tema.color)],
+  });
 }
 
 // ── Reclamar ─────────────────────────────────────────────────
@@ -301,7 +304,7 @@ async function close(interaction) {
           [`**MOTIVO** · ${reason}`, `**ATENDIDO POR** · ${ticket.claimedBy ? `<@${ticket.claimedBy}>` : "el equipo"}`].join("\n"),
           "---",
           "-# La conversación completa va **adjunta**. Para cualquier otra cosa, se puede abrir otro ticket cuando haga falta.",
-        ]),
+        ], de(guild.id).tema.color),
       ),
       files: [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: fileName })],
     })

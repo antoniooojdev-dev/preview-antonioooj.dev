@@ -22,7 +22,7 @@ function aceptadas(guildId) {
 
 /** Mensaje fijo de #verificación (lo publica el setup; en servidores extra, npm run paneles-extra) */
 export function panelMessage(guildId) {
-  const { channels: { rules }, nombre } = de(guildId);
+  const { channels: { rules }, nombre, tema } = de(guildId);
   return v2(
     box([
       nombre && etiqueta(nombre),
@@ -37,14 +37,14 @@ export function panelMessage(guildId) {
       ].join("\n"),
       "---",
       "-# Un paso rápido que frena a los **bots** y las **raids**.",
-    ]),
-    row(btn("verify:go", "Verificarme", { emoji: "🔓", style: ButtonStyle.Success })),
+    ], tema.color),
+    row(btn("verify:go", "Verificarme", { emoji: "🔓", style: tema.ok })),
   );
 }
 
 /** Botón de aceptar las normas para servidores extra: va debajo de sus reglas, que ya están escritas */
 export function normasMessage(guildId) {
-  const { nombre } = de(guildId);
+  const { nombre, tema } = de(guildId);
   return v2(
     box([
       nombre && etiqueta(nombre),
@@ -52,19 +52,20 @@ export function normasMessage(guildId) {
       `Para entrar a${nombre ? ` **${nombre}**` : "l servidor"} hace falta **leer las normas** de este canal y confirmarlo con el botón.`,
       "-# Rolear en la ciudad implica conocerlas: no saberlas __no exime__ de una sanción.",
       "-# Después, el último paso es el botón de verificación.",
-    ]),
-    row(btn("verify:normas", "He leído y acepto las normas", { emoji: "✅", style: ButtonStyle.Success })),
+    ], tema.color),
+    row(btn("verify:normas", "He leído y acepto las normas", { emoji: "✅", style: tema.ok })),
   );
 }
 
 /** Botón desactivado que confirma que ya aceptó las normas */
-const yaConfirmado = () =>
-  row(btn("verify:hecho", "Ya has confirmado la lectura de las normas", { emoji: "✅", style: ButtonStyle.Success, disabled: true }));
+const yaConfirmado = (estilo = ButtonStyle.Success) =>
+  row(btn("verify:hecho", "Ya has confirmado la lectura de las normas", { emoji: "✅", style: estilo, disabled: true }));
 
 /** @param {import("discord.js").ButtonInteraction} interaction */
 export async function onButton(interaction, action) {
   const { guild, member, user } = interaction;
   const g = de(guild.id);
+  const caja = (partes) => box(partes, g.tema.color); // recuadros con el color del servidor
   const roleId = g.roles.verified;
   const verificado = !!roleId && member.roles.cache.has(roleId);
   const lista = aceptadas(guild.id);
@@ -74,30 +75,30 @@ export async function onButton(interaction, action) {
   // ── paso 1: aceptar las normas ──
   if (action === "normas") {
     if (verificado || lista[user.id]) {
-      return responder(box(["Las normas ya están **aceptadas**."]), yaConfirmado());
+      return responder(caja(["Las normas ya están **aceptadas**."]), yaConfirmado(g.tema.ok));
     }
     lista[user.id] = Date.now();
     save();
     await sendLog(guild, { title: "📜 Normas aceptadas", color: config.colors.neutral, description: `${user} (${user.id})` });
     return responder(
-      box([
+      caja([
         etiqueta("Paso 1 de 2", "**completado**"),
         h3("Normas aceptadas", "✅"),
         `Queda un último paso: el botón de ${canal(verificacion, "#verificación")}.`,
       ]),
-      yaConfirmado(),
+      yaConfirmado(g.tema.ok),
     );
   }
 
   // ── paso 2: verificarse ──
   if (action !== "go") return;
-  if (!roleId) return responder(box(["La verificación no está configurada (falta el rol de miembro)."]));
-  if (verificado) return responder(box(["**Ya estás verificado**: tienes acceso a todo el servidor."]));
+  if (!roleId) return responder(caja(["La verificación no está configurada (falta el rol de miembro)."]));
+  if (verificado) return responder(caja(["**Ya estás verificado**: tienes acceso a todo el servidor."]));
 
   if (!lista[user.id]) {
     const { rules } = g.channels;
     return responder(
-      box([
+      caja([
         h3("Faltan las normas", "📜"),
         `Para verificarse hace falta haber aceptado antes las normas de ${canal(rules, "#normas")}.`,
       ]),
@@ -108,7 +109,7 @@ export async function onButton(interaction, action) {
   try {
     await member.roles.add(roleId, "Verificación por botón (normas aceptadas)");
   } catch {
-    return responder(box(["No se ha podido dar el rol. Un administrador tiene que revisar que el rol del bot esté **por encima** del de miembro."]));
+    return responder(caja(["No se ha podido dar el rol. Un administrador tiene que revisar que el rol del bot esté **por encima** del de miembro."]));
   }
 
   await sendLog(guild, {
@@ -118,7 +119,7 @@ export async function onButton(interaction, action) {
   });
   const guia = g.channels.guide;
   return responder(
-    box([
+    caja([
       etiqueta("Paso 2 de 2", "**completado**"),
       h3("Verificado", "🔓"),
       "Ya tienes acceso a **todo el servidor**.",

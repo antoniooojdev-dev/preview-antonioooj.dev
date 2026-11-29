@@ -6,6 +6,7 @@
 //
 //  modulos: "verificacion" (botón en las normas + botón en verificación) · "tickets"
 //  perfil:  { nick } apodo del bot solo en ese servidor
+//  tema:    { color, botones: "oscuros" } colores de sus paneles y respuestas (solo allí)
 //  ticketTypes[].roles: encargados de ese tipo (ven el ticket, lo reclaman/cierran y reciben el aviso)
 // ─────────────────────────────────────────────────────────────
 
@@ -35,6 +36,9 @@ export const servidores = {
   "845710322950209587": {
     nombre: "Revolución Los Santos",
     perfil: { nick: "Revolución Los Santos" },
+    // dorado y oscuro (el mismo dorado que antoniooojdev_police_revolucion): barra de los recuadros
+    // y de los avisos; los botones verdes pasan a grises oscuros
+    tema: { color: 0xfad97f, botones: "oscuros" },
     modulos: ["verificacion", "tickets"],
     channels: {
       rules: "845710323516571689", // 【📕】reglas: debajo va el botón de aceptarlas

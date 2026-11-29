@@ -8,6 +8,8 @@
 import { fillChannelKeys, loadServidor } from "./lib/servidor.js";
 import { roles as planRoles, scheduled as planScheduled, STAFF, SUPPORT, ticketTypes as planTicketTypes } from "./servidor/plan.js";
 import { extra } from "./servidores.js";
+import { ButtonStyle } from "discord.js";
+import { ACCENT } from "./lib/ui.js";
 
 const ids = loadServidor();
 const ch = (key) => ids.channels[key] ?? "";
@@ -86,7 +88,17 @@ export default config;
  */
 export function de(guildId) {
   const e = extra(guildId);
-  if (!e) return { extra: false, channels: config.channels, roles: config.roles, ids: config.ids.channels, ticketTypes: planTicketTypes };
+  // tema: color de la barra de los recuadros y estilo de los botones de «sí/aceptar»
+  if (!e) {
+    return {
+      extra: false,
+      channels: config.channels,
+      roles: config.roles,
+      ids: config.ids.channels,
+      ticketTypes: planTicketTypes,
+      tema: { color: ACCENT, ok: ButtonStyle.Success },
+    };
+  }
   return {
     extra: true,
     nombre: e.nombre,
@@ -94,5 +106,9 @@ export function de(guildId) {
     roles: { staff: [], supportTeam: [], support: "", verified: "", ...e.roles },
     ids: e.channels,
     ticketTypes: e.ticketTypes,
+    tema: {
+      color: e.tema?.color ?? ACCENT,
+      ok: e.tema?.botones === "oscuros" ? ButtonStyle.Secondary : ButtonStyle.Success,
+    },
   };
 }
