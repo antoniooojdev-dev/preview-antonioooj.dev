@@ -51,7 +51,7 @@ export const policia: Ficha = {
         "Entrada con placa y contraseña y pantallas de entrar y salir de servicio.",
       ],
       video: "",
-      galeria: [],
+      galeria: [{ src: `${M}/tablet_sapd_promo.webp`, t: "Tablet MDT del SAPD" }],
     },
     {
       id: "central",
@@ -85,7 +85,7 @@ export const policia: Ficha = {
         "Bean bag, gas y sirenas propias.",
       ],
       video: "",
-      galeria: [],
+      galeria: [{ src: `${M}/fivem_calle_control.webp`, t: "Control policial en la calle" }],
     },
     {
       id: "comisaria",
@@ -101,7 +101,7 @@ export const policia: Ficha = {
         "Comisarías, puntos y estaciones gestionados desde la tablet, sin tocar archivos.",
       ],
       video: "",
-      galeria: [],
+      galeria: [{ src: `${M}/fivem_recepcion_comisaria.webp`, t: "Recepción de la comisaría" }],
     },
     {
       id: "sapd",
