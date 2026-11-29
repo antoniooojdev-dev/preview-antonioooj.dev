@@ -25,7 +25,8 @@ export interface ScriptFivem {
   /** 3 cosas que lo definen, para la tarjeta */
   claves: string[];
   frameworks: string[];
-  /** captura de cabecera de la tarjeta; sin ella sale la portada «compilando» */
+  /** imagen de la tarjeta (catálogo y «Más scripts» de cada ficha); los que están en desarrollo
+   *  sin portada propia usan PORTADA_DESARROLLO */
   portada?: string;
   /** captura de la pila de la portada de /servicios/fivem (a la derecha del titular); sin ella, la portada */
   pila?: string;
@@ -34,6 +35,12 @@ export interface ScriptFivem {
   /** cifras pequeñas del pie de la tarjeta */
   datos: { v: string; l: string }[];
 }
+
+/** imagen común de los scripts que aún están en desarrollo */
+export const PORTADA_DESARROLLO = "/fivem/comun/media/desarrollando_script.webp";
+
+/** imagen que se enseña en la tarjeta de un script */
+export const portadaDe = (s: ScriptFivem) => s.portada ?? (s.estado === "desarrollo" ? PORTADA_DESARROLLO : undefined);
 
 export const scriptsFivem: ScriptFivem[] = [
   {
@@ -46,7 +53,7 @@ export const scriptsFivem: ScriptFivem[] = [
     resumen: "Tablet encriptada para las organizaciones: rangos, bases, territorios, misiones de armamento, mercado negro y atracos.",
     claves: ["Rangos y permisos que decide el jefe", "Bases con almacén, caja fuerte y garaje", "Misiones con NPCs armados y hackeo"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
-    portada: "/fivem/sistema-bandas/media/inicio.webp",
+    portada: "/fivem/sistema-bandas/media/tablet_bandas_promo.webp",
     pila: "/fivem/sistema-bandas/media/tablet_bandas.webp",
     datos: [
       { v: "5", l: "módulos" },
@@ -63,7 +70,7 @@ export const scriptsFivem: ScriptFivem[] = [
     resumen: "Panel de admin para ajustar cualquier vehículo del servidor y aplicarlo a todos al momento. Para ESX Legacy, QBCore y Qbox.",
     claves: ["Plantillas de un clic o valor a valor", "Lo pruebas conduciendo con el panel abierto", "Se aplica a todos sin reiniciar"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
-    portada: "/fivem/menu-handling/media/admincar-03.webp",
+    portada: "/fivem/menu-handling/media/menu_handling_promo.webp",
     pila: "/fivem/menu-handling/media/menu_handling.webp",
     datos: [
       { v: "63", l: "valores" },
@@ -81,7 +88,7 @@ export const scriptsFivem: ScriptFivem[] = [
     resumen: "Trabajo de policía completo: MDT, multas, cacheos, esposas, radar y gestión del cuerpo.",
     claves: ["MDT con fichas y antecedentes", "Rangos, servicio y divisiones", "Avisos y aviso de agente herido"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
-    portada: "/fivem/policia/media/sapd-home.webp",
+    portada: "/fivem/policia/media/tablet_sapd_promo.webp",
     pila: "/fivem/policia/media/tablet_sapd.webp",
     datos: [{ v: "MDT", l: "propio" }],
   },

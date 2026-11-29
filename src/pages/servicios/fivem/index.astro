@@ -11,6 +11,7 @@
 //   7. dudas: lista de preguntas + un chat que las va respondiendo
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icono from "@/components/servicios/Icono.astro";
+import TarjetaScript from "@/components/servicios/TarjetaScript.astro";
 import { services, serviceDetails } from "@/data/services";
 import { scriptsFivem, categoriasFivem } from "@/data/scripts-fivem";
 import { policia } from "@/data/policia";
@@ -163,9 +164,8 @@ const resmon = detail.incluye.map((x, i) => ({
 
         <div class="fx-cat-bar">
           <div class="fx-filtro" role="group" aria-label="Filtrar por categoría" data-filtro-grupo>
-            <!-- píldoras que se deslizan entre botones: la rellena marca el elegido, la de borde sigue al ratón -->
+            <!-- píldora que se desliza al botón elegido; al pasar el ratón, el borde se dibuja alrededor -->
             <span class="fx-filtro__pill" aria-hidden="true"></span>
-            <span class="fx-filtro__fantasma" aria-hidden="true"></span>
             <button type="button" class="fx-filtro__b" aria-pressed="true" data-filtro="">
               Todos <small class="mono">{lista.length}</small>
             </button>
@@ -186,67 +186,10 @@ const resmon = detail.incluye.map((x, i) => ({
         <ol role="list" class="fx-lista">
           {
             lista.map((s, i) => {
-              const dev = s.estado === "desarrollo";
-              const p = precios[s.id];
               const texto = [s.nombre, s.recurso, s.categoria, s.resumen, ...s.claves, ...s.frameworks].join(" ");
               return (
-                <li class:list={["fx-sc", { "fx-sc--dev": dev }]} data-reveal style={`--i:${i}`} data-cat={s.categoria} data-texto={texto}>
-                  <a href={`/servicios/fivem/${s.id}`}>
-                    <span class="fx-sc__media">
-                      {s.portada ? (
-                        <img src={s.portada} alt="" loading="lazy" width="1920" height="1080" />
-                      ) : (
-                        <span class="fx-sc__wip" aria-hidden="true">
-                          <Icono nombre={s.icono} size={32} />
-                          <small class="mono">en desarrollo</small>
-                        </span>
-                      )}
-                      {s.nuevo && <span class="fx-sc__nuevo mono">nuevo</span>}
-                      {!dev && p?.descuento && <span class="fx-sc__dto mono">-{p.descuento}%</span>}
-                    </span>
-
-                    <span class="fx-sc__body">
-                      <span class="fx-sc__cab">
-                        <span class="fx-sc__ico" aria-hidden="true">
-                          <Icono nombre={s.icono} size={16} />
-                        </span>
-                        <span class="fx-sc__cat mono">{s.categoria}</span>
-                        <span class="fx-sc__idiomas mono" title="Español e inglés">
-                          {idiomas.map((l) => <span>{l.c}</span>)}
-                        </span>
-                      </span>
-                      <span class="fx-sc__t">{s.nombre}</span>
-                      <span class="fx-sc__r">{s.resumen}</span>
-                      <span class="fx-sc__claves">
-                        {s.claves.map((k) => (
-                          <span>
-                            <Icono nombre={dev ? "hourglass" : "check"} size={13} /> {k}
-                          </span>
-                        ))}
-                      </span>
-                      <span class="fx-sc__pie">
-                        <span class="fx-sc__precio">
-                          {dev ? (
-                            <span class="fx-wip">
-                              <i aria-hidden="true" /> próximamente
-                            </span>
-                          ) : p ? (
-                            <>
-                              <b>{euros(p.precio)}</b>
-                              {p.antes && <s>{euros(p.antes)}</s>}
-                            </>
-                          ) : (
-                            <span class="fx-ok">
-                              <i aria-hidden="true" /> disponible
-                            </span>
-                          )}
-                        </span>
-                        <span class="fx-sc__flecha" aria-hidden="true">
-                          <Icono nombre="arrow" size={15} />
-                        </span>
-                      </span>
-                    </span>
-                  </a>
+                <li class="fx-sc" data-reveal style={`--i:${i}`} data-cat={s.categoria} data-texto={texto}>
+                  <TarjetaScript s={s} />
                 </li>
               );
             })
@@ -531,45 +474,48 @@ const resmon = detail.incluye.map((x, i) => ({
       }
       if (vacio) vacio.hidden = n > 0;
     };
-    // píldoras deslizantes: se colocan encima del botón con su posición y tamaño
+    // píldora deslizante: se coloca encima del botón elegido con su posición y tamaño
     const grupo = catalogo.querySelector<HTMLElement>("[data-filtro-grupo]");
     const pill = grupo?.querySelector<HTMLElement>(".fx-filtro__pill");
-    const fantasma = grupo?.querySelector<HTMLElement>(".fx-filtro__fantasma");
-    const sobre = (el: HTMLElement, b: HTMLElement) => {
-      el.style.width = `${b.offsetWidth}px`;
-      el.style.height = `${b.offsetHeight}px`;
-      el.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
-    };
     const activo = () => botones.find((x) => x.getAttribute("aria-pressed") === "true") ?? botones[0];
     const colocar = () => {
-      if (pill && activo()) sobre(pill, activo());
+      const b = activo();
+      if (!pill || !b) return;
+      pill.style.width = `${b.offsetWidth}px`;
+      pill.style.height = `${b.offsetHeight}px`;
+      pill.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
     };
-    if (grupo && pill && fantasma) {
+    if (grupo && pill) {
       colocar();
       // la primera colocación sin animar; desde ahí, ya desliza
       requestAnimationFrame(() => grupo.classList.add("is-anim"));
       new ResizeObserver(colocar).observe(grupo);
       window.addEventListener("aj:idioma", () => requestAnimationFrame(colocar));
-      botones.forEach((b) => {
-        b.addEventListener("pointerenter", () => {
-          sobre(fantasma, b);
-          fantasma.classList.toggle("is-on", b !== activo());
-        });
-        b.addEventListener("focus", () => {
-          sobre(fantasma, b);
-          fantasma.classList.toggle("is-on", b !== activo());
-        });
-      });
-      grupo.addEventListener("pointerleave", () => fantasma.classList.remove("is-on"));
-      grupo.addEventListener("focusout", () => fantasma.classList.remove("is-on"));
     }
+    // al cambiar de categoría, las tarjetas que quedan «recargan»: entran una tras otra
+    const lista = catalogo.querySelector<HTMLElement>(".fx-lista");
+    let ultima: HTMLElement | undefined;
+    const recargar = () => {
+      if (!lista) return;
+      lista.classList.remove("is-recarga");
+      const visibles = items.filter((it) => !it.li.hidden).map((it) => it.li);
+      visibles.forEach((li, k) => li.style.setProperty("--k", String(k)));
+      ultima = visibles.at(-1);
+      void lista.offsetWidth; // reinicia la animación aunque se pulse seguido
+      lista.classList.add("is-recarga");
+    };
+    // al acabar la última tarjeta, fuera la clase: el hover de las tarjetas vuelve a ir fino
+    lista?.addEventListener("animationend", (e) => {
+      if (e.target === ultima) lista.classList.remove("is-recarga");
+    });
     botones.forEach((b) =>
       b.addEventListener("click", () => {
+        if (b.getAttribute("aria-pressed") === "true") return;
         filtro = b.dataset.filtro ?? "";
         botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         colocar();
-        fantasma?.classList.remove("is-on");
         aplicar();
+        recargar();
       }),
     );
     buscar?.addEventListener("input", aplicar);
@@ -581,6 +527,12 @@ const resmon = detail.incluye.map((x, i) => ({
 </script>
 
 <style>
+  /* ángulo animable del borde que se dibuja en los botones del filtro */
+  @property --fx-borde {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
   .fx {
     --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
     overflow-x: clip;
@@ -1057,8 +1009,7 @@ const resmon = detail.incluye.map((x, i) => ({
     position: relative;
     isolation: isolate;
   }
-  .fx-filtro__pill,
-  .fx-filtro__fantasma {
+  .fx-filtro__pill {
     position: absolute;
     top: 0;
     left: 0;
@@ -1066,15 +1017,8 @@ const resmon = detail.incluye.map((x, i) => ({
     border-radius: 99px;
     pointer-events: none;
     opacity: 0;
-  }
-  .fx-filtro__pill {
     background: var(--fg);
     box-shadow: 0 8px 22px -10px color-mix(in srgb, var(--acc) 80%, transparent);
-  }
-  .fx-filtro__fantasma {
-    border: 1px solid var(--fg);
-    background: color-mix(in srgb, var(--fg) 7%, transparent);
-    scale: 0.92;
   }
   .fx-filtro.is-anim .fx-filtro__pill {
     opacity: 1;
@@ -1083,31 +1027,66 @@ const resmon = detail.incluye.map((x, i) => ({
       width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1),
       height 0.5s ease;
   }
-  .fx-filtro.is-anim .fx-filtro__fantasma {
-    transition:
-      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-      height 0.32s ease,
-      opacity 0.2s ease,
-      scale 0.25s ease;
-  }
-  .fx-filtro__fantasma.is-on {
-    opacity: 1;
-    scale: 1;
-  }
   .fx-filtro.is-anim .fx-filtro__b[aria-pressed="true"] {
     background: transparent;
   }
-  .fx-filtro.is-anim .fx-filtro__b:hover {
-    border-color: transparent;
+  /* al pasar el ratón: el borde blanco se dibuja alrededor del botón (de arriba, en el sentido del reloj) */
+  .fx-filtro__b {
+    position: relative;
   }
-  .fx-filtro.is-anim .fx-filtro__b[aria-pressed="true"]:hover {
-    border-color: var(--fg);
+  .fx-filtro__b::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, var(--fg) var(--fx-borde), transparent 0);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    transition: --fx-borde 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .fx-filtro__b:hover::before,
+  .fx-filtro__b:focus-visible::before {
+    --fx-borde: 360deg;
+  }
+  .fx-filtro__b[aria-pressed="true"]::before {
+    display: none;
+  }
+  .fx-filtro__b:hover {
+    border-color: var(--border-strong);
+  }
+  /* recarga de las tarjetas al cambiar de categoría */
+  .fx-lista.is-recarga .fx-sc:not([hidden]) {
+    animation: fx-recarga 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--k, 0) * 70ms);
+  }
+  @keyframes fx-recarga {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      filter: blur(6px);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fx-filtro.is-anim .fx-filtro__pill,
-    .fx-filtro.is-anim .fx-filtro__fantasma {
+    .fx-filtro.is-anim .fx-filtro__pill {
       transition: opacity 0.2s ease;
+    }
+    .fx-filtro__b::before {
+      transition: none;
+    }
+    .fx-lista.is-recarga .fx-sc:not([hidden]) {
+      animation-name: fx-recarga-suave;
+      animation-duration: 0.3s;
+      animation-delay: 0s;
+    }
+    @keyframes fx-recarga-suave {
+      from {
+        opacity: 0;
+      }
     }
   }
   .fx-buscar {
@@ -1163,213 +1142,6 @@ const resmon = detail.incluye.map((x, i) => ({
   }
   .fx-sc[hidden] {
     display: none;
-  }
-  .fx-sc a {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-tile);
-    background: var(--bg-elev);
-    overflow: hidden;
-    transition:
-      border-color 0.3s ease,
-      transform 0.4s var(--ease),
-      box-shadow 0.4s ease;
-  }
-  .fx-sc a:hover {
-    border-color: color-mix(in srgb, var(--acc) 60%, transparent);
-    transform: translateY(-3px);
-    box-shadow: 0 30px 60px -35px color-mix(in srgb, var(--acc) 60%, transparent);
-  }
-  .fx-sc__media {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: #0a0a0a;
-    overflow: hidden;
-  }
-  .fx-sc__media img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.9s var(--ease);
-  }
-  .fx-sc a:hover .fx-sc__media img {
-    transform: scale(1.05);
-  }
-  .fx-sc__wip {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 0.6rem;
-    color: #d97706;
-    background:
-      radial-gradient(circle at 50% 45%, rgb(217 119 6 / 0.14), transparent 55%),
-      repeating-linear-gradient(-45deg, #101010 0 14px, #151515 14px 28px);
-  }
-  .fx-sc__wip small {
-    font-size: 0.625rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-  .fx-sc__nuevo,
-  .fx-sc__dto {
-    position: absolute;
-    top: 0.7rem;
-    padding: 0.25rem 0.6rem;
-    border-radius: 99px;
-    color: #fff;
-    font-size: 0.625rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .fx-sc__nuevo {
-    left: 0.7rem;
-    background: var(--acc);
-  }
-  .fx-sc__dto {
-    right: 0.7rem;
-    background: rgb(10 10 10 / 0.75);
-    backdrop-filter: blur(6px);
-  }
-  .fx-sc__body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: var(--space-4);
-  }
-  .fx-sc__cab {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .fx-sc__ico {
-    display: grid;
-    place-items: center;
-    width: 1.8rem;
-    height: 1.8rem;
-    border-radius: 8px;
-    background: var(--acc-soft);
-    color: var(--acc);
-  }
-  .fx-sc__cat {
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-subtle);
-  }
-  .fx-sc__idiomas {
-    margin-left: auto;
-    display: inline-flex;
-    border: 1px solid var(--border-strong);
-    border-radius: 99px;
-    overflow: hidden;
-    font-size: 0.5625rem;
-  }
-  .fx-sc__idiomas span {
-    padding: 0.15rem 0.4rem;
-  }
-  .fx-sc__idiomas span + span {
-    border-left: 1px solid var(--border-strong);
-  }
-  .fx-sc__t {
-    font-size: 1.25rem;
-    font-weight: 800;
-    font-stretch: 110%;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-  }
-  .fx-sc__r {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    color: var(--fg-muted);
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-  }
-  .fx-sc__claves {
-    display: grid;
-    gap: 0.35rem;
-    font-size: var(--fs-xs);
-  }
-  .fx-sc__claves span {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .fx-sc__claves :global(svg) {
-    color: var(--acc);
-    flex: none;
-  }
-  .fx-sc--dev .fx-sc__claves :global(svg) {
-    color: #d97706;
-  }
-  .fx-sc__pie {
-    margin-top: auto;
-    padding-top: var(--space-3);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    border-top: 1px solid var(--border);
-  }
-  .fx-sc__precio {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-  .fx-sc__precio b {
-    font-size: 1.3rem;
-    font-weight: 850;
-    letter-spacing: -0.02em;
-  }
-  .fx-sc__precio s {
-    color: var(--fg-subtle);
-    font-size: var(--fs-sm);
-  }
-  .fx-sc__flecha {
-    display: grid;
-    place-items: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    transition:
-      background 0.3s ease,
-      border-color 0.3s ease,
-      color 0.3s ease,
-      transform 0.35s var(--ease);
-  }
-  .fx-sc a:hover .fx-sc__flecha {
-    background: var(--acc);
-    border-color: var(--acc);
-    color: #fff;
-    transform: rotate(-45deg);
-  }
-  .fx-wip,
-  .fx-ok {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--fg-subtle);
-  }
-  .fx-wip i,
-  .fx-ok i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #d97706;
-  }
-  .fx-ok i {
-    background: var(--ok);
   }
   @keyframes fx-lat {
     50% {

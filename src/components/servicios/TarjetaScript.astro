@@ -1,0 +1,292 @@
+---
+// Tarjeta de un script FiveM: la misma en el catálogo de /servicios/fivem y en el «Más scripts»
+// de cada ficha (TarjetasScripts.astro). Imagen: portadaDe() en src/data/scripts-fivem.ts.
+import Icono from "@/components/servicios/Icono.astro";
+import { portadaDe, type ScriptFivem } from "@/data/scripts-fivem";
+import { policia } from "@/data/policia";
+import { bandas } from "@/data/bandas";
+
+interface Props {
+  s: ScriptFivem;
+}
+const { s } = Astro.props;
+
+// precio de los que se venden en Tebex (los demás enseñan «disponible» o «próximamente»)
+const precios: Record<string, { precio: number; antes?: number; descuento?: number }> = {
+  policia: { precio: policia.precio, antes: policia.precioAntes, descuento: policia.descuento },
+  "sistema-bandas": { precio: bandas.precio, antes: bandas.precioAntes, descuento: bandas.descuento },
+};
+const euros = (n: number) => `${n.toLocaleString("es-ES", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+const dev = s.estado === "desarrollo";
+const p = precios[s.id];
+const img = portadaDe(s);
+const idiomas = ["ES", "EN"];
+---
+
+<a href={`/servicios/fivem/${s.id}`} class:list={["tsc", { "tsc--dev": dev }]}>
+  <span class="tsc__media">
+    {img ? (
+      <img src={img} alt="" loading="lazy" width="1920" height="1080" />
+    ) : (
+      <span class="tsc__wip" aria-hidden="true">
+        <Icono nombre={s.icono} size={32} />
+        <small class="mono">en desarrollo</small>
+      </span>
+    )}
+    {s.nuevo && <span class="tsc__nuevo mono">nuevo</span>}
+    {!dev && p?.descuento && <span class="tsc__dto mono">-{p.descuento}%</span>}
+  </span>
+
+  <span class="tsc__body">
+    <span class="tsc__cab">
+      <span class="tsc__ico" aria-hidden="true">
+        <Icono nombre={s.icono} size={16} />
+      </span>
+      <span class="tsc__cat mono">{s.categoria}</span>
+      <span class="tsc__idiomas mono" title="Español e inglés">
+        {idiomas.map((c) => <span>{c}</span>)}
+      </span>
+    </span>
+    <span class="tsc__t">{s.nombre}</span>
+    <span class="tsc__r">{s.resumen}</span>
+    <span class="tsc__claves">
+      {s.claves.map((k) => (
+        <span>
+          <Icono nombre={dev ? "hourglass" : "check"} size={13} /> {k}
+        </span>
+      ))}
+    </span>
+    <span class="tsc__pie">
+      <span class="tsc__precio">
+        {dev ? (
+          <span class="tsc__estado">
+            <i aria-hidden="true" /> próximamente
+          </span>
+        ) : p ? (
+          <>
+            <b>{euros(p.precio)}</b>
+            {p.antes && <s>{euros(p.antes)}</s>}
+          </>
+        ) : (
+          <span class="tsc__estado tsc__estado--ok">
+            <i aria-hidden="true" /> disponible
+          </span>
+        )}
+      </span>
+      <span class="tsc__flecha" aria-hidden="true">
+        <Icono nombre="arrow" size={15} />
+      </span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .tsc {
+    --tsc-acc: var(--acc, #3b82f6);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tile, 22px);
+    background: var(--bg-elev);
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition:
+      border-color 0.3s ease,
+      transform 0.4s var(--ease, cubic-bezier(0.16, 1, 0.3, 1)),
+      box-shadow 0.4s ease;
+  }
+  .tsc:hover {
+    border-color: color-mix(in srgb, var(--tsc-acc) 60%, transparent);
+    transform: translateY(-3px);
+    box-shadow: 0 30px 60px -35px color-mix(in srgb, var(--tsc-acc) 60%, transparent);
+  }
+  .tsc__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #0a0a0a;
+    overflow: hidden;
+  }
+  .tsc__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+  .tsc:hover .tsc__media img {
+    transform: scale(1.05);
+  }
+  .tsc__wip {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.6rem;
+    color: #d97706;
+    background:
+      radial-gradient(circle at 50% 45%, rgb(217 119 6 / 0.14), transparent 55%),
+      repeating-linear-gradient(-45deg, #101010 0 14px, #151515 14px 28px);
+  }
+  .tsc__wip small {
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .tsc__nuevo,
+  .tsc__dto {
+    position: absolute;
+    top: 0.7rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 99px;
+    color: #fff;
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .tsc__nuevo {
+    left: 0.7rem;
+    background: var(--tsc-acc);
+  }
+  .tsc__dto {
+    right: 0.7rem;
+    background: rgb(10 10 10 / 0.75);
+    backdrop-filter: blur(6px);
+  }
+  .tsc__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: var(--space-4);
+  }
+  .tsc__cab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tsc__ico {
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tsc-acc) 16%, transparent);
+    color: var(--tsc-acc);
+  }
+  .tsc__cat {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--fg-subtle);
+  }
+  .tsc__idiomas {
+    margin-left: auto;
+    display: inline-flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 99px;
+    overflow: hidden;
+    font-size: 0.5625rem;
+  }
+  .tsc__idiomas span {
+    padding: 0.15rem 0.4rem;
+  }
+  .tsc__idiomas span + span {
+    border-left: 1px solid var(--border-strong);
+  }
+  .tsc__t {
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-stretch: 110%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .tsc__r {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+  .tsc__claves {
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--fs-xs);
+  }
+  .tsc__claves span {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .tsc__claves :global(svg) {
+    color: var(--tsc-acc);
+    flex: none;
+  }
+  .tsc--dev .tsc__claves :global(svg) {
+    color: #d97706;
+  }
+  .tsc__pie {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+  .tsc__precio {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .tsc__precio b {
+    font-size: 1.3rem;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+  }
+  .tsc__precio s {
+    color: var(--fg-subtle);
+    font-size: var(--fs-sm);
+  }
+  .tsc__flecha {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease,
+      transform 0.35s var(--ease, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+  .tsc:hover .tsc__flecha {
+    background: var(--tsc-acc);
+    border-color: var(--tsc-acc);
+    color: #fff;
+    transform: rotate(-45deg);
+  }
+  .tsc__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-subtle);
+  }
+  .tsc__estado i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d97706;
+  }
+  .tsc__estado--ok i {
+    background: var(--ok);
+  }
+</style>

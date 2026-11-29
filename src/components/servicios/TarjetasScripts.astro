@@ -1,0 +1,37 @@
+---
+// «Más scripts»: el resto del catálogo de /servicios/fivem en tarjetas (TarjetaScript.astro),
+// con las mismas imágenes. Lo usan las fichas de cada script y las páginas «próximamente».
+// Sin `actual`, saca el script actual de la URL.
+import TarjetaScript from "@/components/servicios/TarjetaScript.astro";
+import { scriptsFivem } from "@/data/scripts-fivem";
+
+interface Props {
+  actual?: string;
+  /** clase extra para la animación de aparición de cada ficha (data-rv, data-reveal…) */
+  rv?: string;
+}
+const actual = Astro.props.actual ?? Astro.url.pathname.replace(/\/$/, "").split("/").pop();
+// mismo orden que el catálogo: disponibles primero (los nuevos delante), luego en desarrollo
+const otros = scriptsFivem
+  .filter((s) => s.id !== actual)
+  .sort((a, b) => Number(a.estado === "desarrollo") - Number(b.estado === "desarrollo") || Number(!!b.nuevo) - Number(!!a.nuevo));
+---
+
+<ul role="list" class="tss">
+  {otros.map((s, i) => (
+    <li style={`--i:${i}`} {...(Astro.props.rv ? { [Astro.props.rv]: "" } : {})}>
+      <TarjetaScript s={s} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tss {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+    gap: var(--space-4);
+  }
+</style>

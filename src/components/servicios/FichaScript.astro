@@ -7,7 +7,7 @@
 // pueden cambiar con el slot «modulos» (lo hace FichaHandling.astro).
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { Ficha } from "@/data/fichas";
-import { fivemPacks } from "@/data/packs";
+import TarjetasScripts from "@/components/servicios/TarjetasScripts.astro";
 
 interface Props { ficha: Ficha; pruebas?: boolean }
 const { ficha: p, pruebas = false } = Astro.props;
@@ -260,17 +260,8 @@ const ordenados = [...promo, ...medios.slice(primero), ...medios.slice(0, primer
           <p class="mono pf-kicker">Más scripts</p>
           <h2 class="pf-h2">También te puede interesar</h2>
         </header>
-        <div class="pf-otros">
-          {fivemPacks.filter((o) => o.id !== p.id).map((o, i) => (
-            <a class="pf-otro" href={`/servicios/fivem/${o.id}`} data-rv style={`--i:${i}`}>
-              <span class="pf-otro__img"><img src={o.scripts[0].poster} alt="" loading="lazy" /></span>
-              <span class="mono pf-otro__k">{o.scripts.length} {o.scripts.length === 1 ? "script" : "scripts"}</span>
-              <b>{o.titulo}</b>
-              <span class="pf-otro__d">{o.resumen}</span>
-              <span class="pf-otro__ir">Ver ficha <span aria-hidden="true">→</span></span>
-            </a>
-          ))}
-        </div>
+        <!-- el resto del catálogo de /servicios/fivem, con las mismas tarjetas e imágenes -->
+        <TarjetasScripts />
       </section>
     </div>
 
@@ -803,22 +794,6 @@ const ordenados = [...promo, ...medios.slice(primero), ...medios.slice(0, primer
   .pf-faq details[open] p { animation: pf-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
   /* ── otros ── */
-  .pf-otros { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
-  .pf-otro {
-    display: flex; flex-direction: column; gap: 0.4rem; padding: 0.75rem 0.75rem var(--space-4);
-    border-radius: var(--radius-tile); border: 1px solid var(--border); background: var(--bg-elev); color: var(--fg); text-decoration: none;
-  }
-  :global(.pf-js) .pf-otro.is-in { transition: opacity 0.9s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.9s, border-color 0.3s; }
-  .pf-otro:hover { transform: translateY(-4px); border-color: var(--border-strong); }
-  .pf-otro__img { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; margin-bottom: 0.5rem; background: #0b0b0b; }
-  .pf-otro__img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-  .pf-otro:hover .pf-otro__img img { transform: scale(1.05); }
-  .pf-otro__k { font-size: 0.6875rem; color: var(--fg-subtle); padding: 0 0.5rem; }
-  .pf-otro b { font-size: var(--fs-md); font-weight: 600; letter-spacing: -0.02em; padding: 0 0.5rem; }
-  .pf-otro__d { font-size: var(--fs-xs); color: var(--fg-muted); line-height: 1.55; padding: 0 0.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .pf-otro__ir { margin-top: auto; padding: var(--space-2) 0.5rem 0; font-size: var(--fs-xs); font-weight: 500; }
-  .pf-otro__ir span { display: inline-block; transition: transform 0.3s; }
-  .pf-otro:hover .pf-otro__ir span { transform: translateX(4px); }
 
   .pf-toast {
     position: fixed; left: 50%; bottom: 28px; z-index: 50; translate: -50% 20px; opacity: 0; pointer-events: none;

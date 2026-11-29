@@ -10,7 +10,7 @@
 // Datos en src/data/bandas.ts. La usa /pruebas-bandas.
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { bandas as b, bandasCiclo, bandasRangos } from "@/data/bandas";
-import { fivemPacks } from "@/data/packs";
+import TarjetasScripts from "@/components/servicios/TarjetasScripts.astro";
 
 interface Props { pruebas?: boolean }
 const { pruebas = false } = Astro.props;
@@ -270,18 +270,8 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
           <p class="mono fb-k">Más scripts</p>
           <h2 class="fb-h2">También te puede <span>interesar</span></h2>
         </header>
-        <div class="fb-otros">
-          {fivemPacks.filter((o) => o.id !== b.id).map((o, i) => (
-            <a class="fb-otro" href={`/servicios/fivem/${o.id}`} data-rv style={`--i:${i}`}>
-              <img src={o.scripts[0].poster} alt="" loading="lazy" />
-              <span class="fb-otro__txt">
-                <b>{o.titulo}</b>
-                <small>{o.resumen}</small>
-              </span>
-              <span class="fb-otro__ir" aria-hidden="true">→</span>
-            </a>
-          ))}
-        </div>
+        <!-- el resto del catálogo de /servicios/fivem, con las mismas tarjetas e imágenes -->
+        <TarjetasScripts />
       </section>
     </div>
 
@@ -776,19 +766,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
   .fb-cierre__chat:hover { color: #fff; }
 
   /* ── otros ── */
-  .fb-otros { display: grid; gap: 0.5rem; }
-  .fb-otro {
-    display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
-    padding: 0.6rem 1.2rem 0.6rem 0.6rem; border-radius: 18px; border: 1px solid var(--border); color: var(--fg); text-decoration: none;
-    transition: background 0.3s, border-color 0.3s;
-  }
-  .fb-otro:hover { background: var(--bg-elev); border-color: var(--border-strong); }
-  .fb-otro img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; }
-  .fb-otro__txt { display: grid; gap: 0.2rem; }
-  .fb-otro b { font-weight: 600; }
-  .fb-otro small { color: var(--fg-muted); font-size: var(--fs-xs); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-  .fb-otro__ir { font-size: 1.2rem; transition: transform 0.3s; }
-  .fb-otro:hover .fb-otro__ir { transform: translateX(4px); }
 
   /* ── barra fija de compra ── */
   .fb-barra {
@@ -851,8 +828,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
     .pf-doc { padding-inline: var(--space-4); }
     .fb-ciclo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .fb-faq { grid-template-columns: 1fr; }
-    .fb-otro { grid-template-columns: 96px minmax(0, 1fr); }
-    .fb-otro__ir { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .fb-hero__fondo img, .fb-pal > span, .fb-flota, .fb-play i, .fb-caja__precio s::after { animation: none; }
