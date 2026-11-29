@@ -4,7 +4,38 @@ import { guildBucket, save } from "../lib/store.js";
 import { fail } from "../lib/embeds.js";
 import { sendLog } from "../lib/logger.js";
 import { extra } from "../servidores.js";
-import { box, etiqueta, h1, linkBtn, row, v2 } from "../lib/ui.js";
+import { box, etiqueta, h1, linkBtn, row, v2, v2Ephemeral } from "../lib/ui.js";
+import { discordTime } from "../lib/duration.js";
+
+/** «`01`  TÍTULO» en negrita y el valor debajo, como las normas */
+const apartados = (lista) =>
+  lista.map(([t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${t.toLocaleUpperCase("es-ES")}**\n${v}`).join("\n\n");
+
+/** Respuesta al moderador en un servidor extra: resumen de la advertencia aplicada */
+function resumenExtra(interaction, { target, reason, count, sanction, aMiMismo, dmOk }) {
+  const g = de(interaction.guildId);
+  const historial = (guildBucket("warns", interaction.guildId)[target.id] ?? []).slice(-3).reverse();
+  return box([
+    etiqueta(g.nombre ?? interaction.guild.name, "Moderación"),
+    h1("Advertencia aplicada"),
+    [
+      aMiMismo && "-# Prueba: advertencia sobre ti mismo, sin sanción automática.",
+      dmOk ? "-# El aviso le ha llegado por privado." : "-# No se le ha podido avisar por privado (los tiene cerrados).",
+    ].filter(Boolean).join("\n"),
+    "===",
+    apartados([
+      ["Usuario", `${target} · \`${target.id}\``],
+      ["Motivo", reason],
+      ["Total", `**${count}** advertencia${count === 1 ? "" : "s"}`],
+      ["Sanción automática", sanction ?? "Ninguna"],
+    ]),
+    historial.length > 1 && "---",
+    historial.length > 1 &&
+      `**ÚLTIMAS ADVERTENCIAS**\n${historial.map((w) => `-# ${discordTime(w.at)} · <@${w.by}> · ${w.reason.slice(0, 80)}`).join("\n")}`,
+    "===",
+    `-# Avisos: ${config.warns.timeoutAt} → aislamiento ${config.warns.timeoutMinutes} min  ·  ${config.warns.kickAt} → expulsión  ·  /advertencias para ver o limpiar`,
+  ], g.tema.color);
+}
 
 /** Aviso por privado al advertido en un servidor extra, con su diseño */
 function avisoExtra(interaction, { reason, count, sanction }) {
@@ -16,14 +47,12 @@ function avisoExtra(interaction, { reason, count, sanction }) {
       h1("Advertencia"),
       "Has recibido una **advertencia** del equipo del servidor.",
       "===",
-      [
-        ["📝", "Motivo", reason],
-        ["🔢", "Total", `${count} advertencia${count === 1 ? "" : "s"}`],
-        ["🛡️", "Moderador", `<@${interaction.user.id}>`],
-        ...(sanction ? [["⚖️", "Sanción automática", sanction]] : []),
-      ]
-        .map(([emoji, t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${emoji} ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
-        .join("\n\n"),
+      apartados([
+        ["Motivo", reason],
+        ["Total", `${count} advertencia${count === 1 ? "" : "s"}`],
+        ["Moderador", `<@${interaction.user.id}>`],
+        ...(sanction ? [["Sanción automática", sanction]] : []),
+      ]),
       "===",
       `-# Si crees que es un error, se puede apelar con un ticket${panel ? ` en <#${panel}>` : ""}.`,
     ], g.tema.color),
@@ -60,6 +89,8 @@ export default {
     save();
     const count = bucket[target.id].length;
 
+    let dmOk = false; // ¿le ha llegado el aviso por privado?
+
     // sanción escalonada
     const { timeoutAt, timeoutMinutes, kickAt } = config.warns;
     let sanction = null;
@@ -81,7 +112,7 @@ export default {
       const dm = extra(interaction.guildId)
         ? { ...avisoExtra(interaction, { reason, count, sanction }), allowedMentions: { parse: [] } }
         : `⚠️ Has recibido una advertencia en **${interaction.guild.name}**.\n**Motivo:** ${reason}\n**Total:** ${count}`;
-      await target.send(dm).catch(() => {});
+      dmOk = await target.send(dm).then(() => true).catch(() => false);
     }
 
     const embed = new EmbedBuilder()
@@ -94,7 +125,11 @@ export default {
       );
     if (sanction) embed.addFields({ name: "SANCIÓN AUTOMÁTICA", value: `__${sanction}__` });
 
-    await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    if (extra(interaction.guildId)) {
+      await interaction.reply(v2Ephemeral(resumenExtra(interaction, { target, reason, count, sanction, aMiMismo, dmOk })));
+    } else {
+      await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    }
     await sendLog(interaction.guild, {
       title: "⚠️ Advertencia",
       color: config.colors.warning,

@@ -22,7 +22,7 @@ import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, ok } from "../lib/embeds.js";
 import { log, sendLog } from "../lib/logger.js";
-import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withThumb } from "../lib/ui.js";
+import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withButton, withThumb } from "../lib/ui.js";
 import { incrustarImagenes, transcriptHtml } from "../lib/transcript-html.js";
 
 const pad = (n) => String(n).padStart(4, "0");
@@ -502,16 +502,21 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
         box([
           icono ? withThumb(icono, ...cabecera) : cabecera,
           "===",
-          // mismo formato que las normas: número en casilla, título en negrita y texto normal debajo
+          // mismo formato que las normas: número en casilla, título en negrita y texto normal debajo.
+          // «01 SERVIDOR» lleva a la derecha un botón con el nombre que abre el servidor de Discord.
+          withButton(
+            linkBtn(g.nombre ?? guild.name, `https://discord.com/channels/${guild.id}`),
+            "**`01`  SERVIDOR**",
+            "-# Pulsa el botón para volver al servidor",
+          ),
           [
-            ["🌐", "Servidor", g.nombre ?? guild.name],
-            ["🕒", "Abierto", `${discordTime(ticket.openedAt, "f")} · ${discordTime(ticket.openedAt)}`],
-            ["🙋", "Atendido por", ticket.claimedBy ? `<@${ticket.claimedBy}>` : "El equipo"],
-            ["🔒", "Cerrado por", `<@${member.id}>`],
-            ["📝", "Asunto", asuntoDe(ticket)],
-            ["⚖️", "Resolución", resolucionTexto(ticket.resolucion) ?? "Sin resolución escrita"],
+            ["Abierto", `${discordTime(ticket.openedAt, "f")} · ${discordTime(ticket.openedAt)}`],
+            ["Atendido por", ticket.claimedBy ? `<@${ticket.claimedBy}>` : "El equipo"],
+            ["Cerrado por", `<@${member.id}>`],
+            ["Asunto", asuntoDe(ticket)],
+            ["Resolución", resolucionTexto(ticket.resolucion) ?? "Sin resolución escrita"],
           ]
-            .map(([emoji, t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${emoji} ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
+            .map(([t, v], i) => `**\`${String(i + 2).padStart(2, "0")}\`  ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
             .join("\n\n"),
           "===",
           enlace
