@@ -1,0 +1,333 @@
+---
+// /pruebas-handling/c — diseño C de la ficha del menú de handling: «escenario fijo».
+//   1. portada editorial: titular enorme, precio en línea y la captura del panel debajo
+//   2. franja de cifras que corre sola
+//   3. escenario: una pantalla fija a la izquierda que cambia de imagen según el módulo que lees
+//   4. comparativa «Fábrica / Deportivo» con las barras del ajuste rápido
+//   5. precio centrado + preguntas a dos columnas
+// Datos en src/data/handling.ts. Página de pruebas (noindex), enlazada desde /pruebas.
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { handling as h, handlingBarras as barras, handlingPlantillas as plantillas } from "@/data/handling";
+
+const M = "/fivem/menu-handling/media";
+const euros = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 2 }) + " €";
+const n2 = (i: number) => String(i + 1).padStart(2, "0");
+// imagen de cada módulo en el escenario (el ajuste rápido lleva el vídeo)
+const escenas = [
+  { tipo: "video", src: `${M}/admincar.webm`, poster: `${M}/admincar-03.webp` },
+  { tipo: "img", src: `${M}/menu_handling.webp` },
+  { tipo: "img", src: `${M}/admincar-03.webp` },
+  { tipo: "img", src: `${M}/menu_handling_promo.webp` },
+  { tipo: "img", src: `${M}/menu_handling.webp` },
+];
+const deportivo = plantillas.find((p) => p.id === "sport")!.v;
+const marquesina = [...h.cifras, ...h.cifras];
+---
+
+<BaseLayout title={`Pruebas · ${h.titulo} (C)`} noindex intro={false}>
+  <div class="hc">
+    <!-- ── 1. portada ── -->
+    <header class="container hc-hero">
+      <p class="mono hc-k">{h.recurso} · v{h.version}</p>
+      <h1 class="hc-h1">
+        <span>Menú de</span>
+        <span class="hc-h1__b">handling</span>
+      </h1>
+      <div class="hc-hero__fila">
+        <p class="hc-lema">{h.lema}</p>
+        <div class="hc-compra">
+          <span class="hc-precio"><b>{euros(h.precio)}</b>{h.precioAntes && <s>{euros(h.precioAntes)}</s>}</span>
+          <button type="button" class="btn btn-primary" data-comprar>Comprar ahora</button>
+        </div>
+      </div>
+      <figure class="hc-cap" data-inclina>
+        <img src={`${M}/menu_handling.webp`} alt="El panel del menú de handling en el juego" />
+      </figure>
+    </header>
+
+    <!-- ── 2. cifras que corren ── -->
+    <div class="hc-marq" aria-hidden="true">
+      <div class="hc-marq__pista">
+        {marquesina.map((c) => (
+          <span><b>{c.v}</b> {c.l}</span>
+        ))}
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- ── 3. escenario ── -->
+      <section class="hc-esc" data-escenario>
+        <div class="hc-esc__pant">
+          <div class="hc-esc__marco">
+            {escenas.map((e, i) => (
+              e.tipo === "video"
+                ? <video class:list={["hc-esc__m", { "is-on": i === 0 }]} src={e.src} poster={e.poster} muted loop playsinline autoplay></video>
+                : <img class:list={["hc-esc__m", { "is-on": i === 0 }]} src={e.src} alt="" loading="lazy" />
+            ))}
+          </div>
+          <div class="hc-esc__puntos" aria-hidden="true">
+            {h.modulos.map((_, i) => <i class:list={{ "is-on": i === 0 }}></i>)}
+          </div>
+        </div>
+        <div class="hc-esc__txt">
+          {h.modulos.map((m, i) => (
+            <article class:list={["hc-paso", { "is-on": i === 0 }]} data-paso={i}>
+              <p class="mono hc-k">{n2(i)} / {n2(h.modulos.length - 1)}</p>
+              <h2>{m.nombre}</h2>
+              <p class="hc-paso__sub">{m.sub}</p>
+              <p class="hc-paso__res">{m.resumen}</p>
+              <ul>{m.funciones.map((f) => <li>{f}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- ── 4. comparativa ── -->
+      <section class="hc-comp">
+        <header>
+          <p class="mono hc-k">Ajuste rápido</p>
+          <h2 class="hc-h2">De fábrica a <span>Deportivo</span>, en un clic</h2>
+        </header>
+        <div class="hc-comp__tabla">
+          <div class="hc-comp__cab mono"><span></span><span>Fábrica</span><span>Deportivo</span></div>
+          {barras.map((b) => {
+            const v = deportivo[b.id];
+            const txt = b.abs ? `${v ? (v > 0 ? "+" : "") + v : 0} cm` : `${Math.round((v ?? 1) * 100)} %`;
+            const cambia = b.abs ? !!v : v !== undefined && v !== 1;
+            return (
+              <div class:list={["hc-comp__fila", { "is-cambio": cambia }]}>
+                <span>{b.l}</span>
+                <span class="mono">{b.abs ? "0 cm" : "100 %"}</span>
+                <span class="mono">{txt}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <!-- ── 5. precio + preguntas ── -->
+      <section class="hc-final">
+        <div class="hc-cierre">
+          <p class="mono hc-k">Pago único · licencia en tu cuenta de Cfx.re</p>
+          <span class="hc-precio hc-precio--xl"><b>{euros(h.precio)}</b>{h.precioAntes && <s>{euros(h.precioAntes)}</s>}</span>
+          <button type="button" class="btn btn-primary" data-comprar>Comprar ahora</button>
+        </div>
+        <div class="hc-faq">
+          {h.faq.map((f) => (
+            <div>
+              <b>{f.q}</b>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <div class="hc-toast" role="status" aria-live="polite" data-toast></div>
+  </div>
+</BaseLayout>
+
+<script>
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ── escenario: el módulo que está en el centro de la pantalla cambia la imagen fija ──
+  const esc = document.querySelector<HTMLElement>("[data-escenario]")!;
+  const medios = [...esc.querySelectorAll<HTMLElement>(".hc-esc__m")];
+  const puntos = [...esc.querySelectorAll<HTMLElement>(".hc-esc__puntos i")];
+  const pasos = [...esc.querySelectorAll<HTMLElement>("[data-paso]")];
+  const ver = (n: number) => {
+    medios.forEach((m, i) => m.classList.toggle("is-on", i === n));
+    puntos.forEach((p, i) => p.classList.toggle("is-on", i === n));
+    pasos.forEach((p, i) => p.classList.toggle("is-on", i === n));
+  };
+  const io = new IntersectionObserver(
+    (ents) => ents.forEach((e) => e.isIntersecting && ver(Number((e.target as HTMLElement).dataset.paso))),
+    { rootMargin: "-45% 0px -45% 0px" },
+  );
+  pasos.forEach((p) => io.observe(p));
+
+  // ── la captura de la portada se inclina un poco con el ratón ──
+  const cap = document.querySelector<HTMLElement>("[data-inclina]");
+  if (cap && !reducido && matchMedia("(hover: hover)").matches) {
+    cap.addEventListener("pointermove", (e) => {
+      const r = cap.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      cap.style.transform = `perspective(1400px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
+    });
+    cap.addEventListener("pointerleave", () => (cap.style.transform = ""));
+  }
+
+  // ── comprar (la tienda aún no está publicada) ──
+  const toastEl = document.querySelector<HTMLElement>("[data-toast]")!;
+  let t = 0;
+  document.querySelectorAll("[data-comprar]").forEach((b) =>
+    b.addEventListener("click", () => {
+      toastEl.textContent = "La tienda abre muy pronto. Mientras, escríbeme por el chat.";
+      toastEl.classList.add("is-on");
+      clearTimeout(t);
+      t = window.setTimeout(() => toastEl.classList.remove("is-on"), 2600);
+    }),
+  );
+</script>
+
+<style>
+  .hc {
+    --hc-acc: #a855f7;
+    padding-bottom: var(--space-9);
+    overflow-x: clip;
+  }
+  .hc-k {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  /* ── 1. portada ── */
+  .hc-hero {
+    padding-top: var(--space-8);
+    display: grid;
+    gap: var(--space-5);
+  }
+  .hc-h1 {
+    margin: 0;
+    display: grid;
+    font-size: clamp(3.2rem, 1rem + 9vw, 10rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.86;
+  }
+  .hc-h1 span { animation: hc-sube 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .hc-h1__b {
+    padding-left: 0.6em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--fg);
+    animation-delay: 0.12s !important;
+  }
+  @keyframes hc-sube {
+    from { opacity: 0; transform: translateY(0.4em); filter: blur(8px); }
+  }
+  .hc-hero__fila {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-4);
+  }
+  .hc-lema {
+    margin: 0;
+    max-width: 30rem;
+    font-size: var(--fs-md);
+    color: var(--fg-muted);
+  }
+  .hc-compra { display: flex; align-items: center; gap: var(--space-4); }
+  .hc-precio { display: inline-flex; align-items: baseline; gap: 0.5rem; }
+  .hc-precio b { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.04em; }
+  .hc-precio s { color: var(--fg-subtle); }
+  .hc-precio--xl b { font-size: clamp(3rem, 2rem + 3vw, 5rem); }
+  .hc-cap {
+    margin: var(--space-4) 0 0;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 60px 80px color-mix(in srgb, var(--hc-acc) 35%, transparent));
+  }
+  .hc-cap img { display: block; width: 100%; height: auto; }
+
+  /* ── 2. marquesina ── */
+  .hc-marq {
+    margin-top: var(--space-8);
+    border-block: 1px solid var(--border);
+    overflow: hidden;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .hc-marq__pista {
+    display: flex;
+    gap: var(--space-8);
+    width: max-content;
+    padding: var(--space-4) 0;
+    animation: hc-corre 32s linear infinite;
+    white-space: nowrap;
+    color: var(--fg-muted);
+  }
+  .hc-marq__pista b { color: var(--fg); font-size: 1.4rem; margin-right: 0.3rem; }
+  @keyframes hc-corre { to { transform: translateX(-50%); } }
+
+  /* ── 3. escenario ── */
+  .hc-esc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    margin-top: var(--space-9);
+  }
+  .hc-esc__pant {
+    position: sticky;
+    top: calc(var(--header-h, 64px) + var(--space-6));
+    align-self: start;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .hc-esc__marco {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #07080c;
+    border: 1px solid var(--border);
+  }
+  .hc-esc__m {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.05);
+    transition: opacity 0.6s ease, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hc-esc__m.is-on { opacity: 1; transform: none; }
+  .hc-esc__puntos { display: flex; gap: 6px; }
+  .hc-esc__puntos i { width: 18px; height: 3px; border-radius: 3px; background: var(--border-strong); transition: width 0.4s, background 0.4s; }
+  .hc-esc__puntos i.is-on { width: 38px; background: var(--hc-acc); }
+  .hc-esc__txt { display: grid; gap: 30vh; padding-block: 12vh 30vh; }
+  .hc-paso { opacity: 0.25; transition: opacity 0.5s; }
+  .hc-paso.is-on { opacity: 1; }
+  .hc-paso h2 { margin: var(--space-2) 0 0; font-size: clamp(1.8rem, 1rem + 2vw, 2.8rem); letter-spacing: -0.04em; line-height: 1; }
+  .hc-paso__sub { margin: 0.4rem 0 0; color: var(--fg); }
+  .hc-paso__res { margin: var(--space-3) 0; color: var(--fg-muted); font-size: var(--fs-sm); line-height: 1.65; }
+  .hc-paso ul { margin: 0; padding-left: 1rem; display: grid; gap: 0.35rem; color: var(--fg-muted); font-size: var(--fs-sm); }
+
+  /* ── 4. comparativa ── */
+  .hc-comp { margin-top: var(--space-8); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-7); align-items: start; }
+  .hc-h2 { margin: var(--space-2) 0 0; font-size: var(--fs-xl); letter-spacing: -0.03em; line-height: 1.05; }
+  .hc-h2 span { color: var(--hc-acc); }
+  .hc-comp__tabla { border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+  .hc-comp__cab, .hc-comp__fila { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 1fr; padding: 0.7rem var(--space-5); }
+  .hc-comp__cab { font-size: var(--fs-xs); color: var(--fg-subtle); background: var(--bg-elev); }
+  .hc-comp__fila { border-top: 1px solid var(--border); font-size: var(--fs-sm); }
+  .hc-comp__fila span:nth-child(2) { color: var(--fg-subtle); }
+  .hc-comp__fila.is-cambio span:nth-child(3) { color: var(--hc-acc); font-weight: 600; }
+
+  /* ── 5. final ── */
+  .hc-final { margin-top: var(--space-9); display: grid; gap: var(--space-8); }
+  .hc-cierre { display: grid; justify-items: center; gap: var(--space-3); text-align: center; padding: var(--space-8) var(--space-5); border-radius: 26px; border: 1px solid var(--border); background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--hc-acc) 22%, transparent), transparent 65%), var(--bg-elev); }
+  .hc-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-7); }
+  .hc-faq b { font-weight: 600; }
+  .hc-faq p { margin: 0.4rem 0 0; color: var(--fg-muted); font-size: var(--fs-sm); line-height: 1.6; }
+
+  .hc-toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 50; translate: -50% 20px; opacity: 0; pointer-events: none;
+    padding: 0.75rem 1.1rem; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: var(--fs-sm);
+    transition: opacity 0.35s, translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hc-toast.is-on { opacity: 1; translate: -50% 0; }
+
+  @media (max-width: 1000px) {
+    .hc-esc, .hc-comp { grid-template-columns: 1fr; }
+    .hc-esc__pant { top: calc(var(--header-h, 64px) + var(--space-2)); z-index: 2; }
+    .hc-esc__txt { gap: 40vh; padding-block: 6vh 20vh; }
+    .hc-faq { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hc-marq__pista, .hc-h1 span { animation: none; }
+  }
+</style>

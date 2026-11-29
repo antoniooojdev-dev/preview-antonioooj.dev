@@ -1,0 +1,504 @@
+---
+// /pruebas-handling/b — diseño B de la ficha del menú de handling: «banco de pruebas».
+//   1. cabecera a sangre con la imagen promo y la compra encima
+//   2. banco de pruebas: eliges una plantilla y las barras se mueven con sus valores reales
+//   3. hoja técnica (cifras como placas)
+//   4. valores del modo avanzado con filtro por apartado
+//   5. módulos como filas desplegables + vídeo del panel
+//   6. preguntas y cierre con el precio
+// Datos en src/data/handling.ts (mismos multiplicadores que web/app.js del recurso). Noindex.
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { handling as h, handlingBarras as barras, handlingPlantillas as plantillas, handlingValores as valores } from "@/data/handling";
+
+const M = "/fivem/menu-handling/media";
+const euros = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 2 }) + " €";
+const grupos = [...new Set(valores.map((v) => v.g))];
+const n2 = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<BaseLayout title={`Pruebas · ${h.titulo} (B)`} noindex intro={false}>
+  <div class="hb">
+    <!-- ── 1. cabecera ── -->
+    <header class="hb-hero">
+      <img class="hb-hero__img" src={`${M}/menu_handling_promo.webp`} alt="" />
+      <div class="hb-hero__velo" aria-hidden="true"></div>
+      <div class="container hb-hero__cont"><div class="hb-hero__in">
+        <p class="mono hb-k">Script FiveM · v{h.version} · {h.recurso}</p>
+        <h1 class="hb-h1">{h.titulo}</h1>
+        <p class="hb-lema">{h.lema}</p>
+        <div class="hb-fw">{h.frameworks.map((f) => <span class="mono">{f}</span>)}</div>
+        <div class="hb-compra">
+          <div class="hb-precio">
+            <b>{euros(h.precio)}</b>
+            {h.precioAntes && <s>{euros(h.precioAntes)}</s>}
+            {h.descuento && <span class="mono">-{h.descuento}%</span>}
+          </div>
+          <button type="button" class="btn btn-primary" data-comprar>Comprar ahora</button>
+          <a href="#banco" class="btn btn-ghost">Probar las plantillas</a>
+        </div>
+      </div></div>
+    </header>
+
+    <div class="container">
+      <!-- ── 2. banco de pruebas ── -->
+      <section class="hb-sec" id="banco">
+        <header class="hb-cab">
+          <p class="mono hb-k">Banco de pruebas</p>
+          <h2 class="hb-h2">Elige una plantilla y <span>mira lo que cambia</span></h2>
+          <p class="hb-sub">Cada barra va en porcentaje sobre el handling de fábrica: 100 % es como sale el coche del juego.</p>
+        </header>
+        <div class="hb-banco" data-banco>
+          <div class="hb-plantillas" role="group" aria-label="Plantillas">
+            {plantillas.map((p, i) => (
+              <button type="button" class="hb-pl" aria-pressed={i === 0 ? "true" : "false"} data-pl={JSON.stringify(p.v)}>
+                <b>{p.l}</b>
+                <small>{p.d}</small>
+              </button>
+            ))}
+          </div>
+          <div class="hb-barras">
+            {barras.map((b) => (
+              <div class="hb-barra" data-barra={b.id} data-abs={b.abs ? "1" : ""}>
+                <div class="hb-barra__cab">
+                  <span>{b.l}</span>
+                  <b class="mono" data-valor>{b.abs ? "0 cm" : "100 %"}</b>
+                </div>
+                <div class="hb-barra__pista">
+                  <i class="hb-barra__fabrica" aria-hidden="true"></i>
+                  <i class="hb-barra__lleno" data-lleno></i>
+                </div>
+                <small>{b.d}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- ── 3. hoja técnica ── -->
+      <section class="hb-sec">
+        <header class="hb-cab">
+          <p class="mono hb-k">Hoja técnica</p>
+          <h2 class="hb-h2">Contado en el <span>propio recurso</span></h2>
+        </header>
+        <div class="hb-placas">
+          {h.cifras.map((c) => (
+            <div class="hb-placa">
+              <b>{c.v}</b>
+              <span>{c.l}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ── 4. valores ── -->
+      <section class="hb-sec">
+        <header class="hb-cab">
+          <p class="mono hb-k">Modo avanzado</p>
+          <h2 class="hb-h2">Los valores internos, <span>con su explicación</span></h2>
+        </header>
+        <div class="hb-filtro" role="group" aria-label="Apartados" data-filtro>
+          <button type="button" aria-pressed="true" data-g="">Todos</button>
+          {grupos.map((g) => <button type="button" aria-pressed="false" data-g={g}>{g}</button>)}
+        </div>
+        <div class="hb-tabla">
+          {valores.map((v) => (
+            <div class="hb-fila" data-g={v.g}>
+              <code>{v.k}</code>
+              <div>
+                <b>{v.l}</b>
+                <span>{v.d}</span>
+              </div>
+              <span class="mono hb-fila__g">{v.g}</span>
+              {v.cambio ? <span class="mono hb-fila__c">{v.cambio}</span> : <span></span>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- ── 5. módulos + vídeo ── -->
+      <section class="hb-sec hb-mods">
+        <div>
+          <header class="hb-cab">
+            <p class="mono hb-k">Qué incluye</p>
+            <h2 class="hb-h2">{h.modulosTitulo[0]}<span>{h.modulosTitulo[1]}</span></h2>
+          </header>
+          {h.modulos.map((m, i) => (
+            <details class="hb-mod" open={i === 0}>
+              <summary>
+                <span class="mono">{n2(i)}</span>
+                <b>{m.nombre}</b>
+                <small>{m.sub}</small>
+                <i aria-hidden="true"></i>
+              </summary>
+              <p>{m.resumen}</p>
+              <ul>{m.funciones.map((f) => <li>{f}</li>)}</ul>
+            </details>
+          ))}
+        </div>
+        <div class="hb-video">
+          <video src={`${M}/admincar.webm`} poster={`${M}/admincar-03.webp`} muted loop playsinline autoplay></video>
+          <span class="mono">Admincar · grabado en el juego</span>
+        </div>
+      </section>
+
+      <!-- ── 6. preguntas + cierre ── -->
+      <section class="hb-sec hb-final">
+        <div class="hb-faq">
+          {h.faq.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <div class="hb-cierre">
+          <p class="mono hb-k">{h.titulo}</p>
+          <div class="hb-precio">
+            <b>{euros(h.precio)}</b>
+            {h.precioAntes && <s>{euros(h.precioAntes)}</s>}
+          </div>
+          <button type="button" class="btn btn-primary" data-comprar>Comprar ahora</button>
+          <a href="/chat">o pregúntame lo que quieras por el chat</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="hb-toast" role="status" aria-live="polite" data-toast></div>
+  </div>
+</BaseLayout>
+
+<script>
+  // ── banco: la plantilla elegida mueve las barras (multiplicador sobre fábrica; altura en cm) ──
+  const banco = document.querySelector<HTMLElement>("[data-banco]")!;
+  const filas = [...banco.querySelectorAll<HTMLElement>("[data-barra]")];
+  const pintar = (v: Record<string, number>) =>
+    filas.forEach((f) => {
+      const id = f.dataset.barra!;
+      const abs = f.dataset.abs === "1";
+      const lleno = f.querySelector<HTMLElement>("[data-lleno]")!;
+      const valor = f.querySelector<HTMLElement>("[data-valor]")!;
+      if (abs) {
+        const cm = v[id] ?? 0; // ±15 cm
+        lleno.style.width = `${50 + (cm / 15) * 50}%`;
+        valor.textContent = `${cm > 0 ? "+" : ""}${cm} cm`;
+      } else {
+        const k = v[id] ?? 1; // 0–2 → 0–100 % de la pista; fábrica en el centro
+        lleno.style.width = `${Math.min(100, k * 50)}%`;
+        valor.textContent = `${Math.round(k * 100)} %`;
+      }
+      f.classList.toggle("is-cambio", abs ? (v[id] ?? 0) !== 0 : (v[id] ?? 1) !== 1);
+    });
+  const botones = [...banco.querySelectorAll<HTMLButtonElement>("[data-pl]")];
+  botones.forEach((b) =>
+    b.addEventListener("click", () => {
+      botones.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      pintar(JSON.parse(b.dataset.pl!));
+    }),
+  );
+  pintar({});
+
+  // ── filtro de valores por apartado ──
+  const filtro = document.querySelector<HTMLElement>("[data-filtro]")!;
+  const gb = [...filtro.querySelectorAll<HTMLButtonElement>("button")];
+  const vals = [...document.querySelectorAll<HTMLElement>(".hb-fila")];
+  gb.forEach((b) =>
+    b.addEventListener("click", () => {
+      gb.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      vals.forEach((v) => (v.hidden = !!b.dataset.g && v.dataset.g !== b.dataset.g));
+    }),
+  );
+
+  // ── comprar (la tienda aún no está publicada) ──
+  const toastEl = document.querySelector<HTMLElement>("[data-toast]")!;
+  let t = 0;
+  document.querySelectorAll("[data-comprar]").forEach((b) =>
+    b.addEventListener("click", () => {
+      toastEl.textContent = "La tienda abre muy pronto. Mientras, escríbeme por el chat.";
+      toastEl.classList.add("is-on");
+      clearTimeout(t);
+      t = window.setTimeout(() => toastEl.classList.remove("is-on"), 2600);
+    }),
+  );
+</script>
+
+<style>
+  .hb {
+    --hb-acc: #a855f7;
+    padding-bottom: var(--space-9);
+  }
+  .hb-k {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  /* ── 1. cabecera ── */
+  .hb-hero {
+    position: relative;
+    min-height: min(88vh, 760px);
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    color: #fff;
+    background: #05060a;
+  }
+  .hb-hero__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+    animation: hb-zoom 18s ease-out both;
+  }
+  @keyframes hb-zoom {
+    from { transform: scale(1.12); }
+  }
+  .hb-hero__velo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(5 6 10 / 0.95) 0%, rgb(5 6 10 / 0.7) 40%, transparent 75%), linear-gradient(0deg, rgb(5 6 10 / 0.9), transparent 45%);
+  }
+  .hb-hero__in {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-9) var(--space-8);
+    max-width: 48rem;
+  }
+  .hb-hero__cont { position: relative; width: 100%; }
+  .hb-hero .hb-k { color: rgb(255 255 255 / 0.6); }
+  .hb-h1 {
+    margin: 0;
+    font-size: clamp(2.8rem, 1.5rem + 5vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+  }
+  .hb-lema {
+    margin: 0;
+    font-size: var(--fs-md);
+    color: rgb(255 255 255 / 0.82);
+  }
+  .hb-fw {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .hb-fw span {
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    font-size: 0.6875rem;
+  }
+  .hb-compra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+  .hb-precio {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-right: var(--space-3);
+  }
+  .hb-precio b {
+    font-size: clamp(2rem, 1.5rem + 1.5vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .hb-precio s { color: var(--fg-subtle); }
+  .hb-hero .hb-precio s { color: rgb(255 255 255 / 0.55); }
+  .hb-precio span {
+    padding: 0.15rem 0.5rem;
+    border-radius: 99px;
+    background: var(--hb-acc);
+    color: #fff;
+    font-size: var(--fs-xs);
+  }
+  .hb-hero .btn-ghost { color: #fff; border-color: rgb(255 255 255 / 0.35); }
+
+  /* ── secciones ── */
+  .hb-sec { margin-top: var(--space-9); }
+  .hb-cab {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    max-width: 44rem;
+  }
+  .hb-h2 {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .hb-h2 span { color: var(--fg-subtle); }
+  .hb-sub { margin: 0; color: var(--fg-muted); }
+
+  /* ── 2. banco ── */
+  .hb-banco {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    gap: var(--space-6);
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tile, 22px);
+    background: var(--bg-elev);
+  }
+  .hb-plantillas { display: grid; gap: 0.5rem; align-content: start; }
+  .hb-pl {
+    display: grid;
+    gap: 0.1rem;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+    transition: border-color 0.25s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s;
+  }
+  .hb-pl small { color: var(--fg-subtle); font-size: var(--fs-xs); }
+  .hb-pl:hover { border-color: var(--fg-subtle); transform: translateX(3px); }
+  .hb-pl[aria-pressed="true"] { border-color: var(--hb-acc); background: color-mix(in srgb, var(--hb-acc) 12%, var(--bg)); }
+  .hb-barras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+  .hb-barra { display: grid; gap: 0.35rem; }
+  .hb-barra__cab { display: flex; justify-content: space-between; font-size: var(--fs-sm); }
+  .hb-barra__cab b { font-weight: 500; color: var(--fg-muted); transition: color 0.3s; }
+  .hb-barra.is-cambio .hb-barra__cab b { color: var(--hb-acc); }
+  .hb-barra small { color: var(--fg-subtle); font-size: 0.6875rem; }
+  .hb-barra__pista {
+    position: relative;
+    height: 8px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    overflow: hidden;
+  }
+  .hb-barra__lleno {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 50%;
+    border-radius: inherit;
+    background: var(--fg-subtle);
+    transition: width 0.8s cubic-bezier(0.34, 1.3, 0.5, 1), background 0.3s;
+  }
+  .hb-barra.is-cambio .hb-barra__lleno { background: var(--hb-acc); }
+  .hb-barra__fabrica {
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+    background: var(--fg);
+    z-index: 1;
+    opacity: 0.5;
+  }
+
+  /* ── 3. hoja técnica ── */
+  .hb-placas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); }
+  .hb-placa {
+    display: grid;
+    gap: 0.4rem;
+    padding: var(--space-5) var(--space-4);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: linear-gradient(160deg, var(--bg-elev), var(--bg));
+  }
+  .hb-placa b { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+  .hb-placa span { color: var(--fg-muted); font-size: var(--fs-xs); }
+
+  /* ── 4. valores ── */
+  .hb-filtro { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: var(--space-4); }
+  .hb-filtro button {
+    padding: 0.4rem 0.85rem;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+  .hb-filtro button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .hb-tabla { border: 1px solid var(--border); border-radius: var(--radius-tile, 22px); overflow: hidden; }
+  .hb-fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) 7rem 4rem;
+    gap: var(--space-4);
+    align-items: center;
+    padding: 0.8rem var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .hb-fila:first-child { border-top: 0; }
+  .hb-fila[hidden] { display: none; }
+  .hb-fila code { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--fg); overflow: hidden; text-overflow: ellipsis; }
+  .hb-fila div { display: grid; gap: 0.1rem; }
+  .hb-fila div span { color: var(--fg-muted); font-size: var(--fs-xs); }
+  .hb-fila__g { color: var(--fg-subtle); font-size: 0.6875rem; }
+  .hb-fila__c { justify-self: end; color: var(--hb-acc); font-size: var(--fs-xs); }
+
+  /* ── 5. módulos + vídeo ── */
+  .hb-mods { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-7); align-items: start; }
+  .hb-mod { border-top: 1px solid var(--border); }
+  .hb-mod:last-of-type { border-bottom: 1px solid var(--border); }
+  .hb-mod summary {
+    display: grid;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    grid-template-areas: "n t x" "n s x";
+    align-items: center;
+    padding: var(--space-4) 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .hb-mod summary::-webkit-details-marker { display: none; }
+  .hb-mod summary span { grid-area: n; color: var(--fg-subtle); font-size: var(--fs-xs); }
+  .hb-mod summary b { grid-area: t; font-size: var(--fs-md); }
+  .hb-mod summary small { grid-area: s; color: var(--fg-muted); }
+  .hb-mod summary i { grid-area: x; width: 12px; height: 12px; border-right: 1.5px solid var(--fg); border-bottom: 1.5px solid var(--fg); rotate: 45deg; transition: rotate 0.3s; }
+  .hb-mod[open] summary i { rotate: -135deg; }
+  .hb-mod p { margin: 0 0 var(--space-3) 2.4rem; color: var(--fg-muted); font-size: var(--fs-sm); line-height: 1.6; }
+  .hb-mod ul { margin: 0 0 var(--space-4) 2.4rem; padding-left: 1rem; color: var(--fg-muted); font-size: var(--fs-sm); display: grid; gap: 0.35rem; }
+  .hb-video { position: sticky; top: calc(var(--header-h, 64px) + var(--space-5)); display: grid; gap: var(--space-2); }
+  .hb-video video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; background: #0b0b0b; border: 1px solid var(--border); }
+  .hb-video span { color: var(--fg-subtle); font-size: var(--fs-xs); }
+
+  /* ── 6. final ── */
+  .hb-final { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+  .hb-faq details { border-bottom: 1px solid var(--border); }
+  .hb-faq summary { padding: var(--space-4) 0; cursor: pointer; font-weight: 500; }
+  .hb-faq p { margin: 0 0 var(--space-4); color: var(--fg-muted); font-size: var(--fs-sm); }
+  .hb-cierre {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: var(--radius-tile, 22px);
+    border: 1px solid var(--border);
+    background: radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--hb-acc) 25%, transparent), transparent 60%), var(--bg-elev);
+  }
+  .hb-cierre a { color: var(--fg-muted); font-size: var(--fs-sm); }
+
+  .hb-toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 50; translate: -50% 20px; opacity: 0; pointer-events: none;
+    padding: 0.75rem 1.1rem; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: var(--fs-sm);
+    transition: opacity 0.35s, translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hb-toast.is-on { opacity: 1; translate: -50% 0; }
+
+  @media (max-width: 1000px) {
+    .hb-banco, .hb-mods, .hb-final { grid-template-columns: 1fr; }
+    .hb-placas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hb-video { position: static; }
+  }
+  @media (max-width: 620px) {
+    .hb-barras { grid-template-columns: 1fr; }
+    .hb-placas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hb-fila { grid-template-columns: 1fr; gap: 0.3rem; }
+    .hb-fila__c { justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hb-hero__img { animation: none; }
+    .hb-barra__lleno { transition: none; }
+  }
+</style>
