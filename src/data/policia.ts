@@ -33,6 +33,7 @@ export const policia: Ficha = {
     { v: 62, l: "objetos para la calle" },
     { v: 30, l: "tablas que crea solo" },
   ],
+  promo: { src: `${M}/tablet_sapd_promo.webp`, t: "SAPD Tablet: terminal policial completa" },
   modulos: [
     {
       id: "mdt",
@@ -67,7 +68,7 @@ export const policia: Ficha = {
         "Cámaras de seguridad de bancos, joyería y comercios, y bodycams de los agentes en directo.",
       ],
       video: "",
-      galeria: [],
+      galeria: [{ src: `${M}/tablet_sapd_radio.webp`, t: "Radio interna de la tablet" }],
     },
     {
       id: "calle",
@@ -116,8 +117,9 @@ export const policia: Ficha = {
         "Comisarías con ruta en el mapa.",
       ],
       video: `${M}/sapd.webm`,
-      poster: `${M}/sapd-poster.webp`,
+      poster: `${M}/tablet_app_sapd.webp`,
       galeria: [
+        { src: `${M}/tablet_app_sapd.webp`, t: "App SAPD en la tablet del ciudadano" },
         { src: `${M}/sapd-home.webp`, t: "Inicio: nivel de alerta, multas, licencias y avisos" },
         { src: `${M}/sapd-fines.webp`, t: "Multas pendientes con pago desde el banco" },
         { src: `${M}/sapd-licenses.webp`, t: "Documentos y licencias del jugador" },

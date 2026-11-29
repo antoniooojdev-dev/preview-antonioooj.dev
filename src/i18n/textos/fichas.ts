@@ -110,6 +110,9 @@ export const fichas: Record<string, Trad> = {
   Comisarías: { en: "Stations", pt: "Delegacias" },
   "App SAPD": { en: "SAPD app", pt: "App SAPD" },
   "App SAPD en vídeo": { en: "SAPD app on video", pt: "App SAPD em vídeo" },
+  "SAPD Tablet: terminal policial completa": { en: "SAPD Tablet: a complete police terminal", pt: "SAPD Tablet: terminal policial completo" },
+  "Radio interna de la tablet": { en: "The tablet's internal radio", pt: "Rádio interno do tablet" },
+  "App SAPD en la tablet del ciudadano": { en: "SAPD app on the citizen's tablet", pt: "App SAPD no tablet do cidadão" },
   "El centro de trabajo del agente": { en: "The officer's workstation", pt: "O centro de trabalho do agente" },
   "Se abre con el objeto tablet y solo funciona de servicio. Desde ahí se busca a cualquier ciudadano o vehículo, se escriben informes, se ponen multas y órdenes de búsqueda y se gestiona el cuerpo entero.": {
     en: "It opens with the tablet item and only works on duty. From there you can look up any citizen or vehicle, write reports, issue fines and warrants and manage the whole force.",

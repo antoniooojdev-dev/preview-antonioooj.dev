@@ -45,6 +45,8 @@ export interface Ficha {
   modulosSub: string;
   /** recorrido completo en YouTube: primero en el visor (portada + play) */
   youtube?: { id: string; portada: string; t: string };
+  /** imagen de presentación: lo primero que sale en el visor al entrar (antes que los vídeos) */
+  promo?: { src: string; t: string };
   modulos: FichaModulo[];
   docs: DocSeccion[];
   faq: { q: string; a: string }[];
