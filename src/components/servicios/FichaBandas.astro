@@ -1,16 +1,17 @@
 ---
 // Ficha de venta del sistema de bandas con diseño propio (no el del police):
-//  1. hero de cine sobre la portada del vídeo, con precio y compra dentro
+//  1. cabecera igual que la del police (CabeceraFicha.astro): visor con la promo y el vídeo + compra
 //  2. «el ciclo de una banda»: línea de tiempo que se rellena con el scroll
 //  3. módulos como pestañas dentro de una tablet (capturas que pasan solas)
 //  4. cifras en bento con capturas de fondo
 //  5. escalera de rangos y permisos
 //  6. documentación como pestañas de archivos en una ventana de editor
-//  7. preguntas en tarjetas, cierre con precio y barra de compra fija al bajar
+//  7. preguntas en tarjetas, cierre con precio
 // Datos en src/data/bandas.ts. La usa /pruebas-bandas.
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { bandas as b, bandasCiclo, bandasRangos } from "@/data/bandas";
 import TarjetasScripts from "@/components/servicios/TarjetasScripts.astro";
+import CabeceraFicha from "@/components/servicios/CabeceraFicha.astro";
 
 interface Props { pruebas?: boolean }
 const { pruebas = false } = Astro.props;
@@ -19,7 +20,6 @@ const euros = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 
 const precio = euros(b.precio);
 const precioAntes = b.precioAntes ? euros(b.precioAntes) : "";
 const n2 = (i: number) => String(i + 1).padStart(2, "0");
-const yt = b.youtube!;
 // capturas para el fondo de algunas cifras del bento
 const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-bandas/media/mision.webp", "/fivem/sistema-bandas/media/taquilla.webp"];
 ---
@@ -32,62 +32,8 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
 >
   <div class="fb">
     <div class="container">
-      <!-- ── 1. hero ── -->
-      <section class="fb-hero" data-hero>
-        <div class="fb-hero__fondo" aria-hidden="true">
-          <img src="/fivem/sistema-bandas/media/crew.webp" alt="" />
-        </div>
-        <div class="fb-hero__capas" aria-hidden="true">
-          {[b.modulos[0].galeria[0], b.modulos[1].galeria[0], b.modulos[4].galeria[0]].map((g, i) => (
-            <img class={`fb-flota fb-flota--${i}`} src={g.src} alt="" data-flota={i} />
-          ))}
-        </div>
-
-        <div class="fb-hero__txt">
-          <nav class="fb-migas mono" aria-label="Migas">
-            <a href="/servicios/fivem">scripts-fivem</a><span>/</span><b>{b.recurso}</b><span class="fb-v">v{b.version}</span>
-          </nav>
-          <!-- data-i18n-words: al cambiar de idioma, src/scripts/i18n.ts rehace las palabras (.w) con la traducción -->
-          <h1 class="fb-h1" data-i18n-words={b.titulo} aria-label={b.titulo}>
-            {b.titulo.split(" ").map((w, i) => <span class="fb-pal w" style={`--i:${i}`}><span>{w}</span></span>)}
-          </h1>
-          <p class="fb-lema">{b.lema}</p>
-          <div class="fb-fw">
-            {b.frameworks.map((f) => <span class="mono">{f}</span>)}
-          </div>
-          <div class="fb-hero__acc">
-            <button type="button" class="fb-play" data-abrir-yt>
-              <i aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></i>
-              <span>Ver el recorrido<small class="mono">{yt.t}</small></span>
-            </button>
-          </div>
-        </div>
-
-        <aside class="fb-hero__compra">
-          <div class="pf-compra">
-            <div class="pf-precio">
-              <div class="pf-precio__fila">
-                <b>{precio}</b>
-                {precioAntes && <s class="pf-precio__antes" aria-label={`Antes ${precioAntes}`}>{precioAntes}</s>}
-                {b.descuento && <span class="pf-precio__dto mono">-{b.descuento}%</span>}
-              </div>
-              <span>{b.descuento ? "Oferta de lanzamiento · pago único" : "Pago único"} · licencia en tu cuenta de Cfx.re</span>
-            </div>
-            <button type="button" class="btn btn-primary pf-comprar" data-comprar>
-              Comprar ahora
-            </button>
-            <div class="pf-sec">
-              <a href="#documentacion" class="btn btn-ghost">Documentación</a>
-              <a href="#modulos" class="btn btn-ghost">Ver módulos</a>
-            </div>
-            <ul class="pf-garantias">
-              <li>Configuración abierta y comentada en español</li>
-              <li>Base de datos que se crea y actualiza sola</li>
-              <li>Soporte por chat y Discord</li>
-            </ul>
-          </div>
-        </aside>
-      </section>
+      <!-- ── 1. cabecera (la misma que la del police: visor + caja de compra) ── -->
+      <CabeceraFicha ficha={b} />
 
       <!-- ── 2. ciclo ── -->
       <section class="fb-sec" data-ciclo>
@@ -133,8 +79,9 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
               <div class="fb-tablet__pant">
                 {b.modulos.map((m, i) => (
                   <div class:list={["fb-diapos", { "is-on": i === 0 }]} data-diapos={i}>
-                    {m.galeria.map((g, k) => (
-                      <img class:list={{ "is-on": k === 0 }} src={g.src} alt={g.t} loading={i === 0 ? "eager" : "lazy"} />
+                    {/* una imagen por módulo */}
+                    {m.galeria.slice(0, 1).map((g) => (
+                      <img class="is-on" src={g.src} alt={g.t} loading={i === 0 ? "eager" : "lazy"} />
                     ))}
                     <span class="fb-diapos__pie mono"><i aria-hidden="true"></i>Vídeo en grabación · <span data-pie>{m.galeria[0]?.t}</span></span>
                   </div>
@@ -275,20 +222,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
       </section>
     </div>
 
-    <!-- barra de compra que aparece al pasar el hero -->
-    <div class="fb-barra" data-barra aria-hidden="true">
-      <img src={yt.portada} alt="" />
-      <b>{b.titulo}</b>
-      <span class="fb-barra__precio"><b>{precio}</b>{precioAntes && <s>{precioAntes}</s>}</span>
-      <button type="button" class="btn btn-primary" data-comprar tabindex="-1">Comprar</button>
-    </div>
-
-    <dialog class="fb-yt" data-yt={yt.id}>
-      <button type="button" class="fb-yt__x" data-cerrar-yt aria-label="Cerrar">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-      </button>
-      <div class="fb-yt__marco" data-yt-marco></div>
-    </dialog>
 
     <div class="fb-toast" role="status" aria-live="polite" data-toast></div>
   </div>
@@ -310,45 +243,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
   };
   $$("[data-comprar]").forEach((x) => x.addEventListener("click", () => toast("La tienda abre muy pronto. Mientras, escríbeme por el chat.")));
 
-  // ── hero: capturas flotantes que siguen un poco al ratón ──
-  const hero = $("[data-hero]");
-  if (!reducido && matchMedia("(hover: hover)").matches) {
-    const flotas = $$("[data-flota]", hero);
-    hero.addEventListener("pointermove", (e) => {
-      const r = hero.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      flotas.forEach((f, i) => f.style.setProperty("--m", `translate(${x * (14 + i * 10)}px, ${y * (10 + i * 8)}px)`));
-    });
-    hero.addEventListener("pointerleave", () => flotas.forEach((f) => f.style.setProperty("--m", "translate(0,0)")));
-  }
-
-  // ── vídeo de YouTube en un diálogo ──
-  const dlg = $<HTMLDialogElement>("dialog.fb-yt");
-  const marco = $("[data-yt-marco]");
-  $("[data-abrir-yt]").addEventListener("click", () => {
-    marco.innerHTML = "";
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${dlg.dataset.yt}?autoplay=1&rel=0&modestbranding=1`;
-    f.title = "Sistema de bandas en vídeo";
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-    f.allowFullscreen = true;
-    marco.append(f);
-    dlg.showModal();
-  });
-  const cerrarYt = () => { dlg.close(); };
-  $("[data-cerrar-yt]").addEventListener("click", cerrarYt);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) cerrarYt(); });
-  dlg.addEventListener("close", () => (marco.innerHTML = ""));
-
-  // ── barra de compra fija cuando el hero sale de la pantalla ──
-  const barra = $("[data-barra]");
-  new IntersectionObserver(([e]) => {
-    const on = !e.isIntersecting && e.boundingClientRect.top < 0;
-    barra.classList.toggle("is-on", on);
-    barra.setAttribute("aria-hidden", on ? "false" : "true");
-    barra.querySelector("button")!.tabIndex = on ? 0 : -1;
-  }).observe(hero);
 
   // ── ciclo: la línea se rellena con el scroll y enciende cada paso ──
   const ciclo = $("[data-ciclo]");
@@ -480,62 +374,14 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
   :global(.fb-js) [data-rv].is-in { opacity: 1; transform: none; filter: none; }
 
   /* ── 1. hero ── */
-  .fb-hero {
-    position: relative; isolation: isolate; overflow: hidden;
-    margin-top: var(--space-5); min-height: min(78vh, 720px);
-    display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: end; gap: var(--space-6);
-    padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 28px; color: #fff; background: #050505;
-  }
-  .fb-hero__fondo { position: absolute; inset: 0; z-index: -2; }
-  .fb-hero__fondo img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; transform: scale(1.08); animation: fb-zoom 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  .fb-hero__fondo::after {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, #050505 8%, rgb(5 5 5 / 0.6) 50%, rgb(5 5 5 / 0.2)), linear-gradient(0deg, #050505, transparent 55%);
-  }
   @keyframes fb-zoom { to { transform: scale(1); } }
 
-  .fb-hero__capas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .fb-flota {
-    position: absolute; width: clamp(180px, 22vw, 330px); aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px;
-    border: 1px solid rgb(255 255 255 / 0.14); box-shadow: 0 30px 60px rgb(0 0 0 / 0.6);
-    transform: var(--m, translate(0, 0)) rotate(var(--r)); transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    opacity: 0; animation: fb-entra 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(0.5s + var(--d));
-  }
-  .fb-flota--0 { right: 6%; top: 9%; --r: 4deg; --d: 0s; }
-  .fb-flota--1 { right: 26%; top: 24%; --r: -5deg; --d: 0.12s; width: clamp(150px, 17vw, 250px); }
-  .fb-flota--2 { right: 3%; top: 40%; --r: -2deg; --d: 0.24s; width: clamp(140px, 15vw, 220px); }
   @keyframes fb-entra { from { opacity: 0; translate: 0 30px; } to { opacity: 0.92; translate: 0 0; } }
 
-  .fb-hero__txt { display: grid; gap: var(--space-4); max-width: 40rem; }
-  .fb-migas { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: var(--fs-xs); color: rgb(255 255 255 / 0.55); }
-  .fb-migas a { color: inherit; text-decoration: none; }
-  .fb-migas a:hover { color: #fff; }
-  .fb-migas b { color: #fff; font-weight: 500; }
   .fb-v { margin-left: 0.4rem; padding: 0 0.45rem; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 999px; }
-  .fb-h1 { margin: 0; font-size: clamp(3rem, 1.5rem + 6vw, 7.2rem); font-weight: 650; letter-spacing: -0.06em; line-height: 0.88; }
-  .fb-pal { display: inline-block; overflow: hidden; padding-bottom: 0.08em; margin-right: 0.22em; vertical-align: top; }
-  .fb-pal > span { display: inline-block; transform: translateY(105%); animation: fb-sube 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; animation-delay: calc(0.15s + var(--i) * 0.09s); }
   @keyframes fb-sube { to { transform: none; } }
-  .fb-lema { margin: 0; font-size: var(--fs-md); color: rgb(255 255 255 / 0.78); max-width: 32rem; }
-  .fb-fw { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .fb-fw span { padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.72rem; border: 1px solid rgb(255 255 255 / 0.22); background: rgb(255 255 255 / 0.06); }
-  .fb-lema, .fb-fw, .fb-hero__acc, .fb-migas { animation: fb-in 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
-  .fb-migas { animation-delay: 0.05s; }
-  .fb-lema { animation-delay: 0.45s; }
-  .fb-fw { animation-delay: 0.55s; }
-  .fb-hero__acc { animation-delay: 0.65s; }
   @keyframes fb-in { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
-  .fb-play {
-    display: inline-flex; align-items: center; gap: 0.8rem; padding: 0.4rem 1.2rem 0.4rem 0.4rem; border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.2); background: rgb(255 255 255 / 0.08); color: #fff; cursor: pointer; text-align: left;
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background 0.25s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .fb-play:hover { background: rgb(255 255 255 / 0.16); transform: translateY(-2px); }
-  .fb-play i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; animation: fb-latido 2.4s ease-out infinite; }
-  .fb-play svg { margin-left: 2px; }
-  .fb-play span { display: grid; font-weight: 600; font-size: var(--fs-sm); }
-  .fb-play small { font-weight: 400; font-size: 0.68rem; color: rgb(255 255 255 / 0.6); }
   @keyframes fb-latido { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.5); } 100% { box-shadow: 0 0 0 16px rgb(255 255 255 / 0); } }
 
   .fb-caja__precio { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; }
@@ -549,7 +395,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
   .fb-caja__precio span { align-self: center; padding: 0.18rem 0.5rem; border-radius: 999px; background: #fff; color: #000; font-size: 0.72rem; font-weight: 700; }
 
   /* caja de compra (igual que la del police) */
-  .fb-hero__compra { color: var(--fg); animation: fb-in 1s cubic-bezier(0.16, 1, 0.3, 1) 0.75s both; }
   .pf-compra {
     display: grid; gap: var(--space-3); padding: var(--space-5);
     border-radius: var(--radius-tile); border: 1px solid var(--border); background: var(--bg-elev);
@@ -768,29 +613,8 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
   /* ── otros ── */
 
   /* ── barra fija de compra ── */
-  .fb-barra {
-    position: fixed; left: 50%; bottom: 18px; z-index: 40; display: flex; align-items: center; gap: var(--space-4);
-    padding: 0.45rem 0.45rem 0.45rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--bg-elev) 85%, transparent);
-    border: 1px solid var(--border); box-shadow: 0 20px 50px -10px rgb(0 0 0 / 0.5);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    translate: -50% 140%; opacity: 0; transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s;
-  }
-  .fb-barra.is-on { translate: -50% 0; opacity: 1; }
-  .fb-barra img { width: 64px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 999px; }
-  .fb-barra > b { font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
-  .fb-barra__precio { display: flex; align-items: baseline; gap: 0.4rem; }
-  .fb-barra__precio b { font-weight: 600; }
-  .fb-barra__precio s { font-size: var(--fs-xs); color: var(--fg-subtle); }
-  .fb-barra .btn { border-radius: 999px; padding-inline: 1.2rem; }
 
   /* ── vídeo ── */
-  .fb-yt { width: min(1100px, 94vw); padding: 0; border: 0; border-radius: 18px; background: #000; overflow: visible; }
-  .fb-yt::backdrop { background: rgb(0 0 0 / 0.8); backdrop-filter: blur(6px); }
-  .fb-yt[open] { animation: fb-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-  .fb-yt__marco { aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; }
-  .fb-yt__marco :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
-  .fb-yt__x { position: absolute; right: 0; top: -48px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.12); color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform 0.3s; }
-  .fb-yt__x:hover { transform: rotate(90deg); }
 
   .fb-toast {
     position: fixed; left: 50%; bottom: 92px; z-index: 50; translate: -50% 20px; opacity: 0; pointer-events: none;
@@ -806,9 +630,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
     .fb-faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 900px) {
-    .fb-hero { grid-template-columns: 1fr; min-height: 0; padding-top: 4rem; }
-    .fb-flota--1, .fb-flota--2 { display: none; }
-    .fb-flota--0 { top: 4%; right: -10%; opacity: 0.5; }
     .fb-mods { grid-template-columns: 1fr; }
     .fb-tabs { position: static; display: flex; overflow-x: auto; scrollbar-width: none; }
     .fb-tab { flex: none; }
@@ -822,7 +643,6 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
     .pf-docs__nav p { display: none; }
     .pf-docs__nav a { white-space: nowrap; }
     .fb-cierre { grid-template-columns: 1fr; }
-    .fb-barra > b { display: none; }
   }
   @media (max-width: 600px) {
     .pf-doc { padding-inline: var(--space-4); }
@@ -830,9 +650,7 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
     .fb-faq { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fb-hero__fondo img, .fb-pal > span, .fb-flota, .fb-play i, .fb-caja__precio s::after { animation: none; }
-    .fb-pal > span { transform: none; }
-    .fb-flota { opacity: 0.92; }
+    .fb-caja__precio s::after { animation: none; }
     .fb-caja__precio s::after { transform: rotate(-8deg); }
   }
 </style>

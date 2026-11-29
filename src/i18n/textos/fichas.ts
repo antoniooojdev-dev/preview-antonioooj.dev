@@ -113,6 +113,12 @@ export const fichas: Record<string, Trad> = {
   "SAPD Tablet: terminal policial completa": { en: "SAPD Tablet: a complete police terminal", pt: "SAPD Tablet: terminal policial completo" },
   "Radio interna de la tablet": { en: "The tablet's internal radio", pt: "Rádio interno do tablet" },
   "Tablet MDT del SAPD": { en: "SAPD MDT tablet", pt: "Tablet MDT do SAPD" },
+  "Sistema de bandas: tablet encriptada de la organización": { en: "Gang system: the organisation's encrypted tablet", pt: "Sistema de gangues: tablet criptografado da organização" },
+  "Ver el recorrido completo": { en: "Watch the full walkthrough", pt: "Ver o percurso completo" },
+  "Todo lo de las organizaciones criminales: una tablet encriptada con rangos y permisos a medida, chat cifrado y territorios que se ganan con graffitis; bases en el mundo con almacén, caja fuerte, taquilla y garaje; misiones con NPCs armados para preparar los golpes, y un mercado negro con objetos y vehículos que no vende nadie más.": {
+    en: "Everything criminal organisations need: an encrypted tablet with custom ranks and permissions, encrypted chat and territories won with graffiti; bases in the world with storage, safe, locker and garage; missions with armed NPCs to prepare heists, and a black market with items and vehicles nobody else sells.",
+    pt: "Tudo das organizações criminosas: um tablet criptografado com cargos e permissões sob medida, chat criptografado e territórios conquistados com grafites; bases no mundo com depósito, cofre, armário e garagem; missões com NPCs armados para preparar os golpes, e um mercado negro com objetos e veículos que ninguém mais vende.",
+  },
   "Control policial en la calle": { en: "Police checkpoint on the street", pt: "Blitz policial na rua" },
   "Recepción de la comisaría": { en: "Station reception", pt: "Recepção da delegacia" },
   "App SAPD en la tablet del ciudadano": { en: "SAPD app on the citizen's tablet", pt: "App SAPD no tablet do cidadão" },

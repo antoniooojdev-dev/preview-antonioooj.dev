@@ -78,6 +78,7 @@ export const patrones: Record<string, Trad> = {
 
   "el (lunes|martes|miércoles|jueves|viernes|sábado|domingo)": { en: "on $1", pt: "em $1" },
   "(.+) en vídeo": { en: "$1 on video", pt: "$1 em vídeo" },
+  "Reproducir: (.+)": { en: "Play: $1", pt: "Reproduzir: $1" },
   "Tú: (.+)": { en: "You: $1", pt: "Você: $1" },
   "(\\d+) / 500 XP para el siguiente nivel": { en: "$1 / 500 XP to the next level", pt: "$1 / 500 XP para o próximo nível" },
   "(\\d+) (coincidencia|coincidencias) en (\\d+) (apartado|apartados)": { en: "$1 $2 in $3 $4", pt: "$1 $2 em $3 $4" },

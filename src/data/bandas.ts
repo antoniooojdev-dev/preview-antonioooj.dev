@@ -30,6 +30,7 @@ export const bandas: Ficha = {
   modulosTitulo: ["Una tablet, ", "toda la banda"],
   modulosSub: "Todo va junto: el graffiti que pintas da un territorio, el territorio llena la caja fuerte y con ese dinero negro se paga el mercado.",
   youtube: { id: "SV2FrPFin5s", portada: `${M}/portada.webp`, t: "Recorrido completo en el juego" },
+  promo: { src: `${M}/tablet_bandas_promo.webp`, t: "Sistema de bandas: tablet encriptada de la organización" },
   modulos: [
     {
       id: "tablet",
