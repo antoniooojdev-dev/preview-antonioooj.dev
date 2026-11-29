@@ -29,8 +29,10 @@ const tiposDe = (guildId) => de(guildId).ticketTypes;
 /** Mensaje del panel con el menú de tipos de ticket */
 export function panelMessage(guildId) {
   const ticketTypes = tiposDe(guildId);
+  const { nombre } = de(guildId);
   return v2(
     box([
+      nombre && etiqueta(nombre),
       h1("Soporte"),
       "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
       "---",
@@ -75,8 +77,13 @@ function ticketMessage(t, type, { claimedName = null } = {}) {
   );
 }
 
-const isSupport = (member) =>
-  de(member.guild.id).roles.supportTeam.some((r) => member.roles.cache.has(r)) || member.permissions.has(PermissionFlagsBits.ManageChannels);
+/** Encargados de un tipo de ticket (servidores extra: ticketTypes[].roles) */
+const encargados = (guildId, typeKey) => tiposDe(guildId)[typeKey]?.roles ?? [];
+
+/** Equipo general o encargado del tipo de ese ticket */
+const isSupport = (member, ticket) =>
+  [...de(member.guild.id).roles.supportTeam, ...encargados(member.guild.id, ticket?.type)].some((r) => member.roles.cache.has(r)) ||
+  member.permissions.has(PermissionFlagsBits.ManageChannels);
 
 function openTicketOf(guild, userId) {
   return Object.entries(db.tickets).find(([channelId, t]) => t.guildId === guild.id && t.ownerId === userId && guild.channels.cache.has(channelId));
@@ -153,7 +160,7 @@ async function create(interaction, typeKey) {
       id: interaction.client.user.id,
       allow: [...userPerms, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageMessages],
     },
-    ...g.roles.supportTeam.map((id) => ({ id, allow: [...userPerms, PermissionFlagsBits.ManageMessages] })),
+    ...[...new Set([...g.roles.supportTeam, ...(type.roles ?? [])])].map((id) => ({ id, allow: [...userPerms, PermissionFlagsBits.ManageMessages] })),
   ];
 
   const channel = await guild.channels.create({
@@ -169,7 +176,9 @@ async function create(interaction, typeKey) {
     value: (interaction.fields.getTextInputValue(f.id)?.trim() || "—").slice(0, 1000),
   }));
   // presupuestos y partners → fundador; el resto → soporte
-  const pings = !g.extra && ["presupuesto", "partner"].includes(typeKey)
+  const pings = type.roles?.length
+    ? type.roles
+    : !g.extra && ["presupuesto", "partner"].includes(typeKey)
     ? g.roles.staff.slice(0, 1)
     : g.roles.support
       ? [g.roles.support]
@@ -208,7 +217,7 @@ async function create(interaction, typeKey) {
 async function claim(interaction) {
   const ticket = db.tickets[interaction.channelId];
   if (!ticket) return interaction.reply({ embeds: [fail("Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
-  if (!isSupport(interaction.member)) {
+  if (!isSupport(interaction.member, ticket)) {
     return interaction.reply({ embeds: [fail("Solo el equipo puede reclamar tickets.")], flags: MessageFlags.Ephemeral });
   }
   if (ticket.claimedBy) {
@@ -229,7 +238,7 @@ async function claim(interaction) {
 async function askClose(interaction) {
   const ticket = db.tickets[interaction.channelId];
   if (!ticket) return interaction.reply({ embeds: [fail("Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
-  if (ticket.ownerId !== interaction.user.id && !isSupport(interaction.member)) {
+  if (ticket.ownerId !== interaction.user.id && !isSupport(interaction.member, ticket)) {
     return interaction.reply({ embeds: [fail("No puedes cerrar este ticket.")], flags: MessageFlags.Ephemeral });
   }
   const modal = new ModalBuilder()

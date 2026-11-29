@@ -34,8 +34,13 @@ async function publicar(guildId, clave, channelId, payload) {
 }
 
 for (const [guildId, s] of Object.entries(servidores)) {
+  // apodo del bot solo en ese servidor
+  if (s.perfil?.nick !== undefined) {
+    await rest.patch(Routes.guildMember(guildId, "@me"), { body: { nick: s.perfil.nick } });
+    log.info(`${guildId} · apodo: ${s.perfil.nick || "(ninguno)"}`);
+  }
   if (s.modulos.includes("verificacion")) {
-    await publicar(guildId, "normas", s.channels.rules, normasMessage());
+    await publicar(guildId, "normas", s.channels.rules, normasMessage(guildId));
     await publicar(guildId, "verificacion", s.channels.verificacion, verificacionPanel(guildId));
   }
   if (s.modulos.includes("tickets")) {

@@ -2,72 +2,192 @@
 //  Otros servidores donde trabaja el mismo bot (además del de AJ, que sale de data/servidor.json).
 //  En cada uno solo funcionan los módulos de `modulos`; el resto de eventos (automod, niveles,
 //  bienvenidas…) y los comandos slash siguen siendo solo del servidor de AJ.
-//  Los paneles se publican con `npm run paneles-extra` (edita los mismos mensajes al repetirlo).
+//  Los paneles y el apodo se aplican con `npm run paneles-extra` (edita los mismos mensajes al repetirlo).
 //
-//  modulos: "verificacion" (botón en #normas + botón en #verificación) · "tickets"
+//  modulos: "verificacion" (botón en las normas + botón en verificación) · "tickets"
+//  perfil:  { nick } apodo del bot solo en ese servidor
+//  ticketTypes[].roles: encargados de ese tipo (ven el ticket, lo reclaman/cierran y reciben el aviso)
 // ─────────────────────────────────────────────────────────────
 
+// Roles de Revolución Los Santos (servidor 845710322950209587)
+const R = {
+  jefe: "928049850434617345",
+  subjefe: "928051774873555015",
+  owner: "1541455303122485461",
+  gameMaster: "1541455305844588585",
+  admin: "1541455306876256287",
+  moderador: "1541455307405008927",
+  soporte: "1541455308885463131",
+  encCk: "1541455309632176128",
+  encPlaymakers: "1541455310126977145",
+  encDonaciones: "1541455423725633579",
+  encLocales: "1541455424631603261",
+  encWhitelist: "1541455425512415384",
+  encLegal: "1541455425935904959",
+  encIlegal: "1541455604986675280",
+  encCreadores: "1541455607893196800",
+  staff: "1541456197381656657",
+  verificado: "932717385897639988",
+};
+
 export const servidores = {
-  // Gallego (prueba 2026-11-29)
+  // Revolución Los Santos · servidor de roleplay (FiveM)
   "845710322950209587": {
-    nombre: "Gallego",
+    nombre: "Revolución Los Santos",
+    perfil: { nick: "Revolución Los Santos" },
     modulos: ["verificacion", "tickets"],
     channels: {
-      rules: "845710323516571689", // 【📕】reglas: debajo se publica el botón de aceptarlas
+      rules: "845710323516571689", // 【📕】reglas: debajo va el botón de aceptarlas
       verificacion: "932729618576834630", // 【✔】verificación
       abrir_ticket: "928083780286185532", // panel de tickets
-      ticketCategory: "932717126496698378", // categoría «Postulaciones», donde ya estaban los tickets
+      ticketCategory: "932717126496698378", // categoría «Postulaciones»
       ticketLogs: "1553698399297994792", // transcript: tickets abiertos/cerrados y transcripciones
-      logs: "", // sin registro de verificaciones
+      logs: "",
     },
     roles: {
-      verified: "932717385897639988", // 【✅】 (el mismo que daba Zira)
-      support: "1541456197381656657", // STAFF - rol general: se le avisa al abrir un ticket
-      // ven y gestionan los tickets: Jefe, SubJefe, Owner, Administrador, Moderador, Soporte, STAFF
-      supportTeam: [
-        "928049850434617345",
-        "928051774873555015",
-        "1541455303122485461",
-        "1541455306876256287",
-        "1541455307405008927",
-        "1541455308885463131",
-        "1541456197381656657",
-      ],
-      staff: ["928049850434617345"],
+      verified: R.verificado,
+      // ven y gestionan TODOS los tickets; cada tipo añade sus encargados
+      supportTeam: [R.jefe, R.subjefe, R.owner, R.admin],
+      support: R.staff, // aviso si un tipo no tiene encargados
+      staff: [R.jefe],
     },
+    // máx. 5 campos por formulario y 45 letras por pregunta
     ticketTypes: {
-      ayuda: {
-        label: "Ayuda",
+      soporte: {
+        label: "Soporte general",
         emoji: "🛠️",
-        desc: "Dudas o problemas con el servidor",
+        desc: "Dudas o problemas dentro o fuera del servidor",
+        roles: [R.soporte, R.moderador],
         fields: [
-          { id: "asunto", label: "Asunto", style: "short", max: 100 },
-          { id: "detalle", label: "Explica qué pasa", style: "paragraph", max: 1500 },
+          { id: "id", label: "Tu nombre en el servidor e ID", style: "short", max: 100 },
+          { id: "detalle", label: "¿Qué ocurre?", style: "paragraph", max: 1500 },
         ],
       },
       reporte: {
-        label: "Reportar a alguien",
+        label: "Reportar a un jugador",
         emoji: "🚨",
-        desc: "Denunciar a un usuario o una situación",
+        desc: "Antirol, metagaming, powergaming, VDM, RDM…",
+        roles: [R.moderador, R.soporte],
         fields: [
-          { id: "quien", label: "¿A quién reportas?", style: "short", max: 100 },
-          { id: "que", label: "¿Qué ha pasado?", style: "paragraph", max: 1500 },
-          { id: "pruebas", label: "Pruebas (enlaces a clips o capturas)", style: "paragraph", max: 1000, required: false },
+          { id: "reportado", label: "Jugador reportado (nombre e ID)", style: "short", max: 100 },
+          { id: "norma", label: "Norma incumplida", style: "short", max: 100, placeholder: "Antirol, VDM, RDM, metagaming…" },
+          { id: "cuando", label: "Fecha y hora aproximada", style: "short", max: 60 },
+          { id: "hechos", label: "¿Qué pasó?", style: "paragraph", max: 1500 },
+          { id: "pruebas", label: "Pruebas (clip o capturas)", style: "paragraph", max: 500, placeholder: "Sin clip el reporte puede no tramitarse" },
         ],
       },
-      postulacion: {
-        label: "Postulación",
-        emoji: "📝",
-        desc: "Presentarse para entrar en el equipo",
+      apelacion: {
+        label: "Apelar una sanción",
+        emoji: "⚖️",
+        desc: "Ban, kick, jail o advertencia que crees injusta",
+        roles: [R.admin],
         fields: [
-          { id: "puesto", label: "¿A qué te postulas?", style: "short", max: 100 },
-          { id: "sobre_ti", label: "Cuéntanos sobre ti", style: "paragraph", max: 1500 },
+          { id: "sancion", label: "Sanción recibida", style: "short", max: 100, placeholder: "Ban 3 días, jail, advertencia…" },
+          { id: "staff", label: "Staff que te sancionó (si lo sabes)", style: "short", max: 100, required: false },
+          { id: "motivo", label: "¿Por qué debería revisarse?", style: "paragraph", max: 1500 },
+        ],
+      },
+      whitelist: {
+        label: "Whitelist",
+        emoji: "📋",
+        desc: "Entrar al servidor o rehacer la whitelist",
+        roles: [R.encWhitelist],
+        fields: [
+          { id: "personaje", label: "Nombre y apellido del personaje", style: "short", max: 100 },
+          { id: "edad", label: "Edad (OOC)", style: "short", max: 3 },
+          { id: "experiencia", label: "Experiencia en roleplay", style: "paragraph", max: 800 },
+          { id: "historia", label: "Historia del personaje", style: "paragraph", max: 1500 },
+        ],
+      },
+      ck: {
+        label: "Solicitud de CK",
+        emoji: "💀",
+        desc: "Muerte permanente de un personaje (propio o ajeno)",
+        roles: [R.encCk],
+        fields: [
+          { id: "objetivo", label: "Personaje que recibe el CK", style: "short", max: 100 },
+          { id: "motivo", label: "Motivo y rol previo", style: "paragraph", max: 1500 },
+          { id: "pruebas", label: "Pruebas del rol", style: "paragraph", max: 500 },
+        ],
+      },
+      legal: {
+        label: "Facción legal",
+        emoji: "🚓",
+        desc: "LSPD, EMS, mecánicos, gobierno…",
+        roles: [R.encLegal],
+        fields: [
+          { id: "faccion", label: "Facción", style: "short", max: 100 },
+          { id: "detalle", label: "¿Qué necesitas?", style: "paragraph", max: 1500, placeholder: "Entrar, dudas, problema interno…" },
+        ],
+      },
+      ilegal: {
+        label: "Facción ilegal",
+        emoji: "🔫",
+        desc: "Bandas, mafias y organizaciones",
+        roles: [R.encIlegal],
+        fields: [
+          { id: "faccion", label: "Banda u organización", style: "short", max: 100 },
+          { id: "detalle", label: "¿Qué necesitas?", style: "paragraph", max: 1500, placeholder: "Crear facción, niveles, conflicto…" },
+        ],
+      },
+      locales: {
+        label: "Negocios y locales",
+        emoji: "🏪",
+        desc: "Abrir, comprar o gestionar un local",
+        roles: [R.encLocales],
+        fields: [
+          { id: "local", label: "Local o negocio", style: "short", max: 100 },
+          { id: "detalle", label: "¿Qué necesitas?", style: "paragraph", max: 1500 },
+        ],
+      },
+      eventos: {
+        label: "Eventos y Playmakers",
+        emoji: "🎭",
+        desc: "Proponer un evento o pedir apoyo de Playmakers",
+        roles: [R.encPlaymakers, R.gameMaster],
+        fields: [
+          { id: "idea", label: "Evento o rol", style: "short", max: 100 },
+          { id: "detalle", label: "Explícalo (fecha, implicados…)", style: "paragraph", max: 1500 },
+        ],
+      },
+      donaciones: {
+        label: "Donaciones",
+        emoji: "💎",
+        desc: "Problemas con una compra o un beneficio VIP",
+        roles: [R.encDonaciones],
+        fields: [
+          { id: "compra", label: "¿Qué compraste?", style: "short", max: 100 },
+          { id: "transaccion", label: "ID de la transacción", style: "short", max: 100 },
+          { id: "detalle", label: "¿Qué ocurre?", style: "paragraph", max: 1000 },
+        ],
+      },
+      creadores: {
+        label: "Creadores de contenido",
+        emoji: "🎥",
+        desc: "Solicitar el rol de streamer o creador",
+        roles: [R.encCreadores],
+        fields: [
+          { id: "canal", label: "Enlace a tu canal", style: "short", max: 200 },
+          { id: "plataforma", label: "Plataforma y seguidores", style: "short", max: 100, placeholder: "Twitch · 1.200" },
+          { id: "detalle", label: "¿Qué contenido haces?", style: "paragraph", max: 1000 },
+        ],
+      },
+      bug: {
+        label: "Reportar un bug",
+        emoji: "🐞",
+        desc: "Fallos de scripts, mapas o vehículos",
+        roles: [R.soporte, R.gameMaster],
+        fields: [
+          { id: "donde", label: "¿Dónde ocurre?", style: "short", max: 100 },
+          { id: "detalle", label: "Qué hacías y qué ha pasado", style: "paragraph", max: 1500 },
+          { id: "pruebas", label: "Clip o capturas", style: "short", max: 300, required: false },
         ],
       },
       otro: {
         label: "Otro",
         emoji: "💬",
         desc: "Cualquier otra cosa",
+        roles: [R.soporte],
         fields: [{ id: "detalle", label: "¿En qué podemos ayudarte?", style: "paragraph", max: 1500 }],
       },
     },

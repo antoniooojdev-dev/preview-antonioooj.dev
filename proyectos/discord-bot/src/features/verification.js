@@ -22,9 +22,10 @@ function aceptadas(guildId) {
 
 /** Mensaje fijo de #verificación (lo publica el setup; en servidores extra, npm run paneles-extra) */
 export function panelMessage(guildId) {
-  const { rules } = de(guildId).channels;
+  const { channels: { rules }, nombre } = de(guildId);
   return v2(
     box([
+      nombre && etiqueta(nombre),
       h1("Verificación"),
       "---",
       [
@@ -42,11 +43,14 @@ export function panelMessage(guildId) {
 }
 
 /** Botón de aceptar las normas para servidores extra: va debajo de sus reglas, que ya están escritas */
-export function normasMessage() {
+export function normasMessage(guildId) {
+  const { nombre } = de(guildId);
   return v2(
     box([
+      nombre && etiqueta(nombre),
       h3("Normas", "📜"),
-      "Para entrar al servidor hace falta **leer las normas** de este canal y confirmarlo con el botón.",
+      `Para entrar a${nombre ? ` **${nombre}**` : "l servidor"} hace falta **leer las normas** de este canal y confirmarlo con el botón.`,
+      "-# Rolear en la ciudad implica conocerlas: no saberlas __no exime__ de una sanción.",
       "-# Después, el último paso es el botón de verificación.",
     ]),
     row(btn("verify:normas", "He leído y acepto las normas", { emoji: "✅", style: ButtonStyle.Success })),

@@ -89,6 +89,7 @@ export function de(guildId) {
   if (!e) return { extra: false, channels: config.channels, roles: config.roles, ids: config.ids.channels, ticketTypes: planTicketTypes };
   return {
     extra: true,
+    nombre: e.nombre,
     channels: e.channels,
     roles: { staff: [], supportTeam: [], support: "", verified: "", ...e.roles },
     ids: e.channels,
