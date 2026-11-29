@@ -5,7 +5,7 @@
 // enseña en respuestas que solo ve quien pulsa.
 
 import { ButtonStyle } from "discord.js";
-import { box, btn, etiqueta, h1, h3, linkBtn, MAYUS, row, v2, v2Ephemeral } from "../lib/ui.js";
+import { box, btn, etiqueta, gallery, h1, h3, linkBtn, MAYUS, row, v2, v2Ephemeral } from "../lib/ui.js";
 import { extra } from "../servidores.js";
 import config, { de } from "../config.js";
 import { db, save } from "../lib/store.js";
@@ -22,10 +22,11 @@ function aceptadas(guildId) {
 }
 
 /** Mensaje fijo de #verificación (lo publica el setup; en servidores extra, npm run paneles-extra) */
-export function panelMessage(guildId) {
+export function panelMessage(guildId, { banner } = {}) {
   const { channels: { rules }, nombre, tema } = de(guildId);
   return v2(
     box([
+      banner && gallery(banner),
       nombre && etiqueta(nombre),
       h1("Verificación"),
       "---",
@@ -44,11 +45,12 @@ export function panelMessage(guildId) {
 }
 
 /** Normas de un servidor extra (src/servidores.js → normas) con el botón de aceptarlas debajo */
-export function normasMessage(guildId) {
+export function normasMessage(guildId, { banner } = {}) {
   const { nombre, tema } = de(guildId);
   const normas = extra(guildId)?.normas ?? [];
   return v2(
     box([
+      banner && gallery(banner),
       nombre && etiqueta(nombre),
       h1("Normas", "📜"),
       `Para entrar a${nombre ? ` **${nombre}**` : "l servidor"} hace falta **leerlas** y confirmarlo con el botón de abajo.`,

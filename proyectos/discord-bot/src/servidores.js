@@ -5,7 +5,8 @@
 //  Los paneles y el apodo se aplican con `npm run paneles-extra` (edita los mismos mensajes al repetirlo).
 //
 //  modulos: "verificacion" (botón en las normas + botón en verificación) · "tickets"
-//  perfil:  { nick } apodo del bot solo en ese servidor
+//  perfil:  { nick, avatar } apodo y foto del bot solo en ese servidor (avatar = archivo de assets/)
+//  logo:    { banner } imagen de arriba de sus paneles (archivo de assets/)
 //  tema:    { color, botones: "oscuros" } colores de sus paneles y respuestas (solo allí)
 //  ticketTypes[].roles: encargados de ese tipo (ven el ticket, lo reclaman/cierran y reciben el aviso)
 // ─────────────────────────────────────────────────────────────
@@ -35,7 +36,8 @@ export const servidores = {
   // Revolución Los Santos · servidor de roleplay (FiveM)
   "845710322950209587": {
     nombre: "Revolución Los Santos",
-    perfil: { nick: "Revolución Los Santos" },
+    perfil: { nick: "Revolución Los Santos", avatar: "assets/servidores/revolucion/icono.png" },
+    logo: { banner: "assets/servidores/revolucion/banner.jpg" },
     // dorado y oscuro (el mismo dorado que antoniooojdev_police_revolucion): barra de los recuadros
     // y de los avisos; los botones verdes pasan a grises oscuros
     tema: { color: 0xfad97f, botones: "oscuros" },
@@ -76,7 +78,7 @@ export const servidores = {
         desc: "Dudas o problemas dentro o fuera del servidor",
         roles: [R.soporte, R.moderador],
         fields: [
-          { id: "id", label: "Tu nombre en el servidor e ID", style: "short", max: 100 },
+          { id: "asunto", label: "Asunto", style: "short", max: 100, placeholder: "En pocas palabras" },
           { id: "detalle", label: "¿Qué ocurre?", style: "paragraph", max: 1500 },
         ],
       },

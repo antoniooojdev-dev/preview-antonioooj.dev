@@ -19,7 +19,7 @@ import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, ok } from "../lib/embeds.js";
 import { sendLog } from "../lib/logger.js";
-import { box, btn, etiqueta, h1, h2, row, v2 } from "../lib/ui.js";
+import { box, btn, etiqueta, gallery, h1, h2, row, v2, withThumb } from "../lib/ui.js";
 
 const pad = (n) => String(n).padStart(4, "0");
 
@@ -27,13 +27,14 @@ const pad = (n) => String(n).padStart(4, "0");
 const tiposDe = (guildId) => de(guildId).ticketTypes;
 
 /** Mensaje del panel con el menú de tipos de ticket */
-export function panelMessage(guildId) {
+export function panelMessage(guildId, { banner } = {}) {
   const ticketTypes = tiposDe(guildId);
   const { nombre, tema, extra: esExtra } = de(guildId);
   // servidores extra: más aire (línea en blanco entre tipos y separadores grandes)
   const corte = esExtra ? "===" : "---";
   return v2(
     box([
+      banner && gallery(banner),
       nombre && etiqueta(nombre),
       h1("Soporte"),
       "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
@@ -54,9 +55,46 @@ export function panelMessage(guildId) {
   );
 }
 
+/** Respuesta del formulario como cita (> en cada línea) */
+const cita = (v) => String(v).split("\n").map((l) => `> ${l}`).join("\n");
+
+/** Logo del servidor extra para el ticket: la foto del bot en ese servidor (perfil.avatar) */
+const iconoDe = (guild) => (de(guild.id).extra ? guild.members.me?.displayAvatarURL({ extension: "png", size: 256 }) : null);
+
+/** Mensaje dentro del ticket en un servidor extra: cabecera con logo, datos, respuestas y encargados */
+function ticketMessageExtra(t, type, { claimedName = null, icono = null } = {}) {
+  const { tema, nombre } = de(t.guildId);
+  const cabecera = [etiqueta(nombre ?? "Ticket", `Ticket **#${pad(t.number)}**`), h1(type.label, type.emoji), `-# ${type.desc ?? ""}`];
+  return v2(
+    box([
+      icono ? withThumb(icono, ...cabecera) : cabecera,
+      "===",
+      [
+        `👤 **SOLICITANTE** · <@${t.ownerId}>`,
+        `🕒 **ABIERTO** · ${discordTime(t.openedAt, "f")} (${discordTime(t.openedAt)})`,
+        `📌 **ESTADO** · ${claimedName ? `🙋 Atendido por **${claimedName}**` : "⏳ Pendiente de un encargado"}`,
+      ].join("\n"),
+      "---",
+      t.answers.map((a, i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${a.name.toLocaleUpperCase("es-ES")}**\n${cita(a.value)}`).join("\n\n"),
+      "===",
+      t.pings?.length && `-# 🔔 Encargados: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
+      "-# Aquí se pueden añadir capturas, clips o cualquier detalle. El equipo responde lo antes posible.",
+    ], tema.color),
+    row(
+      btn("ticket:claim", claimedName ? `Atendido por ${claimedName}`.slice(0, 80) : "Encargarme", {
+        emoji: "🙋",
+        style: tema.ok,
+        disabled: !!claimedName,
+      }),
+      btn("ticket:close", "Cerrar ticket", { emoji: "🔒", style: ButtonStyle.Danger }),
+    ),
+  );
+}
+
 /** Mensaje de bienvenida dentro del ticket (se reconstruye al reclamarlo) */
-function ticketMessage(t, type, { claimedName = null } = {}) {
-  const { tema } = de(t.guildId);
+export function ticketMessage(t, type, { claimedName = null, icono = null } = {}) {
+  const { tema, extra: esExtra } = de(t.guildId);
+  if (esExtra) return ticketMessageExtra(t, type, { claimedName, icono });
   return v2(
     box([
       etiqueta(`${type.emoji} Ticket`, `**#${pad(t.number)}**`, discordTime(t.openedAt)),
@@ -192,7 +230,7 @@ async function create(interaction, typeKey) {
   save();
 
   await channel.send({
-    ...ticketMessage(ticket, type),
+    ...ticketMessage(ticket, type, { icono: iconoDe(guild) }),
     // el resto del bot no menciona roles (index.js); aquí solo los del equipo
     allowedMentions: { users: [user.id], roles: pings },
   });
@@ -233,9 +271,13 @@ async function claim(interaction) {
 
   const tipos = tiposDe(interaction.guildId);
   const type = tipos[ticket.type] ?? tipos.otro ?? { label: "Ticket", emoji: "🎫" };
-  if (ticket.answers) await interaction.update({ ...ticketMessage(ticket, type, { claimedName: interaction.member.displayName }), allowedMentions: { parse: [] } });
+  const opts = { claimedName: interaction.member.displayName, icono: iconoDe(interaction.guild) };
+  if (ticket.answers) await interaction.update({ ...ticketMessage(ticket, type, opts), allowedMentions: { parse: [] } });
   else await interaction.deferUpdate();
-  await interaction.channel.send({ content: `-# 🙋 ${interaction.user} se encarga de este ticket.`, allowedMentions: { parse: [] } });
+  // en los servidores extra basta con el estado del propio mensaje (sin aviso aparte)
+  if (!de(interaction.guildId).extra) {
+    await interaction.channel.send({ content: `-# 🙋 ${interaction.user} se encarga de este ticket.`, allowedMentions: { parse: [] } });
+  }
 }
 
 // ── Cerrar ───────────────────────────────────────────────────
