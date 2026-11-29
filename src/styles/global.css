@@ -252,6 +252,62 @@ a.tile--neg:hover .tile__corner {
   transform: translateX(3px);
 }
 
+/* ── .btn-barrido: al pasar el ratón el relleno entra de izquierda a derecha,
+      el botón sube un poco y suelta sombra (Chat, Contactar, portada de FiveM…) ── */
+.btn-barrido {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    background 0.35s var(--ease),
+    transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 0.45s var(--ease);
+}
+.btn-barrido::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--fg);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.btn-barrido.btn-primary::before {
+  background: var(--bg);
+}
+@media (hover: hover) {
+  .btn-barrido:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--fg) 55%, transparent);
+  }
+  .btn-barrido:hover::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .btn-barrido.btn-ghost:hover {
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+  .btn-barrido.btn-primary:hover {
+    background: var(--accent);
+    color: var(--fg);
+    border-color: var(--fg);
+  }
+}
+.btn-barrido:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-barrido,
+  .btn-barrido::before {
+    transition-duration: 0.01s;
+  }
+}
+
 /* ── piezas comunes ───────────────────────── */
 
 .tag {

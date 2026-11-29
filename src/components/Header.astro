@@ -51,8 +51,8 @@ import { IDIOMAS } from "@/i18n/dict";
       <ThemeToggle />
       <!-- Sin sesión, Chat y Contactar pasan por /login; con sesión van directos (ver script) -->
       <a href="/admin" class="btn btn-ghost cta hd-admin" hidden>Admin</a>
-      <a href="/login?volver=/chat" class="btn btn-ghost cta" data-con-sesion="/chat">Chat</a>
-      <a href="/login?volver=/contacto" class="btn btn-primary cta" data-con-sesion="/contacto">Contactar</a>
+      <a href="/login?volver=/chat" class="btn btn-ghost cta btn-barrido" data-con-sesion="/chat">Chat</a>
+      <a href="/login?volver=/contacto" class="btn btn-primary cta btn-barrido" data-con-sesion="/contacto">Contactar</a>
       <a href="/cuenta" class="hd-account" hidden aria-label="Mi cuenta" title="Mi cuenta"></a>
       <button class="menu-btn" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú">
         <span></span><span></span>
@@ -324,7 +324,19 @@ import { IDIOMAS } from "@/i18n/dict";
     cursor: pointer;
     transition:
       color var(--dur) var(--ease),
-      border-color var(--dur) var(--ease);
+      border-color var(--dur) var(--ease),
+      background var(--dur) var(--ease),
+      box-shadow 0.45s var(--ease),
+      transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .lang__btn svg {
+    transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+
+  .lang__btn [data-lang-actual] {
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
 
   .lang__btn[aria-expanded="true"] {
@@ -332,10 +344,20 @@ import { IDIOMAS } from "@/i18n/dict";
     border-color: var(--fg);
   }
 
+  /* al pasar el ratón: el globo da media vuelta, el botón sube y las letras se separan un poco */
   @media (hover: hover) {
     .lang__btn:hover {
       color: var(--fg);
       border-color: var(--fg);
+      background: color-mix(in srgb, var(--fg) 7%, transparent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--fg) 55%, transparent);
+    }
+    .lang__btn:hover svg {
+      transform: rotate(200deg);
+    }
+    .lang__btn:hover [data-lang-actual] {
+      transform: translateX(2px);
     }
   }
 
@@ -533,6 +555,8 @@ import { IDIOMAS } from "@/i18n/dict";
     .links li,
     .header[data-open] .links li,
     .lang__btn,
+    .lang__btn svg,
+    .lang__btn [data-lang-actual],
     .menu-btn,
     .menu-btn span {
       transition-duration: 0.01s !important;

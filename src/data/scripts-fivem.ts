@@ -9,13 +9,17 @@
 
 export type EstadoScript = "disponible" | "desarrollo";
 
+/** categorías del filtro del catálogo de /servicios/fivem (en este orden) */
+export const categoriasFivem = ["Administración", "Comercio", "Legal", "Bandas y Crews"] as const;
+export type CategoriaFivem = (typeof categoriasFivem)[number];
+
 export interface ScriptFivem {
   id: string;
   nombre: string;
   /** nombre de la carpeta del recurso en el servidor */
   recurso: string;
   icono: string;
-  categoria: string;
+  categoria: CategoriaFivem;
   estado: EstadoScript;
   resumen: string;
   /** 3 cosas que lo definen, para la tarjeta */
@@ -35,7 +39,7 @@ export const scriptsFivem: ScriptFivem[] = [
     nombre: "Sistema de bandas",
     recurso: "antoniooojdev_bandas",
     icono: "users",
-    categoria: "Bandas",
+    categoria: "Bandas y Crews",
     estado: "disponible",
     resumen: "Tablet encriptada para las organizaciones: rangos, bases, territorios, misiones de armamento, mercado negro y atracos.",
     claves: ["Rangos y permisos que decide el jefe", "Bases con almacén, caja fuerte y garaje", "Misiones con NPCs armados y hackeo"],
@@ -51,7 +55,7 @@ export const scriptsFivem: ScriptFivem[] = [
     nombre: "Menú de handling",
     recurso: "antoniooojdev_admincar",
     icono: "sliders",
-    categoria: "Staff",
+    categoria: "Administración",
     estado: "disponible",
     resumen: "Panel de admin para ajustar cualquier vehículo del servidor y aplicarlo a todos al momento. Para ESX Legacy, QBCore y Qbox.",
     claves: ["Plantillas de un clic o valor a valor", "Lo pruebas conduciendo con el panel abierto", "Se aplica a todos sin reiniciar"],
@@ -67,7 +71,7 @@ export const scriptsFivem: ScriptFivem[] = [
     nombre: "Policía",
     recurso: "antoniooojdev_police",
     icono: "siren",
-    categoria: "Empleos",
+    categoria: "Legal",
     estado: "disponible",
     nuevo: true,
     resumen: "Trabajo de policía completo: MDT, multas, cacheos, esposas, radar y gestión del cuerpo.",
@@ -81,7 +85,7 @@ export const scriptsFivem: ScriptFivem[] = [
     nombre: "Inventario",
     recurso: "antoniooojdev_inventory",
     icono: "bag",
-    categoria: "Base",
+    categoria: "Comercio",
     estado: "desarrollo",
     resumen: "Inventario por casillas con accesos rápidos, mochila, chaleco y objetos tirados en el suelo.",
     claves: ["Casillas con arrastrar y soltar", "Accesos rápidos del 1 al 5", "Mochila y chaleco antibalas"],
@@ -93,7 +97,7 @@ export const scriptsFivem: ScriptFivem[] = [
     nombre: "Panel de admin",
     recurso: "antoniooojdev_admin",
     icono: "shield",
-    categoria: "Staff",
+    categoria: "Administración",
     estado: "desarrollo",
     resumen: "Panel para el staff: jugadores, sanciones, vehículos, objetos, bandas, registro y herramientas.",
     claves: ["Fichas de jugadores con su historial", "Avisos, expulsiones y baneos", "Registro de todas las acciones"],
