@@ -117,7 +117,7 @@ export const policia: Ficha = {
         "Comisarías con ruta en el mapa.",
       ],
       video: `${M}/sapd.webm`,
-      poster: `${M}/tablet_app_sapd.webp`,
+      poster: `${M}/tablet_sapd_promo.webp`,
       imagen: `${M}/tablet_app_sapd.webp`,
       galeria: [
         { src: `${M}/tablet_app_sapd.webp`, t: "App SAPD en la tablet del ciudadano" },

@@ -14,7 +14,7 @@ import { fivemPacks, type Pack } from "@/data/packs";
 // Los packs con ficha de venta propia (su .astro en esta carpeta) no se generan aquí.
 // La lista va dentro: getStaticPaths no ve las variables de fuera.
 export const getStaticPaths = (() => {
-  const conFichaPropia = ["sistema-bandas"];
+  const conFichaPropia = ["sistema-bandas", "menu-handling"];
   return fivemPacks.filter((p) => !conFichaPropia.includes(p.id)).map((pack) => ({ params: { pack: pack.id }, props: { pack } }));
 }) satisfies GetStaticPaths;
 

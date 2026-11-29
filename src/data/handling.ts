@@ -30,6 +30,7 @@ export const handling: Ficha = {
     { v: 6, l: "diseños de tarjetas" },
     { v: 4, l: "tablas que crea solo" },
   ],
+  promo: { src: `${M}/menu_handling_promo.webp`, t: "Menú de handling: cualquier vehículo, ajustado en el juego" },
   modulosTitulo: ["Un panel, ", "cualquier vehículo"],
   modulosSub: "Cambias un valor y lo notas al momento en el coche que conduces; cuando te convence, lo guardas para todo el servidor.",
   modulos: [
@@ -47,6 +48,7 @@ export const handling: Ficha = {
       ],
       video: `${M}/admincar.webm`,
       poster: `${M}/admincar-03.webp`,
+      imagen: `${M}/menu_handling_promo.webp`,
       galeria: [{ src: `${M}/admincar-03.webp`, t: "El panel de ajuste rápido abierto sobre el coche" }],
     },
     {
@@ -62,7 +64,8 @@ export const handling: Ficha = {
         "Lista de cambios contra el de fábrica, para ver de un vistazo qué has tocado.",
       ],
       video: "",
-      galeria: [],
+      imagen: `${M}/menu_handling_zentorno.webp`,
+      galeria: [{ src: `${M}/menu_handling_zentorno.webp`, t: "Modo avanzado: los valores del Zentorno" }],
     },
     {
       id: "prueba",
