@@ -80,7 +80,8 @@ export const handling: Ficha = {
         "A pie: eliges cualquier vehículo de la lista y sale uno de prueba con el depósito lleno.",
       ],
       video: "",
-      galeria: [],
+      imagen: `${M}/menu_handling_avanzado_calle.webp`,
+      galeria: [{ src: `${M}/menu_handling_avanzado_calle.webp`, t: "Prueba en marcha: el panel reducido con el coche en la calle" }],
     },
     {
       id: "guardado",
@@ -96,6 +97,7 @@ export const handling: Ficha = {
         "Si otro admin guarda el mismo modelo mientras lo editas, te avisa y no te pisa el borrador.",
       ],
       video: "",
+      soloTexto: true,
       galeria: [],
     },
     {
@@ -111,6 +113,7 @@ export const handling: Ficha = {
         "Sincronizar: vuelve a leer todos los vehículos del servidor, también los addons nuevos.",
       ],
       video: "",
+      soloTexto: true,
       galeria: [],
     },
   ] as FichaModulo[],

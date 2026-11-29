@@ -12,6 +12,8 @@ export interface FichaModulo {
   poster?: string;
   /** imagen fija para el bloque del módulo en lugar de su vídeo (el vídeo sigue en el visor de arriba) */
   imagen?: string;
+  /** sin imagen ni vídeo: va en una tarjeta de texto, junto a las demás «solo texto», tras los módulos */
+  soloTexto?: boolean;
   galeria: { src: string; t: string }[];
 }
 

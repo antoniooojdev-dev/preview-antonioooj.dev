@@ -333,4 +333,5 @@ export const fivem: Record<string, Trad> = {
   "¿En qué idioma viene?": { en: "What language does it come in?", pt: "Em que idioma vem?" },
   "En español y en inglés: el panel, los nombres de cada valor y sus explicaciones.": { en: "Spanish and English: the panel, every value's name and its explanation.", pt: "Em espanhol e em inglês: o painel, os nomes de cada valor e suas explicações." },
   "Modo avanzado: los valores del Zentorno": { en: "Advanced mode: the Zentorno's values", pt: "Modo avançado: os valores do Zentorno" },
+  "Prueba en marcha: el panel reducido con el coche en la calle": { en: "Test drive: the compact panel with the car on the street", pt: "Teste em movimento: o painel reduzido com o carro na rua" },
 };
