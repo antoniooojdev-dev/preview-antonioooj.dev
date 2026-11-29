@@ -118,7 +118,7 @@ function embeds(lista, ctx) {
 
 /**
  * @param {import("discord.js").Message[]} mensajes en orden cronológico
- * @param {{ guild, channel, nombre, logo, color, tz, ticket, tipo, numero, asunto, cerradoPor, atendidoPor, abiertoPor,
+ * @param {{ guild, channel, nombre, logo, color, tz, ticket, tipo, numero, asunto, resolucion, cerradoPor, atendidoPor, abiertoPor,
  *   incrustadas?: Map<string,string> }} info  incrustadas: url de imagen adjunta → data: (las de Discord caducan)
  */
 export function transcriptHtml(mensajes, info) {
@@ -240,6 +240,7 @@ export function transcriptHtml(mensajes, info) {
     ${dato("Abierto", esc(fecha(t.openedAt, tz)))}
     ${dato("Cerrado", esc(fecha(Date.now(), tz)))}
     ${dato("Asunto", esc(info.asunto))}
+    ${dato("Resolución", esc(info.resolucion ?? "—"))}
   </div>
 </header>
 <main>

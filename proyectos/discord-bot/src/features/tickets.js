@@ -14,11 +14,14 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from "discord.js";
+import { randomBytes } from "node:crypto";
+import { existsSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import config, { de } from "../config.js";
 import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, ok } from "../lib/embeds.js";
-import { sendLog } from "../lib/logger.js";
+import { log, sendLog } from "../lib/logger.js";
 import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withThumb } from "../lib/ui.js";
 import { incrustarImagenes, transcriptHtml } from "../lib/transcript-html.js";
 
@@ -370,6 +373,53 @@ const asuntoDe = (ticket) => {
   return (a?.value ?? "—").slice(0, 900);
 };
 
+// ── Resolución (/resolucion, servidores extra) ──────────────────
+
+/** Guarda la resolución del ticket y la publica en el canal */
+export async function resolucion(interaction, texto) {
+  const ticket = db.tickets[interaction.channelId];
+  if (!ticket) return interaction.reply({ embeds: [fail("Este comando solo funciona **dentro de un ticket**.")], flags: MessageFlags.Ephemeral });
+  if (!isSupport(interaction.member, ticket)) {
+    return interaction.reply({ embeds: [fail("Solo el equipo puede escribir la resolución de un ticket.")], flags: MessageFlags.Ephemeral });
+  }
+  const limpio = String(texto ?? "").trim().slice(0, 1000);
+  const anterior = !!ticket.resolucion;
+  ticket.resolucion = { texto: limpio, por: interaction.user.id, at: Date.now() };
+  save();
+
+  const g = de(interaction.guildId);
+  return interaction.reply({
+    ...v2(
+      box([
+        etiqueta(g.nombre ?? interaction.guild.name, `Ticket **#${pad(ticket.number)}**`),
+        h2(anterior ? "Resolución actualizada" : "Resolución", "⚖️"),
+        cita(limpio),
+        "---",
+        `-# Por <@${interaction.user.id}> · ${discordTime(Date.now(), "f")}  ·  la recibirá <@${ticket.ownerId}> al cerrar el ticket`,
+      ], g.tema.color),
+    ),
+    allowedMentions: { parse: [] },
+  });
+}
+
+// Transcripciones en línea: se guardan en la carpeta que sirve la API de la web (misma VM) y se
+// abren en /api/transcripcion/<clave>. La clave es larga y aleatoria: solo la abre quien tiene el enlace.
+const TRANS_DIR = process.env.TRANSCRIPCIONES_DIR || "/opt/antonioooj/api/data/transcripciones";
+const TRANS_URL = process.env.TRANSCRIPCIONES_URL || "https://antonioooj.dev/api/transcripcion/";
+
+/** Guarda el HTML y devuelve su enlace público, o null si no hay carpeta (p. ej. en el PC) */
+function publicarTranscripcion(html) {
+  if (!existsSync(TRANS_DIR)) return null;
+  try {
+    const clave = randomBytes(24).toString("base64url");
+    writeFileSync(join(TRANS_DIR, `${clave}.html`), html, "utf8");
+    return TRANS_URL + clave;
+  } catch (err) {
+    log.warn("No se pudo guardar la transcripción en línea:", err.message);
+    return null;
+  }
+}
+
 /** Cierre en un servidor extra: transcripción HTML al registro y al privado, con el logo y el enlace a los tickets */
 async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
   const { channel, member, guild, client } = interaction;
@@ -391,12 +441,14 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
     tipo: type,
     numero,
     asunto: asuntoDe(ticket),
+    resolucion: ticket.resolucion?.texto,
     abiertoPor,
     atendidoPor,
     cerradoPor: member.displayName,
     incrustadas: await incrustarImagenes(mensajes),
   });
   const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: `ticket-${numero}-${ticket.type ?? "ticket"}.html` });
+  const enlace = publicarTranscripcion(html);
 
   await sendLog(
     guild,
@@ -410,6 +462,8 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
         { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
         { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
         { name: "Motivo", value: reason.slice(0, 1024) },
+        ...(ticket.resolucion ? [{ name: "Resolución", value: ticket.resolucion.texto.slice(0, 1024) }] : []),
+        ...(enlace ? [{ name: "Transcripción", value: `[Ver ticket](${enlace})` }] : []),
       ],
     },
     [archivo()],
@@ -437,13 +491,19 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
             ["🙋", "Atendido por", ticket.claimedBy ? `<@${ticket.claimedBy}>` : "El equipo"],
             ["🔒", "Cerrado por", `<@${member.id}>`],
             ["📝", "Asunto", asuntoDe(ticket)],
+            ["⚖️", "Resolución", ticket.resolucion?.texto ?? "Sin resolución escrita"],
           ]
             .map(([emoji, t, v], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${emoji} ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
             .join("\n\n"),
           "===",
-          "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
+          enlace
+            ? "-# **Ver ticket** abre la conversación completa en el navegador. También va adjunta como copia."
+            : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
         ], g.tema.color),
-        panel ? row(linkBtn("Abrir otro ticket", `https://discord.com/channels/${guild.id}/${panel}`, "📩")) : [],
+        row(
+          ...(enlace ? [linkBtn("Ver ticket", enlace, "📄")] : []),
+          ...(panel ? [linkBtn("Abrir otro ticket", `https://discord.com/channels/${guild.id}/${panel}`, "📩")] : []),
+        ),
       ),
       files: [archivo()],
       allowedMentions: { parse: [] },

@@ -5,6 +5,7 @@
 //  Los paneles y el apodo se aplican con `npm run paneles-extra` (edita los mismos mensajes al repetirlo).
 //
 //  modulos: "verificacion" (botón en las normas + botón en verificación) · "tickets"
+//  comandos: comandos slash de ese servidor (npm run deploy los registra solo allí)
 //  perfil:  { nick, avatar } apodo y foto del bot solo en ese servidor (avatar = archivo de assets/)
 //  logo:    { banner } imagen de arriba de sus paneles (archivo de assets/)
 //  tema:    { color, botones: "oscuros" } colores de sus paneles y respuestas (solo allí)
@@ -42,6 +43,9 @@ export const servidores = {
     // y de los avisos; los botones verdes pasan a grises oscuros
     tema: { color: 0xfad97f, botones: "oscuros" },
     modulos: ["verificacion", "tickets"],
+    // /limpiar, /advertir y /advertencias solo los ven quienes tienen permisos de moderación;
+    // /resolucion solo funciona dentro de un ticket y para el equipo o los encargados de ese tipo
+    comandos: ["ayuda", "creditos", "resolucion", "limpiar", "advertir", "advertencias"],
     // normas del recuadro de 【📕】reglas (título, texto). Editables: npm run paneles-extra para aplicarlas
     normas: [
       ["Respeto", "Fuera del rol (OOC) se trata a todos con respeto. Insultos, acoso o discriminación = sanción directa."],
@@ -215,6 +219,9 @@ export const servidores = {
 
 /** Configuración de un servidor extra, o null si es el de AJ / uno desconocido */
 export const extra = (guildId) => servidores[guildId] ?? null;
+
+/** ¿Puede usarse ese comando en ese servidor extra? */
+export const tieneComando = (guildId, nombre) => !!servidores[guildId]?.comandos?.includes(nombre);
 
 /** ¿Tiene ese servidor extra activado el módulo? */
 export const tieneModulo = (guildId, modulo) => !!servidores[guildId]?.modulos.includes(modulo);

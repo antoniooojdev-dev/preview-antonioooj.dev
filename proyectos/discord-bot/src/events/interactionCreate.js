@@ -10,7 +10,7 @@ import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { fail } from "../lib/embeds.js";
 import { log } from "../lib/logger.js";
-import { extra, tieneModulo } from "../servidores.js";
+import { extra, tieneComando, tieneModulo } from "../servidores.js";
 
 // En un servidor extra (src/servidores.js) cada función necesita su módulo activado
 const MODULO = { verify: "verificacion", ticket: "tickets" };
@@ -54,8 +54,11 @@ export default {
     }
 
     const esExtra = !!extra(interaction.guildId);
-    // los comandos slash son solo del servidor de AJ
-    if (esExtra && (interaction.isAutocomplete() || interaction.isChatInputCommand())) return;
+    // comandos: en un servidor extra solo los de su lista; los «soloExtra» no funcionan en el de AJ
+    if (interaction.isAutocomplete() || interaction.isChatInputCommand()) {
+      const cmd = interaction.client.commands.get(interaction.commandName);
+      if (esExtra ? !tieneComando(interaction.guildId, interaction.commandName) : cmd?.soloExtra) return;
+    }
 
     if (interaction.isAutocomplete()) {
       const command = interaction.client.commands.get(interaction.commandName);

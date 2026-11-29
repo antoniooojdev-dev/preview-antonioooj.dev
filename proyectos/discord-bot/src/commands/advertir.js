@@ -1,5 +1,5 @@
 import { EmbedBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import config from "../config.js";
+import config, { de } from "../config.js";
 import { guildBucket, save } from "../lib/store.js";
 import { fail } from "../lib/embeds.js";
 import { sendLog } from "../lib/logger.js";
@@ -34,7 +34,7 @@ export default {
     const { timeoutAt, timeoutMinutes, kickAt } = config.warns;
     let sanction = null;
     if (count >= kickAt && target.kickable) {
-      await target.send(`Has sido expulsado de **${interaction.guild.name}** por acumular ${count} advertencias.`).catch(() => {});
+      await target.send(`Has sido expulsado de **${de(interaction.guildId).nombre ?? interaction.guild.name}** por acumular ${count} advertencias.`).catch(() => {});
       await target.kick(`Acumula ${count} advertencias`);
       sanction = "👢 Expulsado del servidor";
     } else if (count >= timeoutAt && target.moderatable) {
@@ -44,7 +44,7 @@ export default {
 
     if (!sanction || !sanction.startsWith("👢")) {
       await target
-        .send(`⚠️ Has recibido una advertencia en **${interaction.guild.name}**.\n**Motivo:** ${reason}\n**Total:** ${count}`)
+        .send(`⚠️ Has recibido una advertencia en **${de(interaction.guildId).nombre ?? interaction.guild.name}**.\n**Motivo:** ${reason}\n**Total:** ${count}`)
         .catch(() => {});
     }
 

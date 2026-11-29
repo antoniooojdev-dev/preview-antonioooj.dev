@@ -1,15 +1,42 @@
 import { EmbedBuilder, MessageFlags, PermissionsBitField, SlashCommandBuilder } from "discord.js";
-import config from "../config.js";
+import config, { de } from "../config.js";
+import { extra, tieneComando } from "../servidores.js";
+import { box, etiqueta, h1, v2Ephemeral } from "../lib/ui.js";
+
+/** ¿Puede este miembro usar el comando? (permisos por defecto del comando) */
+const puede = (interaction, data) => {
+  const perms = data.default_member_permissions;
+  return !perms || interaction.memberPermissions?.has(new PermissionsBitField(BigInt(perms)));
+};
 
 export default {
   data: new SlashCommandBuilder().setName("ayuda").setDescription("Lista de comandos disponibles"),
 
   async execute(interaction) {
+    const todos = [...interaction.client.commands.values()];
+
+    // servidores extra: solo sus comandos, con su diseño
+    if (extra(interaction.guildId)) {
+      const g = de(interaction.guildId);
+      const visibles = todos.filter(({ data }) => tieneComando(interaction.guildId, data.name) && puede(interaction, data));
+      return interaction.reply(
+        v2Ephemeral(
+          box([
+            etiqueta(g.nombre),
+            h1("Comandos", "📖"),
+            "===",
+            visibles
+              .map(({ data }, i) => `**\`${String(i + 1).padStart(2, "0")}\`  /${data.name.toLocaleUpperCase("es-ES")}**\n${data.description}`)
+              .join("\n\n"),
+            "===",
+            g.channels.abrir_ticket && `-# Para cualquier gestión con el equipo: <#${g.channels.abrir_ticket}>`,
+          ], g.tema.color),
+        ),
+      );
+    }
+
     // solo muestra los comandos que el usuario puede usar
-    const visible = [...interaction.client.commands.values()].filter(({ data }) => {
-      const perms = data.default_member_permissions;
-      return !perms || interaction.memberPermissions?.has(new PermissionsBitField(BigInt(perms)));
-    });
+    const visible = todos.filter(({ data, soloExtra }) => !soloExtra && puede(interaction, data));
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.primary)
