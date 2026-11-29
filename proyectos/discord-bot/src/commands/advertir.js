@@ -100,7 +100,7 @@ export default {
       const dm = extra(interaction.guildId)
         ? avisoExtra(interaction, { reason, count, sanction: "👢 Expulsión del servidor" })
         : `Has sido expulsado de **${interaction.guild.name}** por acumular ${count} advertencias.`;
-      await target.send(typeof dm === "string" ? dm : { ...dm, allowedMentions: { parse: [] } }).catch(() => {});
+      dmOk = await target.send(typeof dm === "string" ? dm : { ...dm, allowedMentions: { parse: [] } }).then(() => true).catch(() => false);
       await target.kick(`Acumula ${count} advertencias`);
       sanction = "👢 Expulsado del servidor";
     } else if (count >= timeoutAt && target.moderatable) {
