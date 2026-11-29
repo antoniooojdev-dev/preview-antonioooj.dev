@@ -16,7 +16,8 @@
     "revisar": "node --env-file=.env src/setup.js --revisar",
     "semilla": "node --env-file=.env src/servidor/semilla.js",
     "rehacer": "node --env-file=.env src/servidor/rehacer.js",
-    "migrar-proyectos": "node --env-file=.env src/servidor/migrar-proyectos.js"
+    "migrar-proyectos": "node --env-file=.env src/servidor/migrar-proyectos.js",
+    "paneles-extra": "node --env-file=.env src/servidor/paneles-extra.js"
   },
   "dependencies": {
     "discord.js": "^14.19.0"

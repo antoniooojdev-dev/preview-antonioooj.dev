@@ -6,13 +6,14 @@
 // ─────────────────────────────────────────────────────────────
 
 import { fillChannelKeys, loadServidor } from "./lib/servidor.js";
-import { roles as planRoles, scheduled as planScheduled, STAFF, SUPPORT } from "./servidor/plan.js";
+import { roles as planRoles, scheduled as planScheduled, STAFF, SUPPORT, ticketTypes as planTicketTypes } from "./servidor/plan.js";
+import { extra } from "./servidores.js";
 
 const ids = loadServidor();
 const ch = (key) => ids.channels[key] ?? "";
 const role = (key) => ids.roles[key] ?? "";
 
-export default {
+const config = {
   timezone: "Europe/Madrid",
   ids,
 
@@ -75,3 +76,22 @@ export default {
     .filter((j) => j.message && ch(j.channel))
     .map((j) => ({ ...j, channel: ch(j.channel), message: fillChannelKeys(j.message, ids) })),
 };
+
+export default config;
+
+/**
+ * Canales, roles y tipos de ticket del servidor donde pasa algo: el de AJ (lo de arriba)
+ * o uno de src/servidores.js. Lo usan verificación, tickets y logs.
+ * @param {string} guildId
+ */
+export function de(guildId) {
+  const e = extra(guildId);
+  if (!e) return { extra: false, channels: config.channels, roles: config.roles, ids: config.ids.channels, ticketTypes: planTicketTypes };
+  return {
+    extra: true,
+    channels: e.channels,
+    roles: { staff: [], supportTeam: [], support: "", verified: "", ...e.roles },
+    ids: e.channels,
+    ticketTypes: e.ticketTypes,
+  };
+}

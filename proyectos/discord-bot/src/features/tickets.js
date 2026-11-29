@@ -14,18 +14,21 @@ import {
   TextInputBuilder,
   TextInputStyle,
 } from "discord.js";
-import config from "../config.js";
+import config, { de } from "../config.js";
 import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, ok } from "../lib/embeds.js";
 import { sendLog } from "../lib/logger.js";
-import { ticketTypes } from "../servidor/plan.js";
 import { box, btn, etiqueta, h1, h2, row, v2 } from "../lib/ui.js";
 
 const pad = (n) => String(n).padStart(4, "0");
 
+/** Tipos de ticket del servidor (los del plano en el de AJ; los suyos en un servidor extra) */
+const tiposDe = (guildId) => de(guildId).ticketTypes;
+
 /** Mensaje del panel con el menú de tipos de ticket */
-export function panelMessage() {
+export function panelMessage(guildId) {
+  const ticketTypes = tiposDe(guildId);
   return v2(
     box([
       h1("Soporte"),
@@ -73,7 +76,7 @@ function ticketMessage(t, type, { claimedName = null } = {}) {
 }
 
 const isSupport = (member) =>
-  config.roles.supportTeam.some((r) => member.roles.cache.has(r)) || member.permissions.has(PermissionFlagsBits.ManageChannels);
+  de(member.guild.id).roles.supportTeam.some((r) => member.roles.cache.has(r)) || member.permissions.has(PermissionFlagsBits.ManageChannels);
 
 function openTicketOf(guild, userId) {
   return Object.entries(db.tickets).find(([channelId, t]) => t.guildId === guild.id && t.ownerId === userId && guild.channels.cache.has(channelId));
@@ -100,7 +103,7 @@ export async function onModal(interaction, action, arg) {
 // ── Abrir ────────────────────────────────────────────────────
 
 async function showForm(interaction, typeKey) {
-  const type = ticketTypes[typeKey];
+  const type = tiposDe(interaction.guildId)[typeKey];
   if (!type) return interaction.reply({ embeds: [fail("Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
 
   const existing = openTicketOf(interaction.guild, interaction.user.id);
@@ -123,15 +126,19 @@ async function showForm(interaction, typeKey) {
 }
 
 async function create(interaction, typeKey) {
-  const type = ticketTypes[typeKey];
   const { guild, user } = interaction;
+  const g = de(guild.id);
+  const type = g.ticketTypes[typeKey];
+  if (!type) return interaction.reply({ embeds: [fail("Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   // doble envío del formulario
   const existing = openTicketOf(guild, user.id);
   if (existing) return interaction.editReply({ embeds: [fail(`Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${existing[0]}>`, "Ticket ya abierto")] });
 
-  const number = ++db.counters.ticket;
+  // cada servidor extra lleva su propia numeración
+  const counter = g.extra ? `ticket:${guild.id}` : "ticket";
+  const number = (db.counters[counter] = (db.counters[counter] ?? 0) + 1);
   const userPerms = [
     PermissionFlagsBits.ViewChannel,
     PermissionFlagsBits.SendMessages,
@@ -146,13 +153,13 @@ async function create(interaction, typeKey) {
       id: interaction.client.user.id,
       allow: [...userPerms, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ManageMessages],
     },
-    ...config.roles.supportTeam.map((id) => ({ id, allow: [...userPerms, PermissionFlagsBits.ManageMessages] })),
+    ...g.roles.supportTeam.map((id) => ({ id, allow: [...userPerms, PermissionFlagsBits.ManageMessages] })),
   ];
 
   const channel = await guild.channels.create({
     name: `${type.emoji}・${typeKey}-${pad(number)}`,
     type: ChannelType.GuildText,
-    parent: config.channels.ticketCategory || null,
+    parent: g.channels.ticketCategory || null,
     topic: `${type.label} · ${user.tag} (${user.id})`,
     permissionOverwrites: overwrites,
   });
@@ -162,10 +169,10 @@ async function create(interaction, typeKey) {
     value: (interaction.fields.getTextInputValue(f.id)?.trim() || "—").slice(0, 1000),
   }));
   // presupuestos y partners → fundador; el resto → soporte
-  const pings = ["presupuesto", "partner"].includes(typeKey)
-    ? config.roles.staff.slice(0, 1)
-    : config.roles.support
-      ? [config.roles.support]
+  const pings = !g.extra && ["presupuesto", "partner"].includes(typeKey)
+    ? g.roles.staff.slice(0, 1)
+    : g.roles.support
+      ? [g.roles.support]
       : [];
 
   const ticket = { guildId: guild.id, ownerId: user.id, number, type: typeKey, openedAt: Date.now(), answers, pings };
@@ -210,7 +217,8 @@ async function claim(interaction) {
   ticket.claimedBy = interaction.user.id;
   save();
 
-  const type = ticketTypes[ticket.type] ?? ticketTypes.otro;
+  const tipos = tiposDe(interaction.guildId);
+  const type = tipos[ticket.type] ?? tipos.otro ?? { label: "Ticket", emoji: "🎫" };
   if (ticket.answers) await interaction.update({ ...ticketMessage(ticket, type, { claimedName: interaction.member.displayName }), allowedMentions: { parse: [] } });
   else await interaction.deferUpdate();
   await interaction.channel.send({ content: `-# 🙋 ${interaction.user} se encarga de este ticket.`, allowedMentions: { parse: [] } });
@@ -252,7 +260,7 @@ async function close(interaction) {
 
   await interaction.reply({ content: `-# 🔒 Cerrado por ${member} · el canal se borrará en 5 segundos…`, allowedMentions: { parse: [] } });
 
-  const type = ticketTypes[ticket.type] ?? { label: "Ticket", emoji: "🎫" };
+  const type = tiposDe(guild.id)[ticket.type] ?? { label: "Ticket", emoji: "🎫" };
   const transcript = await buildTranscript(channel);
   const fileName = `${ticket.type ?? "ticket"}-${pad(ticket.number)}.txt`;
   const summary = [

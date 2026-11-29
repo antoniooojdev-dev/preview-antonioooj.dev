@@ -1,5 +1,5 @@
 import { EmbedBuilder } from "discord.js";
-import config from "../config.js";
+import config, { de } from "../config.js";
 
 const time = () => new Date().toLocaleTimeString("es-ES", { hour12: false });
 
@@ -17,7 +17,8 @@ export const log = {
  * @param {"logs"|"modLogs"|"ticketLogs"} [target] canal de registro de config.channels
  */
 export async function sendLog(guild, { title, description, color = config.colors.neutral, fields = [] }, files = [], target = "logs") {
-  const channelId = config.channels[target] || config.channels.logs;
+  const { channels } = de(guild.id);
+  const channelId = channels[target] || channels.logs;
   if (!channelId) return;
   const channel = guild.channels.cache.get(channelId);
   if (!channel?.isTextBased()) return;

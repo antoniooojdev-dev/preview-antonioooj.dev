@@ -10,6 +10,10 @@ import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { fail } from "../lib/embeds.js";
 import { log } from "../lib/logger.js";
+import { extra, tieneModulo } from "../servidores.js";
+
+// En un servidor extra (src/servidores.js) cada función necesita su módulo activado
+const MODULO = { verify: "verificacion", ticket: "tickets" };
 
 // customId de botones, menús y formularios: "<función>:<acción>:<argumento>"
 const handlers = {
@@ -49,6 +53,10 @@ export default {
       return;
     }
 
+    const esExtra = !!extra(interaction.guildId);
+    // los comandos slash son solo del servidor de AJ
+    if (esExtra && (interaction.isAutocomplete() || interaction.isChatInputCommand())) return;
+
     if (interaction.isAutocomplete()) {
       const command = interaction.client.commands.get(interaction.commandName);
       await command?.autocomplete?.(interaction).catch((err) => log.warn(`Autocompletar /${interaction.commandName}:`, err.message));
@@ -72,6 +80,7 @@ export default {
     if (!kind) return;
 
     const [feature, action, ...args] = interaction.customId.split(":");
+    if (esExtra && !tieneModulo(interaction.guildId, MODULO[feature])) return;
     const handler = handlers[kind][feature];
     if (!handler) return;
     try {

@@ -6,7 +6,7 @@
 
 import { ButtonStyle } from "discord.js";
 import { box, btn, etiqueta, h1, h3, linkBtn, row, v2, v2Ephemeral } from "../lib/ui.js";
-import config from "../config.js";
+import config, { de } from "../config.js";
 import { db, save } from "../lib/store.js";
 import { sendLog } from "../lib/logger.js";
 
@@ -20,9 +20,9 @@ function aceptadas(guildId) {
   return db.normas[guildId];
 }
 
-/** Mensaje fijo de #verificación (lo publica el setup) */
-export function panelMessage() {
-  const { rules } = config.channels;
+/** Mensaje fijo de #verificación (lo publica el setup; en servidores extra, npm run paneles-extra) */
+export function panelMessage(guildId) {
+  const { rules } = de(guildId).channels;
   return v2(
     box([
       h1("Verificación"),
@@ -41,6 +41,18 @@ export function panelMessage() {
   );
 }
 
+/** Botón de aceptar las normas para servidores extra: va debajo de sus reglas, que ya están escritas */
+export function normasMessage() {
+  return v2(
+    box([
+      h3("Normas", "📜"),
+      "Para entrar al servidor hace falta **leer las normas** de este canal y confirmarlo con el botón.",
+      "-# Después, el último paso es el botón de verificación.",
+    ]),
+    row(btn("verify:normas", "He leído y acepto las normas", { emoji: "✅", style: ButtonStyle.Success })),
+  );
+}
+
 /** Botón desactivado que confirma que ya aceptó las normas */
 const yaConfirmado = () =>
   row(btn("verify:hecho", "Ya has confirmado la lectura de las normas", { emoji: "✅", style: ButtonStyle.Success, disabled: true }));
@@ -48,11 +60,12 @@ const yaConfirmado = () =>
 /** @param {import("discord.js").ButtonInteraction} interaction */
 export async function onButton(interaction, action) {
   const { guild, member, user } = interaction;
-  const roleId = config.roles.verified;
+  const g = de(guild.id);
+  const roleId = g.roles.verified;
   const verificado = !!roleId && member.roles.cache.has(roleId);
   const lista = aceptadas(guild.id);
   const responder = (...partes) => interaction.reply(v2Ephemeral(...partes));
-  const { verificacion } = config.ids.channels;
+  const { verificacion } = g.ids;
 
   // ── paso 1: aceptar las normas ──
   if (action === "normas") {
@@ -78,7 +91,7 @@ export async function onButton(interaction, action) {
   if (verificado) return responder(box(["**Ya estás verificado**: tienes acceso a todo el servidor."]));
 
   if (!lista[user.id]) {
-    const { rules } = config.channels;
+    const { rules } = g.channels;
     return responder(
       box([
         h3("Faltan las normas", "📜"),
@@ -99,7 +112,7 @@ export async function onButton(interaction, action) {
     color: config.colors.success,
     description: `${user} (${user.id})`,
   });
-  const guia = config.channels.guide;
+  const guia = g.channels.guide;
   return responder(
     box([
       etiqueta("Paso 2 de 2", "**completado**"),
