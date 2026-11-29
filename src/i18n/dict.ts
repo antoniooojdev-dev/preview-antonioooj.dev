@@ -5,6 +5,9 @@
 //  en esta lista y lo cambia por el del idioma elegido.
 //  Si cambias un texto en español en la web, cambia también su clave aquí o se quedará
 //  sin traducir. Lo que no está aquí se ve en español.
+//  Todo texto nuevo de la web lleva su traducción (en y pt) en el mismo cambio. Para comprobar
+//  que no falta nada: `npm run i18n` (compila y pasa tools/i18n-auditoria.mjs; debe dar 0).
+//  Los textos que escriben los scripts con partes variables van en textos/patrones.ts.
 // ─────────────────────────────────────────────────────────────
 
 import { portada } from "./textos/portada";
@@ -16,6 +19,9 @@ import { chat } from "./textos/chat";
 import { contacto } from "./textos/contacto";
 import { legal } from "./textos/legal";
 import { patrones } from "./textos/patrones";
+import { fivem } from "./textos/fivem";
+import { fichas } from "./textos/fichas";
+import { interactivo } from "./textos/interactivo";
 
 export const IDIOMAS = [
   { id: "es", nombre: "Español", corto: "ES", locale: "es-ES" },
@@ -56,6 +62,8 @@ const D: Record<string, Trad> = {
   Privacidad: { en: "Privacy", pt: "Privacidade" },
   Documentación: { en: "Documentation", pt: "Documentação" },
   "Saltar al contenido": { en: "Skip to content", pt: "Pular para o conteúdo" },
+  "error 404": { en: "error 404", pt: "erro 404" },
+  "Mensaje enviado": { en: "Message sent", pt: "Mensagem enviada" },
 
   // ── bento: presentación ──
   "Antonio J. · Desarrollador web full-stack": { en: "Antonio J. · Full-stack web developer", pt: "Antonio J. · Desenvolvedor web full-stack" },
@@ -403,7 +411,7 @@ export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
 // el resto de la web va por zonas en src/i18n/textos/
 const TABLA = new Map<string, Trad>();
-for (const lista of [D, portada, servicios, demos, proyectos, cuenta, chat, contacto, legal]) {
+for (const lista of [D, portada, servicios, demos, proyectos, cuenta, chat, contacto, legal, fivem, fichas, interactivo]) {
   for (const [es, tr] of Object.entries(lista)) TABLA.set(norm(es), tr);
 }
 

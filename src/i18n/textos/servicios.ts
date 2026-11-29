@@ -821,4 +821,17 @@ export const servicios: Record<string, Trad> = {
   "Las que más me llegan, respondidas. Pulsa una y te contesto.": { en: "The ones I get most, answered. Tap one and I'll reply.", pt: "As que mais recebo, respondidas. Toque em uma e eu respondo." },
   "responde en el día · ES / EN": { en: "replies the same day · ES / EN", pt: "responde no mesmo dia · ES / EN" },
   "Escribe tu duda…": { en: "Type your question…", pt: "Escreva sua dúvida…" },
+
+  // ── web de la peluquería (Navaja & Peine) en /servicios/web ──
+  Peluquería: { en: "Barbershop", pt: "Barbearia" },
+  "caballeros y niños": { en: "men and kids", pt: "homens e crianças" },
+  "Web de peluquería de caballeros y niños con estilo motion graphics: entrada con un poste de barbero que se abre a toda la pantalla y una navaja que corta el cartel en diagonal, carta con buscador, guía de cortes interactiva, ficha de cada peluquero y reserva en tres pasos.": {
+    en: "A website for a men's and kids' barbershop in motion-graphics style: an intro where a barber pole opens to full screen and a razor slices the sign diagonally, a searchable price list, an interactive haircut guide, a profile for each barber and booking in three steps.",
+    pt: "Site de barbearia masculina e infantil com estilo motion graphics: entrada com um poste de barbeiro que se abre em tela cheia e uma navalha que corta o letreiro na diagonal, cardápio com busca, guia de cortes interativo, perfil de cada barbeiro e reserva em três passos.",
+  },
+  "Guía de cortes": { en: "Haircut guide", pt: "Guia de cortes" },
+  "Buscador de servicios": { en: "Service search", pt: "Busca de serviços" },
+  "Ficha de cada peluquero": { en: "Profile for each barber", pt: "Perfil de cada barbeiro" },
+  "Confirmación de cita por código": { en: "Appointment confirmation by code", pt: "Confirmação de horário por código" },
+  "Alta en el Club con pago": { en: "Club sign-up with payment", pt: "Cadastro no Clube com pagamento" },
 };

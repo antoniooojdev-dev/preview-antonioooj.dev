@@ -85,7 +85,7 @@ const resmon = detail.incluye.map((x, i) => ({
           {
             pila.map((s, i) => (
               <a href={`/servicios/fivem/${s.id}`} class="fx-pila__c" data-pos={i} aria-label={s.nombre} tabindex={i === 0 ? 0 : -1}>
-                <img src={s.portada} alt="" width="1920" height="1080" loading={i === 0 ? "eager" : "lazy"} />
+                <img src={s.pila ?? s.portada} alt="" width="1920" height="1080" loading={i === 0 ? "eager" : "lazy"} />
                 <span class="fx-pila__pie">
                   <span class="fx-pila__ico" aria-hidden="true">
                     <Icono nombre={s.icono} size={16} />

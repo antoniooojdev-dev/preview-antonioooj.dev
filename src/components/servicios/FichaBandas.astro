@@ -30,7 +30,7 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
   noindex={pruebas}
   intro={false}
 >
-  <div class="fb" data-no-i18n>
+  <div class="fb">
     <div class="container">
       <!-- ── 1. hero ── -->
       <section class="fb-hero" data-hero>
@@ -47,8 +47,9 @@ const fondos = ["/fivem/sistema-bandas/media/tiroteo.webp", "/fivem/sistema-band
           <nav class="fb-migas mono" aria-label="Migas">
             <a href="/servicios/fivem">scripts-fivem</a><span>/</span><b>{b.recurso}</b><span class="fb-v">v{b.version}</span>
           </nav>
-          <h1 class="fb-h1">
-            {b.titulo.split(" ").map((w, i) => <span class="fb-pal" style={`--i:${i}`}><span>{w}</span></span>)}
+          <!-- data-i18n-words: al cambiar de idioma, src/scripts/i18n.ts rehace las palabras (.w) con la traducción -->
+          <h1 class="fb-h1" data-i18n-words={b.titulo} aria-label={b.titulo}>
+            {b.titulo.split(" ").map((w, i) => <span class="fb-pal w" style={`--i:${i}`}><span>{w}</span></span>)}
           </h1>
           <p class="fb-lema">{b.lema}</p>
           <div class="fb-fw">

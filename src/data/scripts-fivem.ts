@@ -10,7 +10,7 @@
 export type EstadoScript = "disponible" | "desarrollo";
 
 /** categorías del filtro del catálogo de /servicios/fivem (en este orden) */
-export const categoriasFivem = ["Administración", "Comercio", "Legal", "Bandas y Crews"] as const;
+export const categoriasFivem = ["Administración", "Comercio", "Legal", "Bandas y Crews", "Interfaz", "Ocio"] as const;
 export type CategoriaFivem = (typeof categoriasFivem)[number];
 
 export interface ScriptFivem {
@@ -27,6 +27,8 @@ export interface ScriptFivem {
   frameworks: string[];
   /** captura de cabecera de la tarjeta; sin ella sale la portada «compilando» */
   portada?: string;
+  /** captura de la pila de la portada de /servicios/fivem (a la derecha del titular); sin ella, la portada */
+  pila?: string;
   /** etiqueta «nuevo» en la tarjeta (recién publicado) */
   nuevo?: boolean;
   /** cifras pequeñas del pie de la tarjeta */
@@ -45,6 +47,7 @@ export const scriptsFivem: ScriptFivem[] = [
     claves: ["Rangos y permisos que decide el jefe", "Bases con almacén, caja fuerte y garaje", "Misiones con NPCs armados y hackeo"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
     portada: "/fivem/sistema-bandas/media/inicio.webp",
+    pila: "/fivem/sistema-bandas/media/tablet_bandas.webp",
     datos: [
       { v: "5", l: "módulos" },
       { v: "9", l: "apartados" },
@@ -61,6 +64,7 @@ export const scriptsFivem: ScriptFivem[] = [
     claves: ["Plantillas de un clic o valor a valor", "Lo pruebas conduciendo con el panel abierto", "Se aplica a todos sin reiniciar"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
     portada: "/fivem/menu-handling/media/admincar-03.webp",
+    pila: "/fivem/menu-handling/media/menu_handling.webp",
     datos: [
       { v: "63", l: "valores" },
       { v: "0", l: "reinicios" },
@@ -78,6 +82,7 @@ export const scriptsFivem: ScriptFivem[] = [
     claves: ["MDT con fichas y antecedentes", "Rangos, servicio y divisiones", "Avisos y aviso de agente herido"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
     portada: "/fivem/policia/media/sapd-home.webp",
+    pila: "/fivem/policia/media/tablet_sapd.webp",
     datos: [{ v: "MDT", l: "propio" }],
   },
   {
@@ -103,5 +108,53 @@ export const scriptsFivem: ScriptFivem[] = [
     claves: ["Fichas de jugadores con su historial", "Avisos, expulsiones y baneos", "Registro de todas las acciones"],
     frameworks: ["ESX Legacy"],
     datos: [{ v: "0", l: "comandos que memorizar" }],
+  },
+  {
+    id: "pack-hud",
+    nombre: "Pack de HUD",
+    recurso: "antoniooojdev_hud",
+    icono: "gauge",
+    categoria: "Interfaz",
+    estado: "desarrollo",
+    resumen: "HUD, menú de animaciones y velocímetro en un solo pack, con el mismo diseño y ajustable por cada jugador.",
+    claves: ["Vida, armadura, hambre, sed y voz", "Menú de animaciones con favoritos", "Velocímetro con marchas y gasolina"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    datos: [{ v: "3", l: "scripts en uno" }],
+  },
+  {
+    id: "pack-chat",
+    nombre: "Pack de chat y CitizenMenu",
+    recurso: "antoniooojdev_chat",
+    icono: "message",
+    categoria: "Interfaz",
+    estado: "desarrollo",
+    resumen: "Chat de rol rediseñado y menú del ciudadano para hacerlo todo sin comandos: documentos, facturas, ropa y más.",
+    claves: ["Canales /me, /do, OOC y anónimos", "Menú del ciudadano con un botón", "Documentos, facturas y ropa"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    datos: [{ v: "2", l: "scripts en uno" }],
+  },
+  {
+    id: "loadingscreen",
+    nombre: "Loading screen",
+    recurso: "antoniooojdev_loadingscreen",
+    icono: "monitor",
+    categoria: "Interfaz",
+    estado: "desarrollo",
+    resumen: "Pantalla de carga con la imagen de tu servidor: música, normas, noticias y la barra de carga real.",
+    claves: ["Barra de carga real de FiveM", "Música y vídeo de fondo", "Normas, noticias y redes"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    datos: [{ v: "100%", l: "personalizable" }],
+  },
+  {
+    id: "rascas",
+    nombre: "Rascas",
+    recurso: "antoniooojdev_rascas",
+    icono: "ticket",
+    categoria: "Ocio",
+    estado: "desarrollo",
+    resumen: "Boletos de rasca y gana que se compran en las tiendas y se rascan con el ratón, con premios configurables.",
+    claves: ["Se rascan con el ratón", "Premios y probabilidades a tu gusto", "Venta en tiendas y gasolineras"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    datos: [{ v: "3", l: "tipos de boleto" }],
   },
 ];

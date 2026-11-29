@@ -316,4 +316,12 @@ export const legal: Record<string, Trad> = {
   },
   "No he encontrado nada con «": { en: "I couldn't find anything for “", pt: "Não encontrei nada com “" },
   "». Prueba con otra palabra o escríbeme a": { en: "”. Try another word or write to me at", pt: "”. Tente outra palavra ou me escreva em" },
+  // estadísticas de visitas (privacidad)
+  "Estadísticas de visitas (sin cookies):": { en: "Visit statistics (no cookies):", pt: "Estatísticas de visitas (sem cookies):" },
+  "para saber qué páginas se visitan, cuento cada página vista con datos anónimos: la página, la web desde la que llegas, el país (solo el código, sin ciudad), el tipo de dispositivo, navegador y sistema, el idioma, el tamaño de pantalla y cuánto tiempo estás. No guardo tu IP ni nada en tu navegador: para no contarte dos veces el mismo día se usa un resumen cifrado de la conexión que cambia cada 24 horas y no permite identificarte. Si tu navegador envía la señal": {
+    en: "to know which pages are visited, I count each page view with anonymous data: the page, the site you came from, the country (code only, no city), the type of device, browser and system, the language, the screen size and how long you stay. I don't store your IP or anything in your browser: to avoid counting you twice on the same day, an encrypted hash of the connection is used that changes every 24 hours and can't identify you. If your browser sends the",
+    pt: "para saber quais páginas são visitadas, conto cada página vista com dados anônimos: a página, o site de onde você veio, o país (só o código, sem cidade), o tipo de dispositivo, navegador e sistema, o idioma, o tamanho da tela e quanto tempo você fica. Não guardo seu IP nem nada no seu navegador: para não contar você duas vezes no mesmo dia, é usado um resumo cifrado da conexão que muda a cada 24 horas e não permite identificar você. Se o seu navegador enviar o sinal",
+  },
+  // el texto va pegado al enlace «Global Privacy Control»: en inglés «signal» va detrás, con su espacio
+  ", no se cuenta nada.": { en: " signal, nothing is counted.", pt: ", nada é contado." },
 };

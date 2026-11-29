@@ -71,4 +71,35 @@ export const proyectos: Record<string, Trad> = {
     pt: "O site completo de um servidor de RP, funcionando: página inicial, regras, facções e loja, e com «Entrar como visitante» o perfil, os tickets e o painel da staff.",
   },
   "Sugerencias con votos": { en: "Suggestions with votes", pt: "Sugestões com votos" },
+
+  // ── bot de Discord ──
+  "Las comunidades de Discord necesitan varios bots distintos para moderar, dar soporte y dinamizar, y aun así el equipo dedica horas a tareas repetitivas como verificar usuarios, responder dudas o lanzar avisos.": {
+    en: "Discord communities need several different bots to moderate, give support and keep things lively, and even then the team spends hours on repetitive tasks like verifying users, answering questions or posting announcements.",
+    pt: "As comunidades do Discord precisam de vários bots diferentes para moderar, dar suporte e animar, e mesmo assim a equipe gasta horas em tarefas repetitivas como verificar usuários, responder dúvidas ou lançar avisos.",
+  },
+  "Bot modular en Node.js con 11 comandos slash y funciones automáticas: automod que detecta variantes de palabras prohibidas y flood, niveles con roles de recompensa, tickets con transcripción, sanciones escalonadas y un planificador que mantiene sorteos, encuestas y recordatorios aunque el bot se reinicie.": {
+    en: "A modular Node.js bot with 11 slash commands and automatic features: automod that catches variants of banned words and flooding, levels with reward roles, tickets with transcripts, escalating sanctions and a scheduler that keeps giveaways, polls and reminders running even if the bot restarts.",
+    pt: "Bot modular em Node.js com 11 comandos slash e funções automáticas: automod que detecta variações de palavras proibidas e flood, níveis com cargos de recompensa, tickets com transcrição, punições escalonadas e um agendador que mantém sorteios, enquetes e lembretes mesmo se o bot reiniciar.",
+  },
+  "Tickets privados con transcripción automática": { en: "Private tickets with automatic transcripts", pt: "Tickets privados com transcrição automática" },
+  "Automod con detección de leetspeak y anti-flood": { en: "Automod with leetspeak detection and anti-flood", pt: "Automod com detecção de leetspeak e anti-flood" },
+  "Planificador persistente (sobrevive a reinicios)": { en: "Persistent scheduler (survives restarts)", pt: "Agendador persistente (sobrevive a reinícios)" },
+  "Sorteos con aleatoriedad criptográfica": { en: "Giveaways with cryptographic randomness", pt: "Sorteios com aleatoriedade criptográfica" },
+
+  // ── web del servidor de GTA ──
+  "Los servidores de rol reparten su información entre canales de Discord y documentos sueltos: el jugador nuevo no sabe cómo entrar, la normativa es difícil de consultar y no hay forma de ver si el servidor está activo antes de abrir el juego.": {
+    en: "Roleplay servers scatter their information across Discord channels and loose documents: new players don't know how to join, the rules are hard to look up and there's no way to see whether the server is up before opening the game.",
+    pt: "Os servidores de RP espalham suas informações entre canais do Discord e documentos soltos: o jogador novo não sabe como entrar, as regras são difíceis de consultar e não há como ver se o servidor está ativo antes de abrir o jogo.",
+  },
+  "Web pública con jugadores conectados en tiempo real desde la API de FiveM, conexión con un clic, facciones y una normativa con buscador y enlaces por norma. Detrás, un panel con login de Discord donde los jugadores envían y votan sugerencias y se postulan a la whitelist o a facciones, y el staff las revisa y responde.": {
+    en: "A public site with live player counts from the FiveM API, one-click connect, factions and a searchable rulebook with a link for each rule. Behind it, a panel with Discord login where players submit and vote on suggestions and apply for the whitelist or factions, and the staff review and reply.",
+    pt: "Site público com jogadores conectados em tempo real pela API do FiveM, conexão com um clique, facções e regras com busca e link para cada regra. Por trás, um painel com login do Discord onde os jogadores enviam e votam sugestões e se candidatam à whitelist ou a facções, e a staff revisa e responde.",
+  },
+  "Login con Discord (OAuth2) y roles de jugador y staff": { en: "Discord login (OAuth2) with player and staff roles", pt: "Login com Discord (OAuth2) e cargos de jogador e staff" },
+  "Sugerencias con votos y postulaciones con requisitos": { en: "Suggestions with votes and applications with requirements", pt: "Sugestões com votos e candidaturas com requisitos" },
+  "Jugadores online en vivo con la API de FiveM": { en: "Live online players via the FiveM API", pt: "Jogadores online ao vivo com a API do FiveM" },
+  "Todo el contenido editable desde un solo archivo": { en: "All content editable from a single file", pt: "Todo o conteúdo editável em um só arquivo" },
+  "Whitelist con test": { en: "Whitelist with a test", pt: "Whitelist com teste" },
+  "Panel de staff": { en: "Staff panel", pt: "Painel da staff" },
+  Tienda: { en: "Store", pt: "Loja" },
 };
