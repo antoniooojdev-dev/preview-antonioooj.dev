@@ -1,0 +1,367 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+<BaseLayout title="Tramitación de venta" description="Cómo funciona la compra de un proyecto: presupuesto, contrato, desarrollo, entrega y soporte." noindex>
+  <section class="tv">
+    <div class="container tv__in">
+      <header class="tv__head">
+        <span class="tv__kicker">Tramitación de venta</span>
+        <h1>Cómo se compra un proyecto</h1>
+        <p>Desde el primer mensaje hasta la entrega: todo por escrito, sin sorpresas y con precio cerrado.</p>
+      </header>
+
+      <div class="tv__pasos">
+        <ol role="list" class="tv__lista">
+          <li class="tv__paso">
+            <span class="tv__num">01</span>
+            <div>
+              <span class="tv__dur">día 1</span>
+              <h3>Primer contacto</h3>
+              <p>Me cuentas qué necesitas por el formulario, el chat o por email. No hace falta que sepas nada técnico; yo te pregunto lo que necesite para entender tu proyecto.</p>
+            </div>
+          </li>
+          <li class="tv__paso">
+            <span class="tv__num">02</span>
+            <div>
+              <span class="tv__dur">48 h</span>
+              <h3>Presupuesto por escrito</h3>
+              <p>Te envío una propuesta concreta: qué voy a hacer, cuánto cuesta, cuánto tarda y qué incluye. Ese precio se cierra por escrito antes de empezar y no cambia a mitad de camino.</p>
+            </div>
+          </li>
+          <li class="tv__paso">
+            <span class="tv__num">03</span>
+            <div>
+              <span class="tv__dur">3–5 días</span>
+              <h3>Contrato y señal</h3>
+              <p>Firmamos un contrato sencillo donde queda todo por escrito: alcance, plazos, precio y formas de pago. Con la señal reservamos la fecha de arranque.</p>
+            </div>
+          </li>
+          <li class="tv__paso">
+            <span class="tv__num">04</span>
+            <div>
+              <span class="tv__dur">hasta 2 semanas</span>
+              <h3>Desarrollo</h3>
+              <p>Trabajo por fases y cada semana tienes un enlace de prueba para revisar lo hecho. Si algo no te convence, se ajusta antes de seguir. Tú ves el progreso en tiempo real.</p>
+            </div>
+          </li>
+          <li class="tv__paso">
+            <span class="tv__num">05</span>
+            <div>
+              <span class="tv__dur">días finales</span>
+              <h3>Entrega y publicación</h3>
+              <p>Publico el proyecto en tu dominio, configuro el hosting y el correo si lo necesitas, y te enseño a manejar lo básico para que seas autónomo.</p>
+            </div>
+          </li>
+          <li class="tv__paso">
+            <span class="tv__num">06</span>
+            <div>
+              <span class="tv__dur">+30 días</span>
+              <h3>Soporte post-entrega</h3>
+              <p>Durante 30 días cualquier ajuste o corrección está incluido. Después, puedes contratar mantenimiento o pedirme ayuda cuando lo necesites.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <section class="tv__faq">
+        <h2>Preguntas frecuentes</h2>
+        <div class="tv__faq-lista">
+          <details class="tv__faq-item" open>
+            <summary>¿El precio puede cambiar durante el proyecto?</summary>
+            <p>No. El presupuesto se cierra por escrito antes de firmar. Solo cambiaría si tú pides algo que no estaba incluido, y entonces te lo presupuestaría aparte antes de hacerlo.</p>
+          </details>
+          <details class="tv__faq-item">
+            <summary>¿Qué formas de pago aceptáis?</summary>
+            <p>Transferencia bancaria y Bizum. Se divide en señal al empezar, un pago intermedio a mitad del proyecto y el resto a la entrega.</p>
+          </details>
+          <details class="tv__faq-item">
+            <summary>¿Y si ya tengo un presupuesto de otro sitio?</summary>
+            <p>Te lo miro sin compromiso. Si puedo hacerlo mejor o más barato, te lo digo. Si no, también te lo digo.</p>
+          </details>
+          <details class="tv__faq-item">
+            <summary>¿Incluye el dominio y el hosting?</summary>
+            <p>El dominio y el hosting los contratamos a tu nombre (yo te ayudo a elegir y configurar). Se pagan tú directamente al proveedor; yo no marco beneficio sobre ellos.</p>
+          </details>
+          <details class="tv__faq-item">
+            <summary>¿Qué pasa si no quedo contento con el resultado?</summary>
+            <p>Durante el desarrollo revisas cada fase y pedimos cambios hasta que encaje. A la entrega, el proyecto es tuyo y tienes 30 días de ajustes incluidos.</p>
+          </details>
+        </div>
+      </section>
+
+      <div class="tv__cta">
+        <span class="tv__kicker">¿Hablamos?</span>
+        <h2>Pide tu presupuesto</h2>
+        <p>Cuéntame qué tienes en mente y te digo cómo lo haría y cuánto costaría. Respuesta en menos de 24 h.</p>
+        <div class="tv__cta__btns">
+          <a class="tv__btn tv__btn--claro" href="/contacto">
+            <span>Solicitar presupuesto</span>
+          </a>
+          <a class="tv__btn tv__btn--linea" href="/chat">
+            <span>Escribir por chat</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tv {
+    padding-block: calc(var(--header-h) + var(--space-7)) var(--section);
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .tv__in {
+    display: grid;
+    gap: var(--space-7);
+    max-width: 88rem;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  .tv__head {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .tv__kicker {
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: var(--fs-xl);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .tv__head p {
+    color: var(--fg-muted);
+    font-size: var(--fs-md);
+    max-width: 48rem;
+  }
+
+  .tv__pasos {
+    margin-top: var(--space-2);
+  }
+
+  .tv__lista {
+    position: relative;
+    display: grid;
+    gap: var(--space-6);
+    padding-left: 4.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tv__lista::before {
+    content: "";
+    position: absolute;
+    left: 1.5rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .tv__paso {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .tv__num {
+    position: relative;
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--bg);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--fg-muted);
+    z-index: 1;
+  }
+
+  .tv__dur {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .tv__paso h3 {
+    margin: 0 0 var(--space-2) 0;
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .tv__paso p {
+    margin: 0;
+    color: var(--fg-muted);
+    line-height: 1.65;
+    font-size: var(--fs-base);
+  }
+
+  .tv__faq {
+    margin-top: var(--space-1);
+  }
+
+  .tv__faq h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+  }
+
+  .tv__faq-lista {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  .tv__faq-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .tv__faq-item[open] {
+    border-color: var(--border-strong);
+  }
+
+  .tv__faq-item summary {
+    padding: var(--space-4) var(--space-5);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .tv__faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tv__faq-item summary::marker {
+    content: "";
+  }
+
+  .tv__faq-item p {
+    padding: 0 var(--space-5) var(--space-5);
+    margin: 0;
+    color: var(--fg-muted);
+    line-height: 1.6;
+    font-size: var(--fs-base);
+  }
+
+  .tv__cta {
+    margin-top: var(--space-1);
+    padding: var(--space-8) var(--space-6);
+    border-radius: var(--radius);
+    background: linear-gradient(160deg, #151515, #0c0c0c);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .tv__cta .tv__kicker {
+    color: var(--fg-muted);
+  }
+
+  .tv__cta h2 {
+    margin: var(--space-2) 0 var(--space-3) 0;
+    font-size: clamp(2rem, 1.2rem + 4vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .tv__cta p {
+    color: var(--fg-muted);
+    font-size: var(--fs-md);
+    max-width: 42rem;
+    margin: 0 auto var(--space-5);
+    line-height: 1.6;
+  }
+
+  .tv__cta__btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    justify-content: center;
+  }
+
+  .tv__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 1.75rem;
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .tv__btn--claro {
+    background: var(--fg);
+    color: var(--bg);
+    border: 1px solid var(--fg);
+  }
+
+  .tv__btn--claro:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--fg) 45%, transparent);
+  }
+
+  .tv__btn--linea {
+    border: 1px solid var(--border-strong);
+    color: var(--fg);
+    background: transparent;
+  }
+
+  .tv__btn--linea:hover {
+    transform: translateY(-2px);
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (max-width: 40rem) {
+    .tv__lista {
+      padding-left: 3.5rem;
+    }
+
+    .tv__lista::before {
+      left: 1rem;
+    }
+
+    .tv__num {
+      left: -3.5rem;
+    }
+
+    .tv__cta {
+      padding: var(--space-7) var(--space-4);
+    }
+  }
+</style>
+
+<style is:global>
+  .tv details::marker {
+    color: var(--fg-muted);
+  }
+</style>
