@@ -29,7 +29,7 @@ import {
   PermissionFlagsBits as P,
   PermissionsBitField,
 } from "discord.js";
-import { categories, guildSettings, LANGS, roles as planRoles, STAFF, SUPPORT } from "./servidor/plan.js";
+import { categories, DEVELOPERS, guildSettings, LANGS, roles as planRoles, STAFF, SUPPORT } from "./servidor/plan.js";
 import { loadServidor, saveServidor } from "./lib/servidor.js";
 
 const args = new Set(process.argv.slice(2));
@@ -198,6 +198,8 @@ function overwrites(access, def = {}) {
     stats: [role(everyone, [P.ViewChannel], [P.Connect])],
     staff: [role(everyone, [], [P.ViewChannel]), ...team(STAFF, [...READ, ...WRITE, ...VOICE])],
     soporte: [role(everyone, [], [P.ViewChannel]), ...team(SUPPORT, [...READ, ...WRITE])],
+    // DEVELOPING: solo el equipo y los helpers
+    desarrollo: [role(everyone, [], [P.ViewChannel]), ...team(DEVELOPERS, [...READ, ...WRITE, P.ManageThreads])],
     registros: [role(everyone, [], [P.ViewChannel]), ...team(STAFF, [...READ, P.AddReactions], NOWRITE)],
   };
   if (!presets[access]) throw new Error(`Acceso desconocido: ${access}`);
@@ -251,9 +253,12 @@ function forumTags(def, existing) {
   return def.tags.map((t) => {
     const [emoji, ...rest] = t.split(" ");
     const name = rest.join(" ").slice(0, 20);
-    const prev = existing?.availableTags?.find((x) => x.name === name);
     // emoji propio del servidor (<:nombre:id>) o normal
     const propio = emoji.match(/^<a?:\w+:(\d+)>$/);
+    // la misma etiqueta aunque cambie de nombre (mismo emoji): los posts no la pierden
+    const prev =
+      existing?.availableTags?.find((x) => x.name === name) ??
+      existing?.availableTags?.find((x) => (propio ? x.emoji?.id === propio[1] : x.emoji?.name === emoji && !def.tags.some((t) => t.endsWith(" " + x.name))));
     return {
       ...(prev?.id ? { id: prev.id } : {}),
       name,

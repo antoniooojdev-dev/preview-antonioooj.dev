@@ -48,12 +48,12 @@ export const updateTypes = {
   correccion: { label: "Corrección", en: "Fix", emoji: "🐛" },
 };
 
-// Estados de /tarea (foro 🗺️・roadmap). emoji: los del servidor (<:nombre:id>);
+// Estados de /tarea (foro 🗺️・roadmap, solo en español). emoji: los del servidor (<:nombre:id>);
 // tag: nombre de la etiqueta del foro (máx. 20 caracteres)
 export const taskStatus = {
-  pendiente: { label: "Pendiente", en: "Pending", emoji: "<:pendiente:1578068588693159956>", tag: "Pendiente · Pending" },
-  progreso: { label: "En progreso", en: "In progress", emoji: "🔨", tag: "En progreso · WIP" },
-  completado: { label: "Completado", en: "Done", emoji: "<:aceptado:1578068275621920920>", tag: "Completado · Done" },
+  pendiente: { label: "Pendiente", emoji: "<:pendiente:1578068588693159956>", tag: "Pendiente" },
+  progreso: { label: "En progreso", emoji: "🔨", tag: "En progreso" },
+  completado: { label: "Completado", emoji: "<:aceptado:1578068275621920920>", tag: "Completado" },
 };
 
 // Tipos de /publicar (tarjeta en #novedades y en #updates)
@@ -90,6 +90,8 @@ export const roles = [
     ],
   },
   { key: "soporte", name: "🎧 SOPORTE", color: 0xa3a3a3, hoist: true, perms: ["ManageThreads"] },
+  // ve DEVELOPING y gestiona las tareas del roadmap (/tarea y el botón «Aceptar sugerencia»)
+  { key: "helper", name: "🛠️ HELPER", color: 0x8f8f8f, hoist: true, perms: ["ManageThreads"] },
 
   sep("sep_especiales", "ESPECIALES"),
   { key: "partner", name: "🤝 PARTNER", color: 0xd6d6d6, hoist: true },
@@ -132,6 +134,8 @@ export const roles = [
 
 export const STAFF = ["fundador", "administrador", "moderador"];
 export const SUPPORT = [...STAFF, "soporte"];
+/** Quien ve DEVELOPING y gestiona las tareas */
+export const DEVELOPERS = [...STAFF, "helper"];
 
 // ── Categorías y canales ─────────────────────────────────────
 // Servidor minimalista: categorías en mayúsculas sin emoji, pocos canales y cada uno con un
@@ -145,19 +149,19 @@ export const categories = [
     // Un post por tarea; el estado es su etiqueta, que solo cambia el equipo.
     key: "cat_developing",
     name: "DEVELOPING",
-    access: "escaparate",
+    access: "desarrollo",
     channels: [
       {
         key: "roadmap",
         name: "🗺️・roadmap",
         type: "forum",
-        access: "escaparate",
-        topic: "Lo pendiente, lo que está en marcha y lo completado · What is pending, in progress and done. Un post por tarea · One post per task.",
+        access: "desarrollo",
+        topic: "Lo pendiente, lo que está en marcha y lo completado. Un post por tarea.",
         // las de estado las pone /tarea; los emojis son los del servidor
         tags: [
-          "<:pendiente:1578068588693159956> Pendiente · Pending",
-          "🔨 En progreso · WIP",
-          "<:aceptado:1578068275621920920> Completado · Done",
+          "<:pendiente:1578068588693159956> Pendiente",
+          "🔨 En progreso",
+          "<:aceptado:1578068275621920920> Completado",
           "🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot", "💬 Discord",
         ],
         tasks: true,

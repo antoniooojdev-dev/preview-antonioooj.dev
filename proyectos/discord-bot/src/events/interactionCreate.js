@@ -7,6 +7,7 @@ import * as selfroles from "../features/selfroles.js";
 import * as announcements from "../features/announcements.js";
 import * as projects from "../features/projects.js";
 import * as idioma from "../features/idioma.js";
+import * as tareas from "../features/tareas.js";
 import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { onModal as publicarModal } from "../commands/publicar.js";
@@ -26,6 +27,7 @@ const handlers = {
     giveaway: giveaways.onButton,
     roles: selfroles.onButton,
     proyecto: projects.onButton,
+    tarea: tareas.onButton,
   },
   select: {
     ticket: tickets.onSelect,

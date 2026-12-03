@@ -1,7 +1,7 @@
 // /tarea nueva · /tarea estado: tareas del foro 🗺️・roadmap (ver features/tareas.js)
 
 import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import { autocomplete, cambiarEstado, crearTarea, taskCategories } from "../features/tareas.js";
+import { autocomplete, cambiarEstado, crearTarea, lista, taskCategories } from "../features/tareas.js";
 import { fail, ok } from "../lib/embeds.js";
 import { taskStatus } from "../servidor/plan.js";
 
@@ -9,13 +9,16 @@ export default {
   data: new SlashCommandBuilder()
     .setName("tarea")
     .setDescription("Tareas del roadmap: lo pendiente, lo que está en marcha y lo completado")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    // Gestionar hilos: lo tienen 🛠️ HELPER, soporte y moderación
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageThreads)
     .addSubcommand((s) =>
       s
         .setName("nueva")
         .setDescription("Crea una tarea pendiente en 🗺️・roadmap")
-        .addStringOption((o) => o.setName("titulo").setDescription("Qué hay que hacer").setRequired(true).setMaxLength(100))
-        .addStringOption((o) => o.setName("detalle").setDescription("Más información (opcional)").setMaxLength(1500))
+        .addStringOption((o) => o.setName("titulo").setDescription("Nombre del script que falla").setRequired(true).setMaxLength(100))
+        .addStringOption((o) =>
+          o.setName("descripcion").setDescription("Qué pasa, por guiones: - no carga el mapa - error en F8").setMaxLength(1500),
+        )
         .addStringOption((o) =>
           o
             .setName("categoria")
@@ -33,7 +36,7 @@ export default {
             .setName("estado")
             .setDescription("Nuevo estado")
             .setRequired(true)
-            .addChoices(...Object.entries(taskStatus).map(([value, s]) => ({ name: `${s.label} · ${s.en}`, value }))),
+            .addChoices(...Object.entries(taskStatus).map(([value, s]) => ({ name: s.label, value }))),
         )
         .addStringOption((o) => o.setName("nota").setDescription("Comentario que sale en el post (opcional)").setMaxLength(500)),
     ),
@@ -48,7 +51,7 @@ export default {
     if (sub === "nueva") {
       const thread = await crearTarea(interaction.guild, {
         titulo: interaction.options.getString("titulo"),
-        detalle: interaction.options.getString("detalle"),
+        detalle: lista(interaction.options.getString("descripcion")),
         categoria: interaction.options.getString("categoria"),
         autor,
       });
