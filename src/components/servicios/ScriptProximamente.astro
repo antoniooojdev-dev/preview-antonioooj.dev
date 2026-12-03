@@ -1,6 +1,6 @@
 ---
 // Página de un script FiveM que aún está en desarrollo (/servicios/fivem/<id>): solo el header y
-// el footer de la web y, en el centro, un engranaje girando con «EN DESARROLLO» (gris oscuro y blanco).
+// el footer de la web y, en el centro, un engranaje pequeño girando como un loading y «EN DESARROLLO» (gris oscuro y blanco).
 // Lo usan inventario, panel-admin, pack-hud, pack-chat, loadingscreen, pausemenu y rascas.
 // Las props se mantienen para el <title> y la descripción de la página.
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -14,39 +14,14 @@ interface Props {
 }
 
 const { titulo, lead } = Astro.props;
-
-// engranaje: 10 dientes alrededor de un aro, con el agujero del centro recortado por la máscara
-const dientes = Array.from({ length: 10 }, (_, i) => i * 36);
 ---
 
 <BaseLayout title={`${titulo} · Scripts FiveM`} description={lead}>
   <section class="dev" aria-labelledby="dev-t">
-    <div class="dev__gears" aria-hidden="true">
-      <svg class="gear gear--big" viewBox="0 0 100 100">
-        <defs>
-          <mask id="gear-hole-big">
-            <rect width="100" height="100" fill="#fff"></rect>
-            <circle cx="50" cy="50" r="13" fill="#000"></circle>
-          </mask>
-        </defs>
-        <g mask="url(#gear-hole-big)">
-          {dientes.map((a) => <rect x="44" y="3" width="12" height="16" rx="2" transform={`rotate(${a} 50 50)`}></rect>)}
-          <circle cx="50" cy="50" r="35"></circle>
-        </g>
-      </svg>
-      <svg class="gear gear--small" viewBox="0 0 100 100">
-        <defs>
-          <mask id="gear-hole-small">
-            <rect width="100" height="100" fill="#fff"></rect>
-            <circle cx="50" cy="50" r="14" fill="#000"></circle>
-          </mask>
-        </defs>
-        <g mask="url(#gear-hole-small)">
-          {dientes.map((a) => <rect x="43" y="3" width="14" height="18" rx="2" transform={`rotate(${a} 50 50)`}></rect>)}
-          <circle cx="50" cy="50" r="33"></circle>
-        </g>
-      </svg>
-    </div>
+    <svg class="dev__gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </svg>
     <h1 id="dev-t" class="dev__text">En desarrollo</h1>
   </section>
 </BaseLayout>
@@ -57,47 +32,29 @@ const dientes = Array.from({ length: 10 }, (_, i) => i * 36);
     display: grid;
     place-content: center;
     justify-items: center;
-    gap: 2.5rem;
+    gap: 1.1rem;
     padding: 6rem 1.5rem;
     background: radial-gradient(circle at 50% 42%, #2a2a2a 0%, #1a1a1a 45%, #111 100%);
     color: #fff;
   }
 
-  .dev__gears {
-    position: relative;
-    width: clamp(150px, 26vw, 230px);
-    aspect-ratio: 1;
-  }
-
-  .gear {
-    position: absolute;
-    display: block;
-  }
-  .gear--big {
-    inset: 0;
-    width: 100%;
-    fill: #4a4a4a;
-    animation: girar 6s linear infinite;
-  }
-  /* el pequeño engrana con el grande por abajo a la derecha y gira al revés */
-  .gear--small {
-    width: 46%;
-    right: -30%;
-    bottom: -12%;
-    fill: #e5e5e5;
-    animation: girar 3.4s linear infinite reverse;
+  .dev__gear {
+    width: 40px;
+    height: 40px;
+    color: #d4d4d4;
+    animation: girar 2.4s linear infinite;
   }
 
   .dev__text {
     margin: 0;
-    font-size: clamp(1.6rem, 4.5vw, 2.6rem);
-    font-weight: 700;
-    letter-spacing: 0.35em;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
     text-transform: uppercase;
     text-align: center;
-    color: #fff;
+    color: #a3a3a3;
     /* el espaciado añade hueco a la derecha de la última letra: lo compensa para que quede centrado */
-    padding-left: 0.35em;
+    padding-left: 0.3em;
   }
 
   @keyframes girar {
@@ -107,8 +64,8 @@ const dientes = Array.from({ length: 10 }, (_, i) => i * 36);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .gear {
-      animation-duration: 30s;
+    .dev__gear {
+      animation-duration: 12s;
     }
   }
 </style>
