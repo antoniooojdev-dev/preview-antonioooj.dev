@@ -76,9 +76,9 @@ export function taskCard(t) {
   const id = t.threadId ?? "0";
   const boton =
     t.estado === "pendiente"
-      ? btn(`tarea:aceptar:${id}`, "Aceptar sugerencia", { emoji: emojiBoton(emo("progreso")), style: ButtonStyle.Success })
+      ? btn(`tarea:aceptar:${id}`, "Aceptar sugerencia", { emoji: emojiBoton(emo("progreso")), style: ButtonStyle.Secondary })
       : t.estado === "progreso"
-        ? btn(`tarea:finalizar:${id}`, "Tarea finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Success })
+        ? btn(`tarea:finalizar:${id}`, "Tarea finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Secondary })
         : btn(`tarea:hecha:${id}`, "Finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Secondary, disabled: true });
   return v2(
     box([
