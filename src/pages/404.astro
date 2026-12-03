@@ -1,66 +1,67 @@
 ---
+// Página no encontrada: mismo estilo minimalista que «En desarrollo» de los scripts FiveM
+// (src/components/servicios/ScriptProximamente.astro): fondo gris oscuro, «404» grande en blanco,
+// «PÁGINA NO ENCONTRADA» pequeño en gris y un botón discreto para volver al inicio.
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import CodeBlock from "@/components/CodeBlock.astro";
-
-const code = `
-try {
-  pagina = await router.get(url);
-} catch (error) {
-  // 404: esta página no existe (o se ha mudado)
-  return volverAlInicio();
-}
-`;
 ---
 
 <BaseLayout title="Página no encontrada" noindex>
-  <section class="page">
-    <div class="container inner">
-      <span class="eyebrow mono">error 404</span>
-      <h1>Esta página no existe.</h1>
-      <p>Puede que el enlace esté mal o que la página se haya movido.</p>
-      <CodeBlock code={code} lang="js" filename="router.js" />
-      <div class="ctas">
-        <a href="/" class="btn btn-primary">Ir al inicio</a>
-        <a href="/contacto" class="btn btn-ghost">Contactar</a>
-      </div>
-    </div>
+  <section class="nf" aria-labelledby="nf-t">
+    <span class="nf__code" aria-hidden="true" data-no-i18n>404</span>
+    <h1 id="nf-t" class="nf__text">Página no encontrada</h1>
+    <a href="/" class="nf__btn">Volver al inicio</a>
   </section>
 </BaseLayout>
 
 <style>
-  .page {
-    padding-block: var(--section);
-  }
-
-  .inner {
+  .nf {
+    min-height: calc(100svh - 72px);
     display: grid;
-    gap: var(--space-5);
-    max-width: 40rem;
-    justify-items: start;
+    place-content: center;
+    justify-items: center;
+    gap: 1.1rem;
+    padding: 6rem 1.5rem;
+    background: radial-gradient(circle at 50% 42%, #2a2a2a 0%, #1a1a1a 45%, #111 100%);
+    color: #fff;
+    text-align: center;
   }
 
-  .inner > :global(figure) {
-    width: 100%;
+  .nf__code {
+    font-size: clamp(4.5rem, 14vw, 7.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: #fff;
   }
 
-  .eyebrow {
-    font-size: var(--fs-sm);
-    color: var(--fg-subtle);
+  .nf__text {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #a3a3a3;
+    /* el espaciado añade hueco a la derecha de la última letra: lo compensa para que quede centrado */
+    padding-left: 0.3em;
   }
 
-  h1 {
-    font-size: var(--fs-xl);
-    letter-spacing: -0.035em;
+  .nf__btn {
+    margin-top: 1.4rem;
+    padding: 0.7rem 1.4rem;
+    border: 1px solid #3f3f3f;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: #e5e5e5;
+    text-decoration: none;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
   }
-
-  p {
-    color: var(--fg-muted);
-    font-size: var(--fs-md);
-  }
-
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
+  .nf__btn:hover,
+  .nf__btn:focus-visible {
+    background: #fff;
+    border-color: #fff;
+    color: #111;
   }
 </style>

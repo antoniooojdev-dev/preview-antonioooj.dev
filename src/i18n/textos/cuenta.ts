@@ -103,4 +103,5 @@ export const cuenta: Record<string, Trad> = {
   },
   "Ir al inicio": { en: "Go to homepage", pt: "Ir para o início" },
   "Página no encontrada": { en: "Page not found", pt: "Página não encontrada" },
+  "Volver al inicio": { en: "Back to homepage", pt: "Voltar ao início" },
 };
