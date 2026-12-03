@@ -428,10 +428,21 @@ export const socials = {
 };
 
 // ── Tipos de ticket ──────────────────────────────────────────
+// Emojis propios del servidor principal (subidos el 03-12) para #servicios y los tickets.
+export const emojis = {
+  comoFunciona: "<:como_funciona:1578162522312413275>",
+  presupuesto: "<:presupuesto:1578162579971383336>",
+  partnership: "<:partnership:1578162616365490257>",
+  paginasWeb: "<:paginas_web:1578162646577057962>",
+  scriptsFivem: "<:scripts_fivem:1578162665510010920>",
+  botsDiscord: "<:bots_discord:1578162680798126211>",
+};
+
 export const ticketTypes = {
   soporte: {
     label: "Soporte",
     emoji: "🛠️",
+    icono: "<:soporte:1578162549965463734>", // emoji del servidor (solo panel y menú; `emoji` sigue en nombres de canal y formularios)
     desc: "Problemas con un script, una web o el servidor",
     en: { label: "Support", desc: "Problems with a script, a website or the server" },
     fields: [
@@ -445,6 +456,7 @@ export const ticketTypes = {
   presupuesto: {
     label: "Pedir presupuesto",
     emoji: "💼",
+    icono: "<:presupuesto:1578162579971383336>", // emoji del servidor (solo panel y menú; `emoji` sigue en nombres de canal y formularios)
     desc: "Web, app web, script de FiveM o bot a medida",
     en: { label: "Request a quote", desc: "Custom website, web app, FiveM script or bot" },
     fields: [
@@ -460,6 +472,7 @@ export const ticketTypes = {
   reporte: {
     label: "Reportar a alguien",
     emoji: "🚨",
+    icono: "<:reportar:1578162600611414157>", // emoji del servidor (solo panel y menú; `emoji` sigue en nombres de canal y formularios)
     desc: "Un usuario se salta las normas",
     en: { label: "Report someone", desc: "A user is breaking the rules" },
     fields: [
@@ -473,6 +486,7 @@ export const ticketTypes = {
   partner: {
     label: "Partnership / colaboración",
     emoji: "🤝",
+    icono: "<:partnership:1578162616365490257>", // emoji del servidor (solo panel y menú; `emoji` sigue en nombres de canal y formularios)
     desc: "Alianzas entre comunidades o colaboraciones",
     en: { label: "Partnership / collaboration", desc: "Community alliances or collaborations" },
     fields: [
@@ -483,6 +497,7 @@ export const ticketTypes = {
   otro: {
     label: "Otro",
     emoji: "❓",
+    icono: "<:otro:1578162631045546165>", // emoji del servidor (solo panel y menú; `emoji` sigue en nombres de canal y formularios)
     desc: "Cualquier otra cosa",
     en: { label: "Other", desc: "Anything else" },
     fields: [

@@ -10,6 +10,7 @@ import {
   MessageFlags,
   ModalBuilder,
   PermissionFlagsBits,
+  parseEmoji,
   StringSelectMenuBuilder,
   TextInputBuilder,
   TextInputStyle,
@@ -45,7 +46,7 @@ export function panelMessage(guildId, { banner, lang = "es" } = {}) {
         h1("Support"),
         "Each type opens a short form and, once sent, a __private__ channel with the team.",
         "---",
-        Object.values(ticketTypes).map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.emoji} **${t.label.toUpperCase()}**\n-# ${t.desc}`).join("\n"),
+        Object.values(ticketTypes).map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.icono ?? t.emoji} **${t.label.toUpperCase()}**\n-# ${t.desc}`).join("\n"),
         "---",
         "-# **One ticket at a time**  ·  when closed, the conversation is sent by DM  ·  the team __never__ asks for payments or passwords outside a ticket",
       ], tema.color),
@@ -53,7 +54,7 @@ export function panelMessage(guildId, { banner, lang = "es" } = {}) {
         new StringSelectMenuBuilder()
           .setCustomId("ticket:menu:en")
           .setPlaceholder("📩 Open a ticket…")
-          .addOptions(Object.entries(ticketTypes).map(([value, t]) => ({ value, label: t.label, emoji: t.emoji, description: t.desc }))),
+          .addOptions(Object.entries(ticketTypes).map(([value, t]) => ({ value, label: t.label, emoji: parseEmoji(t.icono ?? t.emoji), description: t.desc }))),
       ),
     );
   }
@@ -67,7 +68,7 @@ export function panelMessage(guildId, { banner, lang = "es" } = {}) {
       "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
       corte,
       Object.values(ticketTypes)
-        .map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.emoji} **${t.label.toLocaleUpperCase("es-ES")}**\n-# ${t.desc}`)
+        .map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.icono ?? t.emoji} **${t.label.toLocaleUpperCase("es-ES")}**\n-# ${t.desc}`)
         .join(esExtra ? "\n\n" : "\n"),
       corte,
       "-# **Un ticket a la vez**  ·  al cerrarlo, la conversación llega por privado  ·  el equipo __nunca__ pide pagos ni contraseñas fuera de un ticket",
@@ -77,7 +78,7 @@ export function panelMessage(guildId, { banner, lang = "es" } = {}) {
       new StringSelectMenuBuilder()
         .setCustomId("ticket:menu")
         .setPlaceholder("📩 Abrir un ticket…")
-        .addOptions(Object.entries(ticketTypes).map(([value, t]) => ({ value, label: t.label, emoji: t.emoji, description: t.desc }))),
+        .addOptions(Object.entries(ticketTypes).map(([value, t]) => ({ value, label: t.label, emoji: parseEmoji(t.icono ?? t.emoji), description: t.desc }))),
     ),
   );
 }

@@ -9,7 +9,7 @@ import { panelMessage as verificationPanel } from "../features/verification.js";
 import { panelMessage as rolesPanel } from "../features/selfroles.js";
 import { idiomaRow } from "../features/idioma.js";
 import { box, btn, h1, h3, linkBtn, MAYUS, row, v2, withThumb } from "../lib/ui.js";
-import { EN, LOGO, projectCategories, roles as planRoles, SITE, socials, taskStatus } from "./plan.js";
+import { EN, emojis as E, LOGO, projectCategories, roles as planRoles, SITE, socials, taskStatus } from "./plan.js";
 
 const chan = (key) => (config.ids.channels[key] ? `<#${config.ids.channels[key]}>` : `#${key}`);
 const role = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : key);
@@ -186,23 +186,23 @@ function guide() {
 // ── #servicios ───────────────────────────────────────────────
 function servicios() {
   const items = [
-    ["🌐", "Páginas web", "Negocios, portfolios, reservas y tiendas. **Rápidas** y con **SEO**."],
+    [E.paginasWeb, "Páginas web", "Negocios, portfolios, reservas y tiendas. **Rápidas** y con **SEO**."],
     ["🧩", "Aplicaciones web", "Paneles de gestión, agendas, áreas de clientes y herramientas internas."],
-    ["🎮", "Scripts de FiveM", "**ESX**, **QBCore** y **Qbox** con interfaz propia: tablets, trabajos, policía, bandas…"],
-    ["🤖", "Bots de Discord", "Tickets, verificación, niveles, automod… __como el de este servidor__."],
+    [E.scriptsFivem, "Scripts de FiveM", "**ESX**, **QBCore** y **Qbox** con interfaz propia: tablets, trabajos, policía, bandas…"],
+    [E.botsDiscord, "Bots de Discord", "Tickets, verificación, niveles, automod… __como el de este servidor__."],
   ];
   return v2(
     box([
-      withThumb(LOGO, h1("Servicios", "💼"), "Proyectos **a medida**, del diseño al despliegue.", "-# Con __seguimiento__ y __soporte__ tras la entrega."),
+      withThumb(LOGO, h1("Servicios", E.presupuesto), "Proyectos **a medida**, del diseño al despliegue.", "-# Con __seguimiento__ y __soporte__ tras la entrega."),
       "---",
       items.map(([e, t, d]) => `${e} **${MAYUS(t)}**
 ${d}`).join("\n\n"),
       "---",
-      h3("Cómo funciona", "📋"),
+      h3("Cómo funciona", E.comoFunciona),
       "**`01`** Ticket con tu idea  →  **`02`** Presupuesto *sin compromiso*  →  **`03`** Desarrollo  →  **`04`** Entrega y soporte",
       row(
-        btn("ticket:quick:presupuesto", "Pedir presupuesto", { emoji: "💼", style: ButtonStyle.Primary }),
-        btn("ticket:quick:partner", "Colaborar", { emoji: "🤝" }),
+        btn("ticket:quick:presupuesto", "Pedir presupuesto", { emoji: E.presupuesto, style: ButtonStyle.Primary }),
+        btn("ticket:quick:partner", "Colaborar", { emoji: E.partnership }),
         linkBtn("Ver trabajos", SITE, "🌐"),
       ),
     ]),
@@ -211,22 +211,22 @@ ${d}`).join("\n\n"),
 
 function services() {
   const items = [
-    ["🌐", "Websites", "Businesses, portfolios, bookings and shops. **Fast** and **SEO**-ready."],
+    [E.paginasWeb, "Websites", "Businesses, portfolios, bookings and shops. **Fast** and **SEO**-ready."],
     ["🧩", "Web apps", "Management panels, schedules, client areas and internal tools."],
-    ["🎮", "FiveM scripts", "**ESX**, **QBCore** and **Qbox** with their own UI: tablets, jobs, police, gangs…"],
-    ["🤖", "Discord bots", "Tickets, verification, levels, automod… __like the one in this server__."],
+    [E.scriptsFivem, "FiveM scripts", "**ESX**, **QBCore** and **Qbox** with their own UI: tablets, jobs, police, gangs…"],
+    [E.botsDiscord, "Discord bots", "Tickets, verification, levels, automod… __like the one in this server__."],
   ];
   return v2(
     box([
-      withThumb(LOGO, h1("Services", "💼"), "**Custom** projects, from design to deployment.", "-# With __follow-up__ and __support__ after delivery."),
+      withThumb(LOGO, h1("Services", E.presupuesto), "**Custom** projects, from design to deployment.", "-# With __follow-up__ and __support__ after delivery."),
       "---",
       items.map(([e, t, d]) => `${e} **${MAYUS(t)}**\n${d}`).join("\n\n"),
       "---",
-      h3("How it works", "📋"),
+      h3("How it works", E.comoFunciona),
       "**`01`** Ticket with your idea  →  **`02`** Quote, *no commitment*  →  **`03`** Development  →  **`04`** Delivery and support",
       row(
-        btn("ticket:quick:presupuesto:en", "Request a quote", { emoji: "💼", style: ButtonStyle.Primary }),
-        btn("ticket:quick:partner:en", "Collaborate", { emoji: "🤝" }),
+        btn("ticket:quick:presupuesto:en", "Request a quote", { emoji: E.presupuesto, style: ButtonStyle.Primary }),
+        btn("ticket:quick:partner:en", "Collaborate", { emoji: E.partnership }),
         linkBtn("See my work", SITE, "🌐"),
       ),
     ]),
