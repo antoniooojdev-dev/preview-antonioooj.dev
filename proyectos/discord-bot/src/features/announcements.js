@@ -16,6 +16,8 @@ import { box, etiqueta, gallery, h1, linkBtn, row as uiRow, v2 } from "../lib/ui
 export const DESTINOS = {
   anuncios: { label: "📢 Anuncios", ping: "ping_anuncios" },
   general: { label: "💬 General", ping: null },
+  en_anuncios: { label: "📢 Announcements (EN)", ping: "ping_anuncios" },
+  en_general: { label: "💬 Chat (EN)", ping: null },
   // las novedades de proyectos van con /novedad (avisan por categoría)
 };
 

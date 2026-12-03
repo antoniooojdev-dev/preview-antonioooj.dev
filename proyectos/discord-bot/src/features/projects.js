@@ -1,18 +1,30 @@
 // Proyectos y novedades.
-//  · Cada proyecto es un post del foro #proyectos con su ficha (categoría, estado,
+//  · Cada proyecto es un post del foro de su categoría con su ficha (categoría, estado,
 //    versión, tecnologías, enlace) y, debajo, todo su historial de cambios.
-//  · Cada novedad se publica en el post del proyecto y como tarjeta en #novedades,
+//  · Cada proyecto tiene además su post espejo en el foro en inglés (PROJECTS), con los
+//    textos en inglés si se escribieron (summaryEn, titleEn, bodyEn) o los de español si no.
+//  · Cada novedad se publica en los dos posts y como tarjeta en #novedades y #updates,
 //    avisando solo al rol de esa categoría (FiveM, Web, App web, Bot).
+//
+// En db.projects la clave es el id del post en español (threadId); el inglés va en threadIdEn.
+// En cada novedad: messageUrl/newsUrl (español) y messageUrlEn/newsUrlEn (inglés).
 
 import { AttachmentBuilder, ChannelType, MessageFlags } from "discord.js";
 import config from "../config.js";
 import { db, save } from "../lib/store.js";
 import { log } from "../lib/logger.js";
 import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2 } from "../lib/ui.js";
-import { projectCategories, projectStatus, updateTypes } from "../servidor/plan.js";
+import { EN, projectCategories, projectStatus, updateTypes } from "../servidor/plan.js";
 
 const ts = (ms, style = "R") => `<t:${Math.floor(ms / 1000)}:${style}>`;
 const roleMention = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : "");
+
+/** Campos de cada idioma en el proyecto y en sus novedades */
+export const LK = {
+  es: { thread: "threadId", msg: "messageUrl", news: "newsUrl" },
+  en: { thread: "threadIdEn", msg: "messageUrlEn", news: "newsUrlEn" },
+};
+export const LANGS_PROYECTO = Object.keys(LK);
 
 /** «+ algo» ✨ · «~ algo» 🛠️ · «- algo» 🐛 · resto • */
 export function formatChanges(raw) {
@@ -29,7 +41,7 @@ export function formatChanges(raw) {
     .join("\n");
 }
 
-async function imageFile(url, base) {
+export async function imageFile(url, base) {
   if (!url) return null;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
@@ -44,72 +56,83 @@ async function imageFile(url, base) {
   }
 }
 
-/** Foro de PROYECTOS de una categoría (webs, bots, scripts de FiveM, apps) */
-export function forum(guild, category) {
-  const ch = guild.channels.cache.get(config.ids.channels[projectCategories[category]?.forum]);
+/** Foro de una categoría (webs, bots, scripts de FiveM, apps) en un idioma */
+export function forum(guild, category, lang = "es") {
+  const key = projectCategories[category]?.forum;
+  if (!key) return null;
+  const ch = guild.channels.cache.get(config.ids.channels[lang === "en" ? EN(key) : key]);
   return ch?.type === ChannelType.GuildForum ? ch : null;
 }
 
 const tagId = (forumChannel, name) => forumChannel.availableTags.find((t) => t.name === name)?.id;
 
-function tagsFor(forumChannel, p) {
+function tagsFor(forumChannel, p, lang = "es") {
   const st = projectStatus[p.status];
-  return [st && tagId(forumChannel, st.label)].filter(Boolean);
+  return [st && tagId(forumChannel, lang === "en" ? st.en : st.label)].filter(Boolean);
 }
 
 // ── Ficha del proyecto (primer mensaje del post) ─────────────
 
-export function projectCard(p) {
+export function projectCard(p, lang = "es") {
+  const en = lang === "en";
   const cat = projectCategories[p.category];
   const st = projectStatus[p.status] ?? projectStatus.activo;
   const last = p.updates.at(-1);
   const rol = roleMention(cat.role);
   const buttons = [
-    p.link && linkBtn("Ver proyecto", p.link, "🔗"),
-    btn(`proyecto:historial:${p.threadId}`, "Historial", { emoji: "📜" }),
+    p.link && linkBtn(en ? "View project" : "Ver proyecto", p.link, "🔗"),
+    btn(`proyecto:historial:${p.threadId}${en ? ":en" : ""}`, en ? "Changelog" : "Historial", { emoji: "📜" }),
   ].filter(Boolean);
 
   return v2(
     box([
       p.imageRef && gallery(p.imageRef),
-      etiqueta(`${cat.emoji} ${cat.label}`, `${st.emoji} **${st.label}**`),
+      etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.emoji} **${en ? st.en : st.label}**`),
       h1(p.name),
-      p.summary,
+      (en && p.summaryEn) || p.summary,
       "---",
       [
-        `**VERSIÓN** · \`${p.version || "—"}\``,
-        `**NOVEDADES** · ${p.updates.length}`,
-        `**ACTUALIZADO** · ${ts(last?.at ?? p.createdAt)}`,
-        p.stack && `**TECNOLOGÍAS** · ${p.stack}`,
+        `**${en ? "VERSION" : "VERSIÓN"}** · \`${p.version || "—"}\``,
+        `**${en ? "UPDATES" : "NOVEDADES"}** · ${p.updates.length}`,
+        `**${en ? "UPDATED" : "ACTUALIZADO"}** · ${ts(last?.at ?? p.createdAt)}`,
+        p.stack && `**${en ? "TECH STACK" : "TECNOLOGÍAS"}** · ${p.stack}`,
       ]
         .filter(Boolean)
         .join("\n"),
       "---",
-      `-# Los **cambios** se publican en este post, debajo de la ficha${rol ? `  ·  avisos con ${rol}` : ""}`,
+      en
+        ? `-# **Changes** are posted in this thread, below the sheet${rol ? `  ·  pings with ${rol}` : ""}`
+        : `-# Los **cambios** se publican en este post, debajo de la ficha${rol ? `  ·  avisos con ${rol}` : ""}`,
     ]),
     row(buttons),
   );
 }
 
 /**
- * Tarjeta de una novedad: en el post del proyecto o, con `threadUrl`, en #novedades
+ * Tarjeta de una novedad: en el post del proyecto o, con `threadUrl`, en #novedades / #updates
  * (con la categoría, el proyecto y la mención al rol de avisos).
  */
-export function updateCard({ p, u, body, imageRef, link, author, threadUrl, ping }) {
+export function updateCard({ p, u, body, imageRef, link, author, threadUrl, ping, lang = "es" }) {
+  const en = lang === "en";
   const cat = projectCategories[p.category];
   const kind = updateTypes[u.type] ?? updateTypes.funcion;
   const enNovedades = !!threadUrl;
-  const texto = enNovedades && body.length > 1400 ? `${body.slice(0, 1400)}\n- *…y más en el post del proyecto*` : body;
-  const meta = [`${kind.emoji} **${kind.label}**`, u.version && `\`${u.version}\``, ts(u.at, "D"), author && `por **${author}**`];
+  const cuerpo = en ? u.bodyEn || body || u.body || "" : body ?? u.body ?? "";
+  const titulo = (en && u.titleEn) || u.title;
+  link ??= u.link;
+  author ??= u.author;
+  const texto =
+    enNovedades && cuerpo.length > 1400 ? `${cuerpo.slice(0, 1400)}\n- *${en ? "…and more in the project thread" : "…y más en el post del proyecto"}*` : cuerpo;
+  const meta = [`${kind.emoji} **${en ? kind.en : kind.label}**`, u.version && `\`${u.version}\``, ts(u.at, "D"), author && `${en ? "by" : "por"} **${author}**`];
   const botones = [
-    enNovedades && linkBtn("Ver proyecto", threadUrl, "📂"),
-    link && linkBtn(enNovedades ? "Enlace" : "Ver cambios", link, "🔗"),
+    enNovedades && linkBtn(en ? "View project" : "Ver proyecto", threadUrl, "📂"),
+    link && linkBtn(enNovedades ? (en ? "Link" : "Enlace") : en ? "See changes" : "Ver cambios", link, "🔗"),
   ].filter(Boolean);
   return v2(
     box([
       imageRef && gallery(imageRef),
-      enNovedades ? etiqueta(`${cat.emoji} ${cat.label}`, `**${p.name}**`, ping && `<@&${ping}>`) : etiqueta("Novedad", `**${p.name}**`),
-      enNovedades ? h1(u.title) : h2(u.title, kind.emoji),
+      enNovedades ? etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `**${p.name}**`, ping && `<@&${ping}>`) : etiqueta(en ? "Update" : "Novedad", `**${p.name}**`),
+      enNovedades ? h1(titulo) : h2(titulo, kind.emoji),
       "---",
       texto,
       "---",
@@ -120,44 +143,59 @@ export function updateCard({ p, u, body, imageRef, link, author, threadUrl, ping
 }
 
 export async function refreshCard(guild, p) {
-  const thread = await guild.channels.fetch(p.threadId).catch(() => null);
-  const starter = await thread?.fetchStarterMessage().catch(() => null);
-  if (starter) await starter.edit({ ...projectCard(p), allowedMentions: { parse: [] } }).catch((e) => log.warn("Ficha:", e.message));
-  if (thread) {
-    const f = forum(guild, p.category);
-    if (f) await thread.setAppliedTags(tagsFor(f, p)).catch(() => {});
-    if (thread.name !== p.name) await thread.setName(p.name.slice(0, 100)).catch(() => {});
+  for (const lang of LANGS_PROYECTO) {
+    const id = p[LK[lang].thread];
+    if (!id) continue;
+    const thread = await guild.channels.fetch(id).catch(() => null);
+    const starter = await thread?.fetchStarterMessage().catch(() => null);
+    if (starter) await starter.edit({ ...projectCard(p, lang), allowedMentions: { parse: [] } }).catch((e) => log.warn("Ficha:", e.message));
+    if (thread) {
+      const f = forum(guild, p.category, lang);
+      if (f) await thread.setAppliedTags(tagsFor(f, p, lang)).catch(() => {});
+      if (thread.name !== p.name) await thread.setName(p.name.slice(0, 100)).catch(() => {});
+    }
   }
 }
 
 // ── Crear / editar ───────────────────────────────────────────
 
+/** Post nuevo de un proyecto en el foro de un idioma (solo la ficha) */
+async function crearPost(guild, p, lang, imageUrl) {
+  const f = forum(guild, p.category, lang);
+  if (!f) return null;
+  const img = await imageFile(imageUrl, "portada");
+  if (img) p.imageRef = img.ref; // mismo nombre de adjunto en los dos posts
+  return f.threads.create({
+    name: p.name.slice(0, 100),
+    appliedTags: tagsFor(f, p, lang),
+    message: { ...projectCard({ ...p, threadId: p.threadId ?? "0" }, lang), files: img ? [img.file] : [], allowedMentions: { parse: [] } },
+  });
+}
+
 /** @returns {Promise<import("discord.js").ThreadChannel>} */
 export async function createProject(guild, data) {
-  const f = forum(guild, data.category);
-  if (!f) throw new Error("No existe el foro de esa categoría. Ejecuta `npm run setup`.");
+  if (!forum(guild, data.category)) throw new Error("No existe el foro de esa categoría. Ejecuta `npm run setup`.");
 
-  const img = await imageFile(data.image, "portada");
   const p = {
     name: data.name,
     category: data.category,
     status: data.status ?? "activo",
     summary: data.summary ?? "",
+    summaryEn: data.summaryEn ?? "",
     link: data.link ?? "",
     stack: data.stack ?? "",
     version: data.version ?? "",
-    imageRef: img?.ref ?? null,
+    imageRef: null,
     createdAt: Date.now(),
     updates: [],
   };
 
-  const thread = await f.threads.create({
-    name: p.name.slice(0, 100),
-    appliedTags: tagsFor(f, p),
-    message: { ...projectCard({ ...p, threadId: "0" }), files: img ? [img.file] : [], allowedMentions: { parse: [] } },
-  });
+  const thread = await crearPost(guild, p, "es", data.image);
   p.threadId = thread.id;
   db.projects[thread.id] = p;
+  // espejo en inglés
+  const en = await crearPost(guild, p, "en", data.image).catch((e) => log.warn("Proyecto (EN):", e.message));
+  if (en) p.threadIdEn = en.id;
   save();
   // ya con el id real del post (para el botón de historial)
   await refreshCard(guild, p);
@@ -199,100 +237,136 @@ export function bodyFromMessage(msg) {
 }
 
 /**
- * Publica otra vez el post del proyecto en el foro de su categoría (ficha, portada y todas sus
- * novedades), apunta las tarjetas de #novedades al post nuevo y borra el antiguo.
+ * Publica otra vez el post del proyecto de un idioma en el foro de su categoría (ficha, portada
+ * y todas sus novedades), apunta sus tarjetas de novedades al post nuevo y borra el antiguo.
+ * Sirve también para crear el post en inglés de un proyecto que aún no lo tiene.
  */
-export async function moveProject(guild, p) {
-  const f = forum(guild, p.category);
-  if (!f) throw new Error("No existe el foro de esa categoría. Ejecuta `npm run setup`.");
-  const oldId = p.threadId;
-  const old = await guild.channels.fetch(oldId).catch(() => null);
-  const starter = await old?.fetchStarterMessage().catch(() => null);
-  const portada = starter?.attachments.first();
+export async function rebuildPost(guild, p, lang) {
+  const K = LK[lang];
+  const f = forum(guild, p.category, lang);
+  if (!f) {
+    if (lang === "es") throw new Error("No existe el foro de esa categoría. Ejecuta `npm run setup`.");
+    return null;
+  }
+  const oldId = p[K.thread];
+  const old = oldId ? await guild.channels.fetch(oldId).catch(() => null) : null;
+  // portada: la del post antiguo de este idioma o, si no hay, la del post en español
+  let portada = (await old?.fetchStarterMessage().catch(() => null))?.attachments.first();
+  if (!portada && lang !== "es") {
+    const es = await guild.channels.fetch(p.threadId).catch(() => null);
+    portada = (await es?.fetchStarterMessage().catch(() => null))?.attachments.first();
+  }
   const img = portada ? await imageFile(portada.url, "portada") : null;
-  p.imageRef = img?.ref ?? null;
+  p.imageRef = img?.ref ?? p.imageRef ?? null;
 
   const thread = await f.threads.create({
     name: p.name.slice(0, 100),
-    appliedTags: tagsFor(f, p),
-    message: { ...projectCard({ ...p, threadId: "0" }), files: img ? [img.file] : [], allowedMentions: { parse: [] } },
+    appliedTags: tagsFor(f, p, lang),
+    message: { ...projectCard({ ...p, threadId: lang === "es" ? "0" : p.threadId }, lang), files: img ? [img.file] : [], allowedMentions: { parse: [] } },
   });
 
   const ping = config.ids.roles[projectCategories[p.category].role];
   for (const [i, u] of p.updates.entries()) {
-    const prev = await messageFromUrl(guild, u.messageUrl);
+    // imagen y texto: del mensaje de este idioma o, si no existe aún, del de español
+    const prev = (await messageFromUrl(guild, u[K.msg])) ?? (lang !== "es" ? await messageFromUrl(guild, u.messageUrl) : null);
     if (!u.body && prev) u.body = bodyFromMessage(prev);
     const adj = prev?.attachments.first();
     const imgU = adj ? await imageFile(adj.url, `novedad-${i + 1}`) : null;
     const nuevo = await thread.send({
-      ...updateCard({ p, u, body: u.body ?? "", imageRef: imgU?.ref, link: u.link, author: u.author }),
+      ...updateCard({ p, u, lang, imageRef: imgU?.ref }),
       files: imgU ? [imgU.file] : [],
       allowedMentions: { parse: [] },
     });
-    u.messageUrl = nuevo.url;
-    const enNovedades = await messageFromUrl(guild, u.newsUrl);
+    u[K.msg] = nuevo.url;
+    const enNovedades = await messageFromUrl(guild, u[K.news]);
     if (enNovedades) {
       const adjN = enNovedades.attachments.first();
       await enNovedades
         .edit({
-          ...updateCard({ p, u, body: u.body ?? "", imageRef: adjN ? `attachment://${adjN.name}` : null, link: u.link, author: u.author, threadUrl: nuevo.url, ping }),
+          ...updateCard({ p, u, lang, imageRef: adjN ? `attachment://${adjN.name}` : null, threadUrl: nuevo.url, ping }),
           allowedMentions: { parse: [] },
         })
         .catch((e) => log.warn("Novedad:", e.message));
     }
   }
 
-  delete db.projects[oldId];
-  p.threadId = thread.id;
-  db.projects[thread.id] = p;
+  if (lang === "es") {
+    delete db.projects[oldId];
+    db.projects[thread.id] = p;
+  }
+  p[K.thread] = thread.id;
   save();
-  await refreshCard(guild, p); // ya con el id real (botón de historial)
   if (old) await old.delete("Proyecto movido al foro de su categoría").catch(() => {});
+  return thread;
+}
+
+/** Rehace los posts de los dos idiomas (al cambiar de categoría) */
+export async function moveProject(guild, p) {
+  const thread = await rebuildPost(guild, p, "es");
+  await rebuildPost(guild, p, "en").catch((e) => log.warn("Proyecto (EN):", e.message));
+  await refreshCard(guild, p); // ya con el id real (botón de historial)
   return thread;
 }
 
 // ── Novedades ────────────────────────────────────────────────
 
-export async function postUpdate(guild, threadId, { type, title, changes, version, image, link }, author) {
+export async function postUpdate(guild, threadId, { type, title, changes, titleEn, changesEn, version, image, link }, author) {
   const p = db.projects[threadId];
   if (!p) throw new Error("Proyecto no encontrado.");
   const cat = projectCategories[p.category];
-  const at = Date.now();
-  const body = formatChanges(changes);
-  const u = { type, title, version: version || null, at };
+  // texto, enlace y autor se guardan para poder rehacer las tarjetas si cambia el diseño
+  const u = {
+    type,
+    title,
+    titleEn: titleEn?.trim() || null,
+    version: version || null,
+    at: Date.now(),
+    body: formatChanges(changes),
+    bodyEn: changesEn?.trim() ? formatChanges(changesEn) : null,
+    link: link || null,
+    author: author || null,
+  };
+  const ping = config.ids.roles[cat.role];
+  const out = {};
 
-  const thread = await guild.channels.fetch(threadId);
+  for (const lang of LANGS_PROYECTO) {
+    const K = LK[lang];
+    const thread = p[K.thread] ? await guild.channels.fetch(p[K.thread]).catch(() => null) : null;
+    if (!thread) continue;
 
-  // 1) en el post del proyecto
-  const imgThread = await imageFile(image, `novedad-${p.updates.length + 1}`);
-  const inThread = await thread.send({
-    ...updateCard({ p, u, body, imageRef: imgThread?.ref, link, author }),
-    files: imgThread ? [imgThread.file] : [],
-    allowedMentions: { parse: [] },
-  });
-
-  // 2) tarjeta en #novedades con aviso a la categoría
-  const news = guild.channels.cache.get(config.channels.news);
-  let newsMsg = null;
-  if (news?.isTextBased()) {
-    const imgNews = await imageFile(image, "novedad");
-    const ping = config.ids.roles[cat.role];
-    newsMsg = await news.send({
-      ...updateCard({ p, u, body, imageRef: imgNews?.ref, link, author, threadUrl: inThread.url, ping }),
-      files: imgNews ? [imgNews.file] : [],
-      allowedMentions: { roles: ping ? [ping] : [] },
+    // 1) en el post del proyecto
+    const imgThread = await imageFile(image, `novedad-${p.updates.length + 1}`);
+    const inThread = await thread.send({
+      ...updateCard({ p, u, lang, imageRef: imgThread?.ref }),
+      files: imgThread ? [imgThread.file] : [],
+      allowedMentions: { parse: [] },
     });
-    if (newsMsg.crosspostable) await newsMsg.crosspost().catch(() => {});
+    u[K.msg] = inThread.url;
+
+    // 2) tarjeta en #novedades / #updates con aviso a la categoría
+    const news = guild.channels.cache.get(lang === "en" ? config.channels.newsEn : config.channels.news);
+    let newsMsg = null;
+    if (news?.isTextBased()) {
+      const imgNews = await imageFile(image, "novedad");
+      newsMsg = await news.send({
+        ...updateCard({ p, u, lang, imageRef: imgNews?.ref, threadUrl: inThread.url, ping }),
+        files: imgNews ? [imgNews.file] : [],
+        allowedMentions: { roles: ping ? [ping] : [] },
+      });
+      if (newsMsg.crosspostable) await newsMsg.crosspost().catch(() => {});
+      u[K.news] = newsMsg.url;
+    }
+    out[lang] = { inThread, newsMsg };
   }
+  if (!out.es) throw new Error("No se encuentra el post del proyecto.");
 
   // 3) historial y ficha
-  // texto, enlace y autor se guardan para poder rehacer las tarjetas si cambia el diseño
-  p.updates.push({ ...u, body, link: link || null, author: author || null, messageUrl: inThread.url, newsUrl: newsMsg?.url ?? null });
+  p.updates.push(u);
   if (version) p.version = version;
   if (type === "lanzamiento" && p.status === "desarrollo") p.status = "activo";
   save();
   await refreshCard(guild, p);
-  return { inThread, newsMsg };
+  return { inThread: out.es.inThread, newsMsg: out.es.newsMsg, en: out.en ?? null };
 }
 
 // ── Consultas ────────────────────────────────────────────────
@@ -310,27 +384,28 @@ export function autocomplete(interaction) {
   );
 }
 
-export function historyMessage(p) {
+export function historyMessage(p, lang = "es") {
+  const en = lang === "en";
   const kinds = Object.fromEntries(Object.entries(updateTypes).map(([k, v]) => [k, v.emoji]));
   const lines = p.updates
     .slice(-20)
     .reverse()
     .map(
       (u, i) =>
-        `**\`${String(i + 1).padStart(2, "0")}\`**  ${kinds[u.type] ?? "•"} **[${u.title}](${u.messageUrl})**${u.version ? ` \`${u.version}\`` : ""}\n-# ${ts(u.at, "d")}`,
+        `**\`${String(i + 1).padStart(2, "0")}\`**  ${kinds[u.type] ?? "•"} **[${(en && u.titleEn) || u.title}](${(en && u.messageUrlEn) || u.messageUrl})**${u.version ? ` \`${u.version}\`` : ""}\n-# ${ts(u.at, "d")}`,
     );
   return box([
-    etiqueta("Historial", `**${p.name}**`),
-    h2("Novedades", "📜"),
+    etiqueta(en ? "Changelog" : "Historial", `**${p.name}**`),
+    h2(en ? "Updates" : "Novedades", "📜"),
     "---",
-    lines.length ? lines.join("\n") : "Todavía no hay novedades.",
-    p.updates.length > 20 && `-# Las 20 últimas de ${p.updates.length}`,
+    lines.length ? lines.join("\n") : en ? "No updates yet." : "Todavía no hay novedades.",
+    p.updates.length > 20 && (en ? `-# The last 20 of ${p.updates.length}` : `-# Las 20 últimas de ${p.updates.length}`),
   ]);
 }
 
-export async function onButton(interaction, action, threadId) {
+export async function onButton(interaction, action, threadId, lang) {
   if (action !== "historial") return;
   const p = db.projects[threadId];
-  if (!p) return interaction.reply({ content: "Proyecto no encontrado.", flags: MessageFlags.Ephemeral });
-  return interaction.reply({ ...v2(historyMessage(p)), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+  if (!p) return interaction.reply({ content: lang === "en" ? "Project not found." : "Proyecto no encontrado.", flags: MessageFlags.Ephemeral });
+  return interaction.reply({ ...v2(historyMessage(p, lang)), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
 }

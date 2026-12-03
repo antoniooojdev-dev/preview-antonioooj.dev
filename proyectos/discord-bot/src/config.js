@@ -48,6 +48,8 @@ const config = {
     roles: ch("guia"), // los roles se eligen en la guía
     guide: ch("guia"),
     news: ch("novedades"), // canal de novedades
+    newsEn: ch("en_novedades"), // su gemelo en inglés (#updates)
+    levelUpEn: ch("en_comandos"),
   },
 
   roles: {

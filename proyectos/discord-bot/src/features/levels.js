@@ -69,7 +69,11 @@ async function onLevelUp(message, level) {
     }
   }
 
-  const channel = (config.channels.levelUp && message.guild.channels.cache.get(config.channels.levelUp)) || message.channel;
+  // solo inglés → #commands; si no, #comandos
+  const enRole = config.ids.roles.idioma_en, esRole = config.ids.roles.idioma_es;
+  const soloEn = enRole && message.member?.roles.cache.has(enRole) && !message.member.roles.cache.has(esRole);
+  const levelUpId = soloEn ? config.channels.levelUpEn : config.channels.levelUp;
+  const channel = (levelUpId && message.guild.channels.cache.get(levelUpId)) || message.channel;
   await channel
     .send({ content: `-# ⬆️ ${message.author} ha subido al **nivel ${level}**${extra}`, allowedMentions: { users: [message.author.id] } })
     .catch(() => {});

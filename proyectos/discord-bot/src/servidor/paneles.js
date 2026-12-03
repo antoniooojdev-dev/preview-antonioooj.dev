@@ -7,8 +7,9 @@ import config from "../config.js";
 import { panelMessage as ticketPanel } from "../features/tickets.js";
 import { panelMessage as verificationPanel } from "../features/verification.js";
 import { panelMessage as rolesPanel } from "../features/selfroles.js";
+import { idiomaRow } from "../features/idioma.js";
 import { box, btn, h1, h3, linkBtn, MAYUS, row, v2, withThumb } from "../lib/ui.js";
-import { LOGO, projectCategories, roles as planRoles, SITE, socials } from "./plan.js";
+import { EN, LOGO, projectCategories, roles as planRoles, SITE, socials } from "./plan.js";
 
 const chan = (key) => (config.ids.channels[key] ? `<#${config.ids.channels[key]}>` : `#${key}`);
 const role = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : key);
@@ -26,16 +27,25 @@ function normas() {
     ["Encargos por ticket", `Los presupuestos y los pagos se gestionan __solo__ por ${chan("abrir_ticket")}.`],
     ["Decisión del equipo", "El equipo puede actuar ante cualquier conducta que perjudique a la comunidad."],
   ];
+  const rulesEn = [
+    ["Respect", "You can disagree *without being rude*. Insults, harassment and discrimination have no place here."],
+    ["No spam", "Flooding, chain messages, mass mentions and **advertising** are not allowed."],
+    ["Content", "NSFW, violent or illegal content is not allowed, __nor are leaks, cracks or stolen resources__."],
+    ["Right place", `Code questions go in ${chan("ayuda")} / ${chan(EN("ayuda"))}, with the **code** and the **error**.`],
+    ["Privacy", "Passwords, tokens and personal data are **never** asked for or shared."],
+    ["Orders by ticket", `Quotes and payments are handled __only__ through ${chan("abrir_ticket")} / ${chan(EN("abrir_ticket"))}.`],
+    ["Team decision", "The team can act on any behaviour that harms the community."],
+  ];
+  const lista = (r) => r.map(([t, d], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${MAYUS(t)}**\n${d}`).join("\n\n");
   return v2(
-    box([
-      h1("Normas"),
-      "---",
-      rules.map(([t, d], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${MAYUS(t)}**\n${d}`).join("\n\n"),
-    ]),
+    box([h1("Normas", "🇪🇸"), "---", lista(rules)]),
+    box([h1("Rules", "🇬🇧"), "---", lista(rulesEn)]),
     row(
-      btn("verify:normas", "He leído y acepto las normas", { emoji: "✅", style: ButtonStyle.Success }),
-      linkBtn("Directrices de Discord", "https://discord.com/guidelines", "📘"),
+      btn("verify:normas", "Acepto las normas · I accept the rules", { emoji: "✅", style: ButtonStyle.Success }),
+      linkBtn("Discord Guidelines", "https://discord.com/guidelines", "📘"),
     ),
+    // idioma: se guarda ya y se aplica al verificarse
+    idiomaRow(),
   );
 }
 
@@ -122,7 +132,55 @@ function guia() {
       row(socials.links.slice(0, 5).map((l) => linkBtn(l.label, l.url, l.emoji))),
     ]),
   );
-  return [guide, rolesPanel()];
+  return [guide, rolesPanel({ extras: [idiomaRow()] })];
+}
+
+// ── #guide (inglés) ──────────────────────────────────────────
+const GUIDE_CATEGORIES = [
+  { t: "Start", canales: [["normas", "How the community works. Accepted with its button."], [EN("anuncios"), "**Official** server announcements."], [EN("novedades"), "New scripts and projects, updates, **prices**, videos and streams."]] },
+  { t: "Community", canales: [[EN("general"), "The usual chat. A good place to **introduce yourself**."], [EN("ayuda"), "One post per question, with the **code** and the **error**."], [EN("comandos"), "`/nivel`, `/ranking`, `/recordatorio` and **level-ups**."]] },
+  {
+    t: "Projects",
+    canales: [
+      [EN("proy_web"), "The **websites**, each with its sheet and __changelog__."],
+      [EN("proy_bot"), "The **Discord bots**."],
+      [EN("proy_fivem"), "The **FiveM scripts**."],
+      [EN("proy_app"), "The **web apps**."],
+      [EN("sugerencias"), "Ideas for the server or the projects, with **votes**."],
+      [EN("bugs"), "Bugs found, one per post."],
+    ],
+  },
+  { t: "Content", canales: [[EN("instagram"), "Websites, scripts and design in **pictures**."], [EN("tiktok"), "Short **clips** of what is being built."], [EN("github"), "**Code**: new repositories and releases."]] },
+  { t: "Services", canales: [[EN("servicios"), "Custom websites, apps, FiveM scripts and bots."], [EN("abrir_ticket"), "**Private** tickets with the team: support and quotes."]] },
+];
+
+function guide() {
+  const cats = Object.values(projectCategories);
+  const main = v2(
+    box([
+      withThumb(LOGO, h1("Guide"), "**Websites**, **web apps**, **FiveM scripts** and **Discord bots**.", `-# The [antonioooj.dev](${SITE}) community`),
+      "---",
+      [
+        "**`01`**  **Pings**, **interests** and **language** are picked at the end of this guide",
+        `**\`02\`**  Projects live in ${chan(EN("proy_web"))} ${chan(EN("proy_bot"))} ${chan(EN("proy_fivem"))} ${chan(EN("proy_app"))}`,
+        `**\`03\`**  The conversation, in ${chan(EN("general"))}`,
+      ].join("\n"),
+    ]),
+    GUIDE_CATEGORIES.map((c) => box([[h3(c.t), ...c.canales.map(([k, d]) => `${chan(k)}\n-# ${d}`)].join("\n")])),
+    box([
+      h3("Updates", "🚀"),
+      `Every project posts its changes in ${chan(EN("novedades"))}. You only get pinged for what you pick:`,
+      cats.map((c) => `${c.emoji} **${c.en}** → ${role(c.role)}`).join("\n"),
+      "---",
+      h3("Levels", "🏅"),
+      `Chatting gives **XP** and every level brings its role:\n${levelRoles()
+        .map((r) => `**${r.level}** ${role(r.key)}`)
+        .join("  ·  ")}\n-# \`/nivel\` shows your progress  ·  \`/ranking\` the top 10`,
+      "---",
+      row(socials.links.slice(0, 5).map((l) => linkBtn(l.label, l.url, l.emoji))),
+    ]),
+  );
+  return [main, rolesPanel({ lang: "en", extras: [idiomaRow()] })];
 }
 
 // ── #servicios ───────────────────────────────────────────────
@@ -146,6 +204,30 @@ ${d}`).join("\n\n"),
         btn("ticket:quick:presupuesto", "Pedir presupuesto", { emoji: "💼", style: ButtonStyle.Primary }),
         btn("ticket:quick:partner", "Colaborar", { emoji: "🤝" }),
         linkBtn("Ver trabajos", SITE, "🌐"),
+      ),
+    ]),
+  );
+}
+
+function services() {
+  const items = [
+    ["🌐", "Websites", "Businesses, portfolios, bookings and shops. **Fast** and **SEO**-ready."],
+    ["🧩", "Web apps", "Management panels, schedules, client areas and internal tools."],
+    ["🎮", "FiveM scripts", "**ESX**, **QBCore** and **Qbox** with their own UI: tablets, jobs, police, gangs…"],
+    ["🤖", "Discord bots", "Tickets, verification, levels, automod… __like the one in this server__."],
+  ];
+  return v2(
+    box([
+      withThumb(LOGO, h1("Services", "💼"), "**Custom** projects, from design to deployment.", "-# With __follow-up__ and __support__ after delivery."),
+      "---",
+      items.map(([e, t, d]) => `${e} **${MAYUS(t)}**\n${d}`).join("\n\n"),
+      "---",
+      h3("How it works", "📋"),
+      "**`01`** Ticket with your idea  →  **`02`** Quote, *no commitment*  →  **`03`** Development  →  **`04`** Delivery and support",
+      row(
+        btn("ticket:quick:presupuesto:en", "Request a quote", { emoji: "💼", style: ButtonStyle.Primary }),
+        btn("ticket:quick:partner:en", "Collaborate", { emoji: "🤝" }),
+        linkBtn("See my work", SITE, "🌐"),
       ),
     ]),
   );
@@ -179,6 +261,33 @@ function comandos() {
   );
 }
 
+function commands() {
+  const grupos = [
+    ["Scripts and web", "🛒", [
+      ["/script", "A FiveM script sheet: what it includes, **price** and links. Without a name, the whole catalogue."],
+      ["/redes", "The website and socials of **antonioooj.dev**."],
+    ]],
+    ["Levels", "🏅", [
+      ["/nivel", "Your level and **XP**, or someone else's."],
+      ["/ranking", "The community **top 10**."],
+    ]],
+    ["Utilities", "🧰", [
+      ["/recordatorio", "A **DM** reminder when it is due (`crear`, `lista`, `borrar`)."],
+      ["/encuesta", "A poll with **buttons** that closes by itself."],
+      ["/ayuda", "The commands available to each person."],
+      ["/ping", "The bot latency."],
+    ]],
+  ];
+  return v2(
+    box([
+      h1("Commands"),
+      "Bot commands are used in this channel, where **level-ups** are also announced.",
+      "-# The commands are in Spanish, but they work the same.",
+      ...grupos.flatMap(([t, e, cmds]) => ["---", [h3(t, e), ...cmds.map(([c, d]) => `**\`${c}\`**\n-# ${d}`)].join("\n")]),
+    ]),
+  );
+}
+
 // ── CONTENIDO: un panel por red ──────────────────────────────
 // El enlace sale de socials.links; si una red aún no tiene enlace (TikTok: TIKTOK_URL en .env),
 // el panel sale igual pero sin botón. «Llega aquí solo» solo se dice si su feed está configurado.
@@ -186,7 +295,7 @@ const red = (label) => socials.links.find((l) => l.label === label)?.url ?? "";
 const conFeed = (key) => !!socials.feeds.find((f) => f.key === key)?.url;
 const TIKTOK = (process.env.TIKTOK_URL || "").trim();
 
-function panelRed({ titulo, emoji, usuario, intro, apartados, feed, boton, url }) {
+function panelRed({ titulo, emoji, usuario, intro, apartados, feed, boton, url, en = false }) {
   return v2(
     box([
       withThumb(LOGO, `-# **${emoji} ${MAYUS(titulo)}**${usuario ? `  ·  **${usuario}**` : ""}`, h1(titulo), intro),
@@ -195,7 +304,9 @@ function panelRed({ titulo, emoji, usuario, intro, apartados, feed, boton, url }
         [h3(t, e), ...lineas.map((l, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${l}`)].join("\n"),
       ]),
       "---",
-      feed ? `-# 🔔 Cada publicación nueva llega **sola** a este canal` : "-# Las publicaciones destacadas se comparten en este canal",
+      en
+        ? feed ? "-# 🔔 Every new post arrives here **automatically**" : "-# Featured posts are shared in this channel"
+        : feed ? `-# 🔔 Cada publicación nueva llega **sola** a este canal` : "-# Las publicaciones destacadas se comparten en este canal",
     ]),
     url ? row(linkBtn(boton, url, emoji), linkBtn("antonioooj.dev", SITE, "🌐")) : row(linkBtn("antonioooj.dev", SITE, "🌐")),
   );
@@ -271,6 +382,79 @@ function github() {
   });
 }
 
+function instagramEn() {
+  const url = red("Instagram");
+  return panelRed({
+    en: true,
+    titulo: "Instagram",
+    emoji: "📸",
+    usuario: "@" + (url.split("/").filter(Boolean).pop() || "antonioooj.dev"),
+    intro: "The **visual** side of antonioooj.dev: what gets designed and coded, told in pictures.",
+    apartados: [
+      ["What gets posted", "🖼️", [
+        "Freshly finished **websites**: covers, mobile and design details",
+        "**FiveM script** interfaces: tablets, MDT, menus and HUD",
+        "The **before and after** of every redesign",
+        "Small **design** and web development tips",
+      ]],
+      ["Who it is for", "🎯", [
+        "Businesses looking for **their own website** that want to see real results",
+        "**FiveM** servers looking for scripts with a polished UI",
+      ]],
+    ],
+    feed: conFeed("instagram"),
+    boton: "Follow on Instagram",
+    url,
+  });
+}
+
+function tiktokEn() {
+  return panelRed({
+    en: true,
+    titulo: "TikTok",
+    emoji: "🎵",
+    usuario: TIKTOK ? "@" + TIKTOK.split("@").pop().split(/[/?]/)[0] : "",
+    intro: "**Short clips** of what is being built: from code to screen in seconds.",
+    apartados: [
+      ["What gets posted", "🎬", [
+        "**FiveM scripts** working in game",
+        "**Websites** in motion: animations, transitions and mobile",
+        "**Discord bots** in action, like the one in this server",
+        "The process: from the **idea** to the final result",
+      ]],
+    ],
+    feed: conFeed("tiktok"),
+    boton: "Follow on TikTok",
+    url: TIKTOK,
+  });
+}
+
+function githubEn() {
+  const url = red("GitHub");
+  return panelRed({
+    en: true,
+    titulo: "GitHub",
+    emoji: "💻",
+    usuario: "@" + (url.split("/").filter(Boolean).pop() || "antonioooj"),
+    intro: "The **code** behind antonioooj.dev: repositories, releases and experiments.",
+    apartados: [
+      ["Tech stack", "🧰", [
+        "**Websites**: Astro, TypeScript, hand-written HTML and CSS",
+        "**Backend**: Python with FastAPI and Node.js",
+        "**FiveM**: Lua for ESX Legacy, QBCore and Qbox, with NUI interfaces",
+        "**Bots**: discord.js and discord.py",
+      ]],
+      ["What arrives here", "📦", [
+        "**New repositories** when they are published",
+        "Project **releases**",
+      ]],
+    ],
+    feed: conFeed("github"),
+    boton: "See on GitHub",
+    url,
+  });
+}
+
 /** canal (key del plano) → función que construye el/los mensaje(s) */
 export const paneles = {
   normas,
@@ -280,9 +464,17 @@ export const paneles = {
   instagram,
   tiktok,
   github,
-  abrir_ticket: ticketPanel,
-  verificacion: verificationPanel,
+  abrir_ticket: () => ticketPanel(),
+  verificacion: () => verificationPanel(),
+  // gemelos en inglés
+  [EN("guia")]: guide,
+  [EN("servicios")]: services,
+  [EN("comandos")]: commands,
+  [EN("instagram")]: instagramEn,
+  [EN("tiktok")]: tiktokEn,
+  [EN("github")]: githubEn,
+  [EN("abrir_ticket")]: () => ticketPanel(undefined, { lang: "en" }),
 };
 
 /** Paneles sueltos para /panel */
-export const panelesSueltos = { ...paneles, roles: rolesPanel };
+export const panelesSueltos = { ...paneles, roles: () => rolesPanel({ extras: [idiomaRow()] }) };

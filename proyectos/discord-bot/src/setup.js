@@ -29,7 +29,7 @@ import {
   PermissionFlagsBits as P,
   PermissionsBitField,
 } from "discord.js";
-import { categories, guildSettings, roles as planRoles, STAFF, SUPPORT } from "./servidor/plan.js";
+import { categories, guildSettings, LANGS, roles as planRoles, STAFF, SUPPORT } from "./servidor/plan.js";
 import { loadServidor, saveServidor } from "./lib/servidor.js";
 
 const args = new Set(process.argv.slice(2));
@@ -173,7 +173,8 @@ const VOICE = [P.ViewChannel, P.Connect, P.Speak, P.Stream, P.UseVAD, P.UseSound
 
 function overwrites(access, def = {}) {
   const everyone = guild.roles.everyone.id;
-  const member = R("miembro");
+  // canales de un idioma: los ve quien tenga el rol de ese idioma (se da al verificarse)
+  const member = def.lang ? R(LANGS[def.lang].role) : R("miembro");
   const team = (keys, allow, deny = []) => keys.map((k) => ({ id: R(k), type: OverwriteType.Role, allow, deny }));
   const bot = {
     id: client.user.id,
@@ -226,17 +227,25 @@ const isCommunity = () => guild.features.includes(GuildFeature.Community);
 const sameFamily = (a, b) => a === b || ([ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(a) && [ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(b));
 
 function findChannel(def, type) {
+  // un canal ya asignado a otra clave en esta pasada no se reaprovecha: los gemelos en inglés
+  // (🐛・bugs, 📸・instagram…) se llaman igual que los de español y deben ser canales distintos
+  const usado = (c) => Object.entries(ids.channels).some(([k, id]) => id === c.id && k !== def.key);
   for (const key of [def.key, ...(def.aliases ?? [])]) {
     const byId = guild.channels.cache.get(ids.channels[key] ?? old.channels[key]);
-    if (byId && sameFamily(byId.type, type)) return byId;
+    if (byId && sameFamily(byId.type, type) && !usado(byId)) return byId;
   }
   // los contadores cambian de nombre: se buscan por su prefijo
   const target = def.stat ? norm(def.name.split(":")[0]) : norm(def.name);
-  return guild.channels.cache.find((c) => sameFamily(c.type, type) && (def.stat ? norm(c.name).startsWith(target) : norm(c.name) === target));
+  return guild.channels.cache.find(
+    (c) => !usado(c) && sameFamily(c.type, type) && (def.stat ? norm(c.name).startsWith(target) : norm(c.name) === target),
+  );
 }
 
 // etiquetas de estado que solo puede poner el staff
-const MODERATED_TAGS = new Set(["En revisión", "Aceptada", "Rechazada", "Confirmado", "Arreglado", "Crítico"]);
+const MODERATED_TAGS = new Set([
+  "En revisión", "Aceptada", "Rechazada", "Confirmado", "Arreglado", "Crítico",
+  "In review", "Accepted", "Rejected", "Confirmed", "Fixed", "Critical",
+]);
 
 function forumTags(def, existing) {
   return def.tags.map((t) => {
@@ -290,7 +299,7 @@ async function buildChannels() {
   for (const cat of categories) {
     const category = await upsertChannel(cat, { access: cat.access, wantedType: ChannelType.GuildCategory });
     for (const def of cat.channels) {
-      await upsertChannel(def, { parent: category, access: def.access ?? cat.access, wantedType: TYPES[def.type ?? "text"] });
+      await upsertChannel({ ...def, lang: def.lang ?? cat.lang }, { parent: category, access: def.access ?? cat.access, wantedType: TYPES[def.type ?? "text"] });
     }
   }
 }

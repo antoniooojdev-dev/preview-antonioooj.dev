@@ -64,6 +64,19 @@ export default {
             .setMaxLength(3000)
             .setPlaceholder("+ Algo nuevo\n~ Algo mejorado\n- Algo arreglado\nTexto normal también vale"),
         ),
+        // inglés (opcional): si se deja vacío, #updates y el post en inglés llevan el texto en español
+        new ActionRowBuilder().addComponents(
+          new TextInputBuilder().setCustomId("titulo_en").setLabel("Título en inglés (opcional)").setStyle(TextInputStyle.Short).setMaxLength(120).setRequired(false),
+        ),
+        new ActionRowBuilder().addComponents(
+          new TextInputBuilder()
+            .setCustomId("cambios_en")
+            .setLabel("Cambios en inglés (opcional)")
+            .setStyle(TextInputStyle.Paragraph)
+            .setMaxLength(3000)
+            .setRequired(false)
+            .setPlaceholder("+ Something new\n~ Something improved\n- Something fixed"),
+        ),
       );
     return interaction.showModal(modal);
   },
@@ -76,16 +89,19 @@ export async function onModal(interaction, action) {
   pending.delete(interaction.user.id);
 
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-  const { newsMsg, inThread } = await postUpdate(
+  const { newsMsg, inThread, en } = await postUpdate(
     interaction.guild,
     data.threadId,
     {
       ...data,
       title: interaction.fields.getTextInputValue("titulo").trim(),
       changes: interaction.fields.getTextInputValue("cambios"),
+      titleEn: interaction.fields.getTextInputValue("titulo_en"),
+      changesEn: interaction.fields.getTextInputValue("cambios_en"),
     },
     interaction.user.toString(),
   );
   return interaction.editReply({ embeds: [ok(`En su post: ${inThread.url}${newsMsg ? `
-En novedades: ${newsMsg.url}` : ""}`, "Novedad publicada")] });
+En novedades: ${newsMsg.url}` : ""}${en?.newsMsg ? `
+En updates: ${en.newsMsg.url}` : ""}`, "Novedad publicada")] });
 }

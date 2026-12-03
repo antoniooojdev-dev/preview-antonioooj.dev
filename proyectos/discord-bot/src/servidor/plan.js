@@ -21,26 +21,46 @@ export const guildSettings = {
   community: true, // canales de anuncios seguibles, foros, normas oficiales
 };
 
+// ── Idiomas ──────────────────────────────────────────────────
+// Cada idioma tiene su rol: con él se ven sus categorías (las de inglés son un clon de las de
+// español con la clave «en_<clave>»). Se puede tener uno o los dos. INICIO (normas y
+// verificación) y TICKETS son comunes.
+export const LANGS = {
+  es: { role: "idioma_es", label: "Español", emoji: "🇪🇸" },
+  en: { role: "idioma_en", label: "English", emoji: "🇬🇧" },
+};
+/** Clave del canal gemelo en inglés (novedades → en_novedades) */
+export const EN = (key) => `en_${key}`;
+
 // ── Categorías de proyectos (novedades, foro de proyectos, avisos) ──
 // forum: el foro de PROYECTOS donde van los de esa categoría (uno por tipo)
 export const projectCategories = {
-  web: { label: "Páginas web", short: "Web", emoji: "🌐", role: "ping_web", forum: "proy_web" },
-  bot: { label: "Bots de Discord", short: "Bot", emoji: "🤖", role: "ping_bots", forum: "proy_bot" },
-  fivem: { label: "Scripts de FiveM", short: "FiveM", emoji: "🎮", role: "ping_fivem", forum: "proy_fivem" },
-  app: { label: "Aplicaciones web", short: "App web", emoji: "🧩", role: "ping_apps", forum: "proy_app" },
+  web: { label: "Páginas web", en: "Websites", short: "Web", emoji: "🌐", role: "ping_web", forum: "proy_web" },
+  bot: { label: "Bots de Discord", en: "Discord bots", short: "Bot", emoji: "🤖", role: "ping_bots", forum: "proy_bot" },
+  fivem: { label: "Scripts de FiveM", en: "FiveM scripts", short: "FiveM", emoji: "🎮", role: "ping_fivem", forum: "proy_fivem" },
+  app: { label: "Aplicaciones web", en: "Web apps", short: "App web", emoji: "🧩", role: "ping_apps", forum: "proy_app" },
 };
 
 export const updateTypes = {
-  lanzamiento: { label: "Lanzamiento", emoji: "🚀" },
-  funcion: { label: "Nueva función", emoji: "✨" },
-  mejora: { label: "Mejora", emoji: "🛠️" },
-  correccion: { label: "Corrección", emoji: "🐛" },
+  lanzamiento: { label: "Lanzamiento", en: "Launch", emoji: "🚀" },
+  funcion: { label: "Nueva función", en: "New feature", emoji: "✨" },
+  mejora: { label: "Mejora", en: "Improvement", emoji: "🛠️" },
+  correccion: { label: "Corrección", en: "Fix", emoji: "🐛" },
+};
+
+// Tipos de /publicar (tarjeta en #novedades y en #updates)
+export const postTypes = {
+  script: { label: "Nuevo script", en: "New script", emoji: "🚀" },
+  actualizacion: { label: "Actualización", en: "Update", emoji: "🔄" },
+  modificacion: { label: "Modificación", en: "Change", emoji: "🛠️" },
+  precio: { label: "Cambio de precio", en: "Price change", emoji: "💰" },
+  aviso: { label: "Aviso", en: "Notice", emoji: "📢" },
 };
 
 export const projectStatus = {
-  activo: { label: "Activo", emoji: "🟢" },
-  desarrollo: { label: "En desarrollo", emoji: "🧪" },
-  pausado: { label: "Pausado", emoji: "⏸️" },
+  activo: { label: "Activo", en: "Active", emoji: "🟢" },
+  desarrollo: { label: "En desarrollo", en: "In development", emoji: "🧪" },
+  pausado: { label: "Pausado", en: "Paused", emoji: "⏸️" },
 };
 
 // ── Roles (de arriba abajo) ──────────────────────────────────
@@ -78,23 +98,28 @@ export const roles = [
   sep("sep_comunidad", "COMUNIDAD"),
   { key: "miembro", name: "✅ MIEMBRO", color: 0x7a7a7a, hoist: true },
 
+  // dan acceso a las categorías de su idioma (se eligen en normas, verificación y guía)
+  sep("sep_idioma", "IDIOMA"),
+  { key: "idioma_es", name: "🇪🇸 ESPAÑOL", color: 0x8a8a8a },
+  { key: "idioma_en", name: "🇬🇧 ENGLISH", color: 0x8a8a8a },
+
   sep("sep_avisos", "AVISOS"),
-  { key: "ping_anuncios", name: "🔔 ANUNCIOS", label: "Anuncios", group: "avisos", emoji: "🔔", desc: "Anuncios importantes del servidor" },
-  { key: "ping_fivem", name: "🎮 NOVEDADES FIVEM", label: "Novedades de FiveM", group: "avisos", emoji: "🎮", desc: "Scripts de FiveM nuevos y actualizados" },
-  { key: "ping_web", name: "🌐 NOVEDADES WEB", label: "Novedades de webs", group: "avisos", emoji: "🌐", desc: "Páginas web nuevas y cambios" },
-  { key: "ping_apps", name: "🧩 NOVEDADES APPS", label: "Novedades de apps web", group: "avisos", emoji: "🧩", desc: "Aplicaciones web nuevas y cambios" },
-  { key: "ping_bots", name: "🤖 NOVEDADES BOTS", label: "Novedades de bots", group: "avisos", emoji: "🤖", desc: "Bots de Discord nuevos y cambios" },
-  { key: "ping_videos", name: "🎬 VÍDEOS Y DIRECTOS", label: "Vídeos y directos", group: "avisos", emoji: "🎬", desc: "Vídeos nuevos y directos" },
-  { key: "ping_eventos", name: "📅 EVENTOS Y SORTEOS", label: "Eventos y sorteos", group: "avisos", emoji: "📅", desc: "Eventos, sorteos y encuestas" },
+  { key: "ping_anuncios", name: "🔔 ANUNCIOS", label: "Anuncios", group: "avisos", emoji: "🔔", desc: "Anuncios importantes del servidor", en: { label: "Announcements", desc: "Important server announcements" } },
+  { key: "ping_fivem", name: "🎮 NOVEDADES FIVEM", label: "Novedades de FiveM", group: "avisos", emoji: "🎮", desc: "Scripts de FiveM nuevos y actualizados", en: { label: "FiveM updates", desc: "New and updated FiveM scripts" } },
+  { key: "ping_web", name: "🌐 NOVEDADES WEB", label: "Novedades de webs", group: "avisos", emoji: "🌐", desc: "Páginas web nuevas y cambios", en: { label: "Website updates", desc: "New websites and changes" } },
+  { key: "ping_apps", name: "🧩 NOVEDADES APPS", label: "Novedades de apps web", group: "avisos", emoji: "🧩", desc: "Aplicaciones web nuevas y cambios", en: { label: "Web app updates", desc: "New web apps and changes" } },
+  { key: "ping_bots", name: "🤖 NOVEDADES BOTS", label: "Novedades de bots", group: "avisos", emoji: "🤖", desc: "Bots de Discord nuevos y cambios", en: { label: "Bot updates", desc: "New Discord bots and changes" } },
+  { key: "ping_videos", name: "🎬 VÍDEOS Y DIRECTOS", label: "Vídeos y directos", group: "avisos", emoji: "🎬", desc: "Vídeos nuevos y directos", en: { label: "Videos and streams", desc: "New videos and live streams" } },
+  { key: "ping_eventos", name: "📅 EVENTOS Y SORTEOS", label: "Eventos y sorteos", group: "avisos", emoji: "📅", desc: "Eventos, sorteos y encuestas", en: { label: "Events and giveaways", desc: "Events, giveaways and polls" } },
 
   sep("sep_intereses", "INTERESES"),
-  { key: "int_web", name: "🌐 DESARROLLO WEB", label: "Desarrollo web", group: "intereses", emoji: "🌐", desc: "HTML, CSS, Astro, React…" },
-  { key: "int_js", name: "⚛️ JAVASCRIPT", label: "JavaScript", group: "intereses", emoji: "⚛️", desc: "JS, TypeScript, Node" },
-  { key: "int_python", name: "🐍 PYTHON", label: "Python", group: "intereses", emoji: "🐍", desc: "Python, FastAPI, bots" },
-  { key: "int_php", name: "🐘 PHP", label: "PHP", group: "intereses", emoji: "🐘", desc: "PHP y backend clásico" },
-  { key: "int_fivem", name: "🎮 FIVEM", label: "FiveM", group: "intereses", emoji: "🎮", desc: "Scripts Lua, ESX, QBCore, Qbox" },
-  { key: "int_diseno", name: "🎨 DISEÑO", label: "Diseño", group: "intereses", emoji: "🎨", desc: "UI/UX, Figma, branding" },
-  { key: "int_gaming", name: "🕹️ GAMING", label: "Gaming", group: "intereses", emoji: "🕹️", desc: "Jugar con la comunidad" },
+  { key: "int_web", name: "🌐 DESARROLLO WEB", label: "Desarrollo web", group: "intereses", emoji: "🌐", desc: "HTML, CSS, Astro, React…", en: { label: "Web development", desc: "HTML, CSS, Astro, React…" } },
+  { key: "int_js", name: "⚛️ JAVASCRIPT", label: "JavaScript", group: "intereses", emoji: "⚛️", desc: "JS, TypeScript, Node", en: { label: "JavaScript", desc: "JS, TypeScript, Node" } },
+  { key: "int_python", name: "🐍 PYTHON", label: "Python", group: "intereses", emoji: "🐍", desc: "Python, FastAPI, bots", en: { label: "Python", desc: "Python, FastAPI, bots" } },
+  { key: "int_php", name: "🐘 PHP", label: "PHP", group: "intereses", emoji: "🐘", desc: "PHP y backend clásico", en: { label: "PHP", desc: "PHP and classic backend" } },
+  { key: "int_fivem", name: "🎮 FIVEM", label: "FiveM", group: "intereses", emoji: "🎮", desc: "Scripts Lua, ESX, QBCore, Qbox", en: { label: "FiveM", desc: "Lua scripts, ESX, QBCore, Qbox" } },
+  { key: "int_diseno", name: "🎨 DISEÑO", label: "Diseño", group: "intereses", emoji: "🎨", desc: "UI/UX, Figma, branding", en: { label: "Design", desc: "UI/UX, Figma, branding" } },
+  { key: "int_gaming", name: "🕹️ GAMING", label: "Gaming", group: "intereses", emoji: "🕹️", desc: "Jugar con la comunidad", en: { label: "Gaming", desc: "Play with the community" } },
 ];
 
 export const STAFF = ["fundador", "administrador", "moderador"];
@@ -108,6 +133,25 @@ export const SUPPORT = [...STAFF, "soporte"];
 // type: text (por defecto) · announcement · forum · voice
 export const categories = [
   {
+    // arriba del todo y común a los dos idiomas: lo que se está haciendo, lo pendiente y lo hecho.
+    // Un post por tarea; el estado es su etiqueta, que solo cambia el equipo.
+    key: "cat_developing",
+    name: "DEVELOPING",
+    access: "escaparate",
+    channels: [
+      {
+        key: "roadmap",
+        name: "🗺️・roadmap",
+        type: "forum",
+        access: "escaparate",
+        topic: "Lo pendiente, lo que está en marcha y lo completado · What is pending, in progress and done. Un post por tarea · One post per task.",
+        tags: ["🕓 Pendiente · Pending", "🔨 En progreso · WIP", "✅ Completado · Done", "🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot"],
+        moderatedAll: true,
+        reaction: "👀",
+      },
+    ],
+  },
+  {
     key: "cat_inicio",
     name: "INICIO",
     access: "inicio",
@@ -115,19 +159,21 @@ export const categories = [
       { key: "normas", name: "📜・normas", topic: "Normas de la comunidad. Se aceptan con el botón de debajo." },
       // solo lo ven quienes aún no están verificados (al verificarse desaparece)
       { key: "verificacion", name: "✅・verificación", access: "verificacion", topic: "Con las normas aceptadas, un botón desbloquea el servidor." },
-      { key: "guia", name: "🧭・guía", access: "lectura", aliases: ["roles"], topic: "Cómo funciona el servidor y elección de roles." },
-      { key: "anuncios", name: "📢・anuncios", type: "announcement", access: "lectura", topic: "Anuncios oficiales. Puedes seguir este canal desde tu servidor." },
+      { key: "guia", name: "🧭・guía", access: "lectura", lang: "es", aliases: ["roles"], topic: "Cómo funciona el servidor y elección de roles." },
+      { key: "anuncios", name: "📢・anuncios", type: "announcement", access: "lectura", lang: "es", topic: "Anuncios oficiales. Puedes seguir este canal desde tu servidor." },
       {
         key: "novedades",
         name: "🚀・novedades",
         type: "announcement",
         access: "lectura",
-        topic: "Proyectos nuevos y actualizados, vídeos y directos. Elige de qué recibir aviso en #guía.",
+        lang: "es",
+        topic: "Scripts y proyectos nuevos, actualizaciones, cambios de precio, vídeos y directos. Elige de qué recibir aviso en #guía.",
       },
     ],
   },
   {
     key: "cat_comunidad",
+    lang: "es",
     name: "COMUNIDAD",
     access: "chat",
     channels: [
@@ -145,6 +191,7 @@ export const categories = [
   },
   {
     key: "cat_proyectos",
+    lang: "es",
     name: "PROYECTOS",
     access: "chat",
     channels: [
@@ -187,6 +234,7 @@ export const categories = [
   {
     // una red por canal: un panel fijo con la info de esa red y, debajo, sus publicaciones nuevas
     key: "cat_contenido",
+    lang: "es",
     name: "CONTENIDO",
     access: "lectura",
     channels: [
@@ -198,11 +246,109 @@ export const categories = [
   {
     // reaprovecha la antigua categoría INFORMACIÓN
     key: "cat_info",
+    lang: "es",
     name: "SERVICIOS",
     access: "lectura",
     channels: [
       { key: "servicios", name: "💼・servicios", topic: "Webs, apps, scripts de FiveM y bots a medida." },
       { key: "abrir_ticket", name: "🎫・soporte", topic: "Abre un ticket privado con el equipo." },
+    ],
+  },
+  // ── Clon en inglés (rol 🇬🇧 ENGLISH). Claves «en_<clave del canal en español>» ──
+  {
+    key: "cat_start",
+    name: "START",
+    lang: "en",
+    access: "lectura",
+    channels: [
+      { key: "en_guia", name: "🧭・guide", topic: "How the server works and role selection." },
+      { key: "en_anuncios", name: "📢・announcements", type: "announcement", topic: "Official announcements. You can follow this channel from your own server." },
+      {
+        key: "en_novedades",
+        name: "🚀・updates",
+        type: "announcement",
+        topic: "New scripts and projects, updates, price changes, videos and streams. Pick your pings in #guide.",
+      },
+    ],
+  },
+  {
+    key: "cat_community",
+    name: "COMMUNITY",
+    lang: "en",
+    access: "chat",
+    channels: [
+      { key: "en_general", name: "💬・chat", topic: "General chat. Introduce yourself, share and be nice." },
+      {
+        key: "en_ayuda",
+        name: "🆘・help",
+        type: "forum",
+        topic: "One post per question. Paste the code (with ```), the full error and what you tried. Tag ✅ Solved when it is.",
+        tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Databases", "✅ Solved"],
+        reaction: "👍",
+      },
+      { key: "en_comandos", name: "🤖・commands", topic: "Bot commands (/nivel, /ranking, /recordatorio…) and level-ups." },
+    ],
+  },
+  {
+    key: "cat_projects",
+    name: "PROJECTS",
+    lang: "en",
+    access: "chat",
+    channels: [
+      ...[
+        ["en_proy_web", "🌐・websites", "Websites made by AntonioooJ: one post per site with its sheet and changelog."],
+        ["en_proy_bot", "🤖・discord-bots", "Discord bots: one post per bot with its sheet and changelog."],
+        ["en_proy_fivem", "🎮・fivem-scripts", "FiveM scripts: one post per script with its sheet and changelog."],
+        ["en_proy_app", "🧩・web-apps", "Web apps: one post per app with its sheet and changelog."],
+      ].map(([key, name, topic]) => ({
+        key,
+        name,
+        type: "forum",
+        access: "escaparate",
+        topic: topic + " You can comment inside each post.",
+        tags: ["🟢 Active", "🧪 In development", "⏸️ Paused"],
+        moderatedAll: true,
+        reaction: "🔥",
+        projects: true,
+      })),
+      {
+        key: "en_sugerencias",
+        name: "💡・suggestions",
+        type: "forum",
+        topic: "One suggestion per post. Explain the idea and why it would improve the server or the projects. Vote with 👍 / 👎.",
+        tags: ["🎮 FiveM", "🌐 Web", "🧩 Web app", "🤖 Bot", "💬 Discord", "🟡 In review", "✅ Accepted", "❌ Rejected"],
+        reaction: "👍",
+        suggestions: true,
+      },
+      {
+        key: "en_bugs",
+        name: "🐛・bugs",
+        type: "forum",
+        topic: "Report a bug: what you were doing, what you expected, what happened and screenshots. One bug per post.",
+        tags: ["🎮 FiveM", "🌐 Web", "🧩 Web app", "🤖 Bot", "🔴 Critical", "🟡 Confirmed", "✅ Fixed"],
+        bugs: true,
+      },
+    ],
+  },
+  {
+    key: "cat_content",
+    name: "CONTENT",
+    lang: "en",
+    access: "lectura",
+    channels: [
+      { key: "en_instagram", name: "📸・instagram", topic: "antonioooj.dev on Instagram: websites, scripts and design in pictures." },
+      { key: "en_tiktok", name: "🎵・tiktok", topic: "antonioooj.dev on TikTok: short clips of websites, scripts and bots." },
+      { key: "en_github", name: "💻・github", topic: "antonioooj.dev on GitHub: new repositories and releases." },
+    ],
+  },
+  {
+    key: "cat_services",
+    name: "SERVICES",
+    lang: "en",
+    access: "lectura",
+    channels: [
+      { key: "en_servicios", name: "💼・services", topic: "Custom websites, web apps, FiveM scripts and bots." },
+      { key: "en_abrir_ticket", name: "🎫・support", topic: "Open a private ticket with the team." },
     ],
   },
   {
@@ -267,47 +413,61 @@ export const ticketTypes = {
     label: "Soporte",
     emoji: "🛠️",
     desc: "Problemas con un script, una web o el servidor",
+    en: { label: "Support", desc: "Problems with a script, a website or the server" },
     fields: [
-      { id: "asunto", label: "Asunto", style: "short", max: 100 },
-      { id: "detalle", label: "Explica el problema", style: "paragraph", max: 1500, placeholder: "Qué hacías, qué esperabas y qué ha pasado" },
+      { id: "asunto", label: "Asunto", style: "short", max: 100, en: { label: "Subject" } },
+      {
+        id: "detalle", label: "Explica el problema", style: "paragraph", max: 1500, placeholder: "Qué hacías, qué esperabas y qué ha pasado",
+        en: { label: "Describe the problem", placeholder: "What you were doing, what you expected and what happened" },
+      },
     ],
   },
   presupuesto: {
     label: "Pedir presupuesto",
     emoji: "💼",
     desc: "Web, app web, script de FiveM o bot a medida",
+    en: { label: "Request a quote", desc: "Custom website, web app, FiveM script or bot" },
     fields: [
-      { id: "tipo", label: "¿Qué necesitas?", style: "short", max: 100, placeholder: "Web, app web, script de FiveM, bot de Discord…" },
-      { id: "detalle", label: "Cuéntame la idea", style: "paragraph", max: 1500 },
-      { id: "presupuesto", label: "Presupuesto aproximado", style: "short", max: 60, required: false, placeholder: "Opcional" },
-      { id: "plazo", label: "¿Para cuándo?", style: "short", max: 60, required: false, placeholder: "Opcional" },
+      {
+        id: "tipo", label: "¿Qué necesitas?", style: "short", max: 100, placeholder: "Web, app web, script de FiveM, bot de Discord…",
+        en: { label: "What do you need?", placeholder: "Website, web app, FiveM script, Discord bot…" },
+      },
+      { id: "detalle", label: "Cuéntame la idea", style: "paragraph", max: 1500, en: { label: "Tell me about the idea" } },
+      { id: "presupuesto", label: "Presupuesto aproximado", style: "short", max: 60, required: false, placeholder: "Opcional", en: { label: "Approximate budget", placeholder: "Optional" } },
+      { id: "plazo", label: "¿Para cuándo?", style: "short", max: 60, required: false, placeholder: "Opcional", en: { label: "Deadline", placeholder: "Optional" } },
     ],
   },
   reporte: {
     label: "Reportar a alguien",
     emoji: "🚨",
     desc: "Un usuario se salta las normas",
+    en: { label: "Report someone", desc: "A user is breaking the rules" },
     fields: [
-      { id: "usuario", label: "Usuario reportado", style: "short", max: 100, placeholder: "Nombre o ID" },
-      { id: "detalle", label: "¿Qué ha pasado?", style: "paragraph", max: 1500, placeholder: "Añade enlaces a los mensajes si puedes" },
+      { id: "usuario", label: "Usuario reportado", style: "short", max: 100, placeholder: "Nombre o ID", en: { label: "Reported user", placeholder: "Name or ID" } },
+      {
+        id: "detalle", label: "¿Qué ha pasado?", style: "paragraph", max: 1500, placeholder: "Añade enlaces a los mensajes si puedes",
+        en: { label: "What happened?", placeholder: "Add links to the messages if you can" },
+      },
     ],
   },
   partner: {
     label: "Partnership / colaboración",
     emoji: "🤝",
     desc: "Alianzas entre comunidades o colaboraciones",
+    en: { label: "Partnership / collaboration", desc: "Community alliances or collaborations" },
     fields: [
-      { id: "comunidad", label: "Tu comunidad o proyecto", style: "short", max: 100 },
-      { id: "detalle", label: "Propuesta", style: "paragraph", max: 1500 },
+      { id: "comunidad", label: "Tu comunidad o proyecto", style: "short", max: 100, en: { label: "Your community or project" } },
+      { id: "detalle", label: "Propuesta", style: "paragraph", max: 1500, en: { label: "Proposal" } },
     ],
   },
   otro: {
     label: "Otro",
     emoji: "❓",
     desc: "Cualquier otra cosa",
+    en: { label: "Other", desc: "Anything else" },
     fields: [
-      { id: "asunto", label: "Asunto", style: "short", max: 100 },
-      { id: "detalle", label: "Detalle", style: "paragraph", max: 1500 },
+      { id: "asunto", label: "Asunto", style: "short", max: 100, en: { label: "Subject" } },
+      { id: "detalle", label: "Detalle", style: "paragraph", max: 1500, en: { label: "Details" } },
     ],
   },
 };
@@ -315,6 +475,7 @@ export const ticketTypes = {
 // ── Mensajes programados (días: 0 domingo … 6 sábado) ────────
 export const scheduled = [
   { time: "09:30", days: [1], channel: "general", message: "☕ **¡Buen lunes!** ¿En qué estáis trabajando esta semana? Contadlo aquí 👇" },
+  { time: "09:30", days: [1], channel: "en_general", message: "☕ **Happy Monday!** What are you working on this week? Tell us here 👇" },
 ];
 
 // ── Servidor de registros ────────────────────────────────────

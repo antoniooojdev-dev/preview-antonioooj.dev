@@ -7,7 +7,7 @@ import { box, etiqueta, gallery, h2, linkBtn, row, v2 } from "../lib/ui.js";
 import config from "../config.js";
 import { db, save } from "../lib/store.js";
 import { log } from "../lib/logger.js";
-import { socials } from "../servidor/plan.js";
+import { EN, socials } from "../servidor/plan.js";
 
 const EVERY_MS = 5 * 60_000;
 const KEEP = 200; // ids recordados por feed
@@ -49,26 +49,31 @@ export function parseFeed(xml) {
 
 const roleId = (key) => (key ? config.ids.roles[key] : "");
 
-/** Publica un mensaje (payload completo) y lo difunde si el canal es de anuncios */
-async function post(client, channelKey, payload) {
-  const channel = await client.channels.fetch(config.ids.channels[channelKey] ?? "").catch(() => null);
-  if (!channel?.isTextBased()) return;
-  const message = await channel.send(payload);
-  if (message.crosspostable) await message.crosspost().catch(() => {});
+/**
+ * Publica en el canal y en su gemelo en inglés (EN(clave)), cada uno con su idioma, y lo
+ * difunde si el canal es de anuncios. `build(lang)` devuelve el payload completo.
+ */
+async function post(client, channelKey, build) {
+  for (const [lang, key] of [["es", channelKey], ["en", EN(channelKey)]]) {
+    const channel = await client.channels.fetch(config.ids.channels[key] ?? "").catch(() => null);
+    if (!channel?.isTextBased()) continue;
+    const message = await channel.send(build(lang));
+    if (message.crosspostable) await message.crosspost().catch(() => {});
+  }
 }
 
 const when = (date) => `<t:${Math.floor((date ? new Date(date) : new Date()).getTime() / 1000)}:R>`;
 
 /** Vídeo: texto con el enlace suelto para que Discord muestre el reproductor */
-function videoPayload(feed, item, ping) {
+function videoPayload(feed, item, ping, lang) {
   return {
-    content: [etiqueta(`${feed.emoji} ${feed.name}`, "**vídeo nuevo**", ping && `<@&${ping}>`), h2(item.title), item.link].join("\n"),
+    content: [etiqueta(`${feed.emoji} ${feed.name}`, lang === "en" ? "**new video**" : "**vídeo nuevo**", ping && `<@&${ping}>`), h2(item.title), item.link].join("\n"),
     allowedMentions: { roles: ping ? [ping] : [] },
   };
 }
 
 /** Resto: tarjeta minimalista */
-function cardPayload(feed, item, ping) {
+function cardPayload(feed, item, ping, lang) {
   return {
     ...v2(
       box([
@@ -78,9 +83,9 @@ function cardPayload(feed, item, ping) {
         item.summary && "---",
         item.summary,
         "---",
-        `-# Publicado ${when(item.date)}`,
+        lang === "en" ? `-# Posted ${when(item.date)}` : `-# Publicado ${when(item.date)}`,
       ]),
-      item.link ? row(linkBtn(`Ver en ${feed.name}`, item.link, feed.emoji)) : [],
+      item.link ? row(linkBtn(lang === "en" ? `See on ${feed.name}` : `Ver en ${feed.name}`, item.link, feed.emoji)) : [],
     ),
     allowedMentions: { roles: ping ? [ping] : [] },
   };
@@ -109,7 +114,7 @@ async function checkFeed(client, feed) {
   const fresh = items.filter((i) => !seen.includes(i.id)).reverse(); // de más antigua a más nueva
   for (const item of fresh.slice(-5)) {
     const ping = firstRun ? null : roleId(feed.ping); // lo antiguo se publica sin mencionar
-    await post(client, feed.channel, feed.video ? videoPayload(feed, item, ping) : cardPayload(feed, item, ping));
+    await post(client, feed.channel, (lang) => (feed.video ? videoPayload(feed, item, ping, lang) : cardPayload(feed, item, ping, lang)));
   }
   db.socialSeen[feed.key] = [...fresh.map((i) => i.id), ...seen].slice(0, KEEP);
   if (fresh.length || firstRun) save();
@@ -144,22 +149,22 @@ async function checkTwitch(client) {
     save();
     const url = `https://twitch.tv/${TWITCH_USER}`;
     const ping = roleId(socials.twitch.ping);
-    await post(client, socials.twitch.channel, {
+    await post(client, socials.twitch.channel, (lang) => ({
       ...v2(
         box(
           [
             gallery(`${stream.thumbnail_url.replace("{width}", "1280").replace("{height}", "720")}?t=${Date.now()}`),
-            etiqueta("🔴 Twitch", "**en directo**", ping && `<@&${ping}>`),
+            etiqueta("🔴 Twitch", lang === "en" ? "**live now**" : "**en directo**", ping && `<@&${ping}>`),
             h2(stream.title),
             "---",
-            `-# ${stream.game_name || "Sin categoría"}`,
+            `-# ${stream.game_name || (lang === "en" ? "No category" : "Sin categoría")}`,
           ],
           0x9146ff,
         ),
-        row(linkBtn("Ver directo", url, "🔴")),
+        row(linkBtn(lang === "en" ? "Watch live" : "Ver directo", url, "🔴")),
       ),
       allowedMentions: { roles: ping ? [ping] : [] },
-    });
+    }));
   } else if (!stream && wasLive) {
     db.socialSeen.twitchLive = null;
     save();

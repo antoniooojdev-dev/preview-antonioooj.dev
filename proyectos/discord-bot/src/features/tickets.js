@@ -30,10 +30,33 @@ const pad = (n) => String(n).padStart(4, "0");
 /** Tipos de ticket del servidor (los del plano en el de AJ; los suyos en un servidor extra) */
 const tiposDe = (guildId) => de(guildId).ticketTypes;
 
+/** Tipo de ticket en el idioma pedido (plan.js → ticketTypes[].en y fields[].en) */
+const enIdioma = (type, lang) =>
+  lang === "en" && type?.en ? { ...type, ...type.en, fields: type.fields.map((f) => ({ ...f, ...(f.en ?? {}) })) } : type;
+const sufijo = (lang) => (lang === "en" ? ":en" : "");
+
 /** Mensaje del panel con el menú de tipos de ticket */
-export function panelMessage(guildId, { banner } = {}) {
-  const ticketTypes = tiposDe(guildId);
+export function panelMessage(guildId, { banner, lang = "es" } = {}) {
+  const ticketTypes = Object.fromEntries(Object.entries(tiposDe(guildId)).map(([k, t]) => [k, enIdioma(t, lang)]));
   const { nombre, tema, extra: esExtra } = de(guildId);
+  if (lang === "en") {
+    return v2(
+      box([
+        h1("Support"),
+        "Each type opens a short form and, once sent, a __private__ channel with the team.",
+        "---",
+        Object.values(ticketTypes).map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.emoji} **${t.label.toUpperCase()}**\n-# ${t.desc}`).join("\n"),
+        "---",
+        "-# **One ticket at a time**  ·  when closed, the conversation is sent by DM  ·  the team __never__ asks for payments or passwords outside a ticket",
+      ], tema.color),
+      row(
+        new StringSelectMenuBuilder()
+          .setCustomId("ticket:menu:en")
+          .setPlaceholder("📩 Open a ticket…")
+          .addOptions(Object.entries(ticketTypes).map(([value, t]) => ({ value, label: t.label, emoji: t.emoji, description: t.desc }))),
+      ),
+    );
+  }
   // servidores extra: más aire (línea en blanco entre tipos y separadores grandes)
   const corte = esExtra ? "===" : "---";
   return v2(
@@ -99,6 +122,25 @@ function ticketMessageExtra(t, type, { claimedName = null, icono = null } = {}) 
 export function ticketMessage(t, type, { claimedName = null, icono = null } = {}) {
   const { tema, extra: esExtra } = de(t.guildId);
   if (esExtra) return ticketMessageExtra(t, type, { claimedName, icono });
+  if (t.lang === "en") {
+    type = enIdioma(type, "en");
+    return v2(
+      box([
+        etiqueta(`${type.emoji} Ticket`, `**#${pad(t.number)}**`, discordTime(t.openedAt)),
+        h1(type.label),
+        `Hi <@${t.ownerId}> 👋 The team will answer **as soon as possible**; meanwhile, any screenshot or detail helps.`,
+        "---",
+        t.answers.map((a, i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${a.name.toUpperCase()}**\n${a.value}`).join("\n\n"),
+        "---",
+        claimedName ? `-# 🙋 Handled by **${claimedName}**` : "-# ⏳ **Pending**: as soon as someone from the team claims it, it shows here",
+        t.pings?.length && `-# Team ping: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
+      ], tema.color),
+      row(
+        btn("ticket:claim", claimedName ? `Handled by ${claimedName}`.slice(0, 80) : "Claim", { emoji: "🙋", style: tema.ok, disabled: !!claimedName }),
+        btn("ticket:close", "Close", { emoji: "🔒", style: ButtonStyle.Danger }),
+      ),
+    );
+  }
   return v2(
     box([
       etiqueta(`${type.emoji} Ticket`, `**#${pad(t.number)}**`, discordTime(t.openedAt)),
@@ -136,34 +178,38 @@ function openTicketOf(guild, userId) {
 
 // ── Router ───────────────────────────────────────────────────
 
-export async function onSelect(interaction, action) {
-  if (action === "menu") return showForm(interaction, interaction.values[0]);
+export async function onSelect(interaction, action, lang) {
+  if (action === "menu") return showForm(interaction, interaction.values[0], lang);
 }
 
-export async function onButton(interaction, action, arg) {
-  if (action === "quick") return showForm(interaction, arg);
+export async function onButton(interaction, action, arg, lang) {
+  if (action === "quick") return showForm(interaction, arg, lang);
   if (action === "open") return showForm(interaction, "soporte"); // paneles antiguos
   if (action === "claim") return claim(interaction);
   if (action === "close") return askClose(interaction);
 }
 
-export async function onModal(interaction, action, arg) {
-  if (action === "create") return create(interaction, arg);
+export async function onModal(interaction, action, arg, lang) {
+  if (action === "create") return create(interaction, arg, lang);
   if (action === "close") return close(interaction);
 }
 
 // ── Abrir ────────────────────────────────────────────────────
 
-async function showForm(interaction, typeKey) {
-  const type = tiposDe(interaction.guildId)[typeKey];
+/** Aviso de que ya tiene un ticket abierto */
+const yaAbierto = (id, lang) =>
+  lang === "en"
+    ? fail(`You can only have **one ticket at a time**, and there is one open already: <#${id}>`, "Ticket already open")
+    : fail(`Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${id}>`, "Ticket ya abierto");
+
+async function showForm(interaction, typeKey, lang) {
+  const type = enIdioma(tiposDe(interaction.guildId)[typeKey], lang);
   if (!type) return interaction.reply({ embeds: [fail("Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
 
   const existing = openTicketOf(interaction.guild, interaction.user.id);
-  if (existing) {
-    return interaction.reply({ embeds: [fail(`Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${existing[0]}>`, "Ticket ya abierto")], flags: MessageFlags.Ephemeral });
-  }
+  if (existing) return interaction.reply({ embeds: [yaAbierto(existing[0], lang)], flags: MessageFlags.Ephemeral });
 
-  const modal = new ModalBuilder().setCustomId(`ticket:create:${typeKey}`).setTitle(`${type.emoji} ${type.label}`.slice(0, 45));
+  const modal = new ModalBuilder().setCustomId(`ticket:create:${typeKey}${sufijo(lang)}`).setTitle(`${type.emoji} ${type.label}`.slice(0, 45));
   for (const f of type.fields.slice(0, 5)) {
     const input = new TextInputBuilder()
       .setCustomId(f.id)
@@ -177,16 +223,16 @@ async function showForm(interaction, typeKey) {
   return interaction.showModal(modal);
 }
 
-async function create(interaction, typeKey) {
+async function create(interaction, typeKey, lang) {
   const { guild, user } = interaction;
   const g = de(guild.id);
-  const type = g.ticketTypes[typeKey];
+  const type = enIdioma(g.ticketTypes[typeKey], lang);
   if (!type) return interaction.reply({ embeds: [fail("Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   // doble envío del formulario
   const existing = openTicketOf(guild, user.id);
-  if (existing) return interaction.editReply({ embeds: [fail(`Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${existing[0]}>`, "Ticket ya abierto")] });
+  if (existing) return interaction.editReply({ embeds: [yaAbierto(existing[0], lang)] });
 
   // cada servidor extra lleva su propia numeración
   const counter = g.extra ? `ticket:${guild.id}` : "ticket";
@@ -229,7 +275,7 @@ async function create(interaction, typeKey) {
       ? [g.roles.support]
       : [];
 
-  const ticket = { guildId: guild.id, ownerId: user.id, number, type: typeKey, openedAt: Date.now(), answers, pings };
+  const ticket = { guildId: guild.id, ownerId: user.id, number, type: typeKey, openedAt: Date.now(), answers, pings, ...(lang === "en" ? { lang } : {}) };
   db.tickets[channel.id] = ticket;
   save();
 
@@ -255,7 +301,12 @@ async function create(interaction, typeKey) {
   );
 
   return interaction.editReply({
-    embeds: [ok(`El canal privado con el equipo ya está abierto: ${channel}`, "Ticket abierto", "Allí se puede añadir cualquier captura o detalle").setColor(g.tema.color)],
+    embeds: [
+      (lang === "en"
+        ? ok(`Your private channel with the team is open: ${channel}`, "Ticket opened", "You can add any screenshot or detail there")
+        : ok(`El canal privado con el equipo ya está abierto: ${channel}`, "Ticket abierto", "Allí se puede añadir cualquier captura o detalle")
+      ).setColor(g.tema.color),
+    ],
   });
 }
 

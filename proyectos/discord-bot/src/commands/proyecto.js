@@ -30,6 +30,7 @@ export default {
         .setDescription("Crea la ficha de un proyecto (abre un formulario)")
         .addStringOption((o) => o.setName("categoria").setDescription("Tipo de proyecto").setRequired(true).addChoices(...catChoices))
         .addStringOption((o) => o.setName("estado").setDescription("Estado (por defecto: Activo)").addChoices(...statusChoices))
+        .addStringOption((o) => o.setName("version").setDescription("Versión (ej. v1.0.0)").setMaxLength(30))
         .addAttachmentOption((o) => o.setName("imagen").setDescription("Captura o portada")),
     )
     .addSubcommand((s) =>
@@ -42,7 +43,9 @@ export default {
         .addStringOption((o) => o.setName("version").setDescription("Versión actual (ej. v1.4.0)").setMaxLength(30))
         .addStringOption((o) => o.setName("enlace").setDescription("URL del proyecto").setMaxLength(300))
         .addStringOption((o) => o.setName("tecnologias").setDescription("Ej: Lua · ESX · NUI").setMaxLength(200))
-        .addStringOption((o) => o.setName("nombre").setDescription("Nuevo nombre").setMaxLength(90)),
+        .addStringOption((o) => o.setName("nombre").setDescription("Nuevo nombre").setMaxLength(90))
+        .addStringOption((o) => o.setName("resumen").setDescription("Nuevo resumen en español").setMaxLength(300))
+        .addStringOption((o) => o.setName("resumen_en").setDescription("Resumen en inglés (post de PROJECTS)").setMaxLength(300)),
     )
     .addSubcommand((s) => s.setName("lista").setDescription("Lista de proyectos por categoría")),
 
@@ -55,6 +58,7 @@ export default {
       pending.set(interaction.user.id, {
         category: interaction.options.getString("categoria"),
         status: interaction.options.getString("estado") ?? "activo",
+        version: interaction.options.getString("version") ?? "",
         image: interaction.options.getAttachment("imagen")?.url ?? null,
       });
       const field = (id, label, style, opts = {}) => {
@@ -68,9 +72,9 @@ export default {
         .addComponents(
           field("nombre", "Nombre", TextInputStyle.Short, { max: 90, placeholder: "antoniooojdev_police, Web de Navaja & Peine…" }),
           field("resumen", "Resumen (1–2 frases)", TextInputStyle.Paragraph, { max: 300 }),
+          field("resumen_en", "Resumen en inglés (opcional)", TextInputStyle.Paragraph, { required: false, max: 300, placeholder: "Si se deja vacío, el post en inglés usa el de español" }),
           field("tecnologias", "Tecnologías", TextInputStyle.Short, { required: false, max: 200, placeholder: "Lua · ESX · NUI" }),
           field("enlace", "Enlace", TextInputStyle.Short, { required: false, max: 300, placeholder: "https://…" }),
-          field("version", "Versión", TextInputStyle.Short, { required: false, max: 30, placeholder: "v1.0.0" }),
         );
       return interaction.showModal(modal);
     }
@@ -88,6 +92,8 @@ export default {
         link,
         stack: interaction.options.getString("tecnologias"),
         name: interaction.options.getString("nombre"),
+        summary: interaction.options.getString("resumen"),
+        summaryEn: interaction.options.getString("resumen_en"),
       });
       return interaction.editReply({ embeds: [ok(`**${p.name}**: <#${p.threadId}>`, "Ficha actualizada")] });
     }
@@ -126,9 +132,11 @@ export async function onModal(interaction, action) {
     ...data,
     name: get("nombre"),
     summary: get("resumen"),
+    summaryEn: get("resumen_en"),
     stack: get("tecnologias"),
     link,
-    version: get("version"),
   });
-  return interaction.editReply({ embeds: [ok(`Su ficha ya está en ${thread}.`, "Proyecto creado", "La primera novedad se publica con /novedad")] });
+  const p = Object.values(db.projects).find((x) => x.threadId === thread.id);
+  const en = p?.threadIdEn ? ` y en inglés en <#${p.threadIdEn}>` : "";
+  return interaction.editReply({ embeds: [ok(`Su ficha ya está en ${thread}${en}.`, "Proyecto creado", "La primera novedad se publica con /novedad")] });
 }

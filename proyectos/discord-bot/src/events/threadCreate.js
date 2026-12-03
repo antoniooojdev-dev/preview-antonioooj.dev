@@ -24,6 +24,38 @@ const avisos = {
         "-# Gracias por ayudar a mejorar el servidor y los proyectos.",
       ]),
     ),
+  sugerenciaEn: () =>
+    v2(
+      box([
+        etiqueta("💡 Suggestion", "**in review**"),
+        h2("Suggestion received"),
+        "---",
+        [
+          "**`01`**  The community votes with 👍 / 👎 on the **first message**",
+          "**`02`**  The team **reviews** it and changes its tag",
+          "**`03`**  If accepted, it is announced in updates",
+        ].join("\n"),
+        "---",
+        "-# Thanks for helping improve the server and the projects.",
+      ]),
+    ),
+  bugEn: () =>
+    v2(
+      box([
+        etiqueta("🐛 Bug", "**received**"),
+        h2("Thanks for reporting"),
+        "---",
+        "To fix it sooner, it helps if the post has:",
+        [
+          "**`01`**  The **steps** to reproduce it",
+          "**`02`**  What you **expected** to happen",
+          "**`03`**  Screenshots or the **console error** (F8 in FiveM)",
+        ].join("\n"),
+        "---",
+        "-# The team changes the tag to 🟡 Confirmed and ✅ Fixed as it progresses.",
+      ]),
+    ),
+  ayudaEn: () => v2(box([etiqueta("🆘 Help", "**open**"), "When it is solved, the **✅ Solved** tag helps others find the answer."])),
   bug: () =>
     v2(
       box([
@@ -68,6 +100,7 @@ export default {
     const key = keyOf(thread.parentId);
     if (!key) return;
     const def = forums[key];
+    const en = key.startsWith("en_");
 
     // el mensaje inicial puede tardar un momento en existir
     const starter = await thread.fetchStarterMessage().catch(() => null);
@@ -77,22 +110,22 @@ export default {
         await starter.react("👍").catch(() => {});
         await starter.react("👎").catch(() => {});
       }
-      const review = findTag(thread.parent, "En revisión");
+      const review = findTag(thread.parent, en ? "In review" : "En revisión");
       if (review && !thread.appliedTags.includes(review)) {
         await thread.setAppliedTags([...thread.appliedTags, review].slice(0, 5)).catch(() => {});
       }
-      await thread.send({ ...avisos.sugerencia(), allowedMentions: { parse: [] } }).catch(() => {});
+      await thread.send({ ...(en ? avisos.sugerenciaEn() : avisos.sugerencia()), allowedMentions: { parse: [] } }).catch(() => {});
       return;
     }
 
     if (def.bugs) {
-      await thread.send({ ...avisos.bug(), allowedMentions: { parse: [] } }).catch(() => {});
+      await thread.send({ ...(en ? avisos.bugEn() : avisos.bug()), allowedMentions: { parse: [] } }).catch(() => {});
       return;
     }
 
     if (def.reaction && starter) await starter.react(def.reaction).catch(() => {});
-    if (key === "ayuda") {
-      await thread.send({ ...avisos.ayuda(), allowedMentions: { parse: [] } }).catch(() => {});
+    if (key === "ayuda" || key === "en_ayuda") {
+      await thread.send({ ...(en ? avisos.ayudaEn() : avisos.ayuda()), allowedMentions: { parse: [] } }).catch(() => {});
     }
   },
 };

@@ -5,7 +5,7 @@
 import { Client, GatewayIntentBits } from "discord.js";
 import config from "../config.js";
 import { db, flush } from "../lib/store.js";
-import { refreshCard, updateCard } from "../features/projects.js";
+import { LANGS_PROYECTO, LK, refreshCard, updateCard } from "../features/projects.js";
 import { projectCategories } from "./plan.js";
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -42,21 +42,25 @@ for (const p of Object.values(db.projects)) {
   await refreshCard(guild, p);
   fichas++;
   for (const u of p.updates) {
-    const enPost = await mensaje(u.messageUrl);
-    if (!u.body && enPost) u.body = cuerpoAntiguo(enPost);
-    const img = (m) => (m?.attachments.first() ? `attachment://${m.attachments.first().name}` : null);
-    if (enPost) {
-      await enPost.edit({ ...updateCard({ p, u, body: u.body ?? "", imageRef: img(enPost), link: u.link, author: u.author }), allowedMentions: { parse: [] } });
-      tarjetas++;
-    }
-    const enNovedades = await mensaje(u.newsUrl);
-    if (enNovedades) {
-      const ping = config.ids.roles[projectCategories[p.category].role];
-      await enNovedades.edit({
-        ...updateCard({ p, u, body: u.body ?? "", imageRef: img(enNovedades), link: u.link, author: u.author, threadUrl: u.messageUrl, ping }),
-        allowedMentions: { parse: [] },
-      });
-      tarjetas++;
+    // los dos idiomas: post del proyecto y tarjeta de #novedades / #updates
+    for (const lang of LANGS_PROYECTO) {
+      const K = LK[lang];
+      const enPost = await mensaje(u[K.msg]);
+      if (!u.body && enPost && lang === "es") u.body = cuerpoAntiguo(enPost);
+      const img = (m) => (m?.attachments.first() ? `attachment://${m.attachments.first().name}` : null);
+      if (enPost) {
+        await enPost.edit({ ...updateCard({ p, u, lang, imageRef: img(enPost) }), allowedMentions: { parse: [] } });
+        tarjetas++;
+      }
+      const enNovedades = await mensaje(u[K.news]);
+      if (enNovedades) {
+        const ping = config.ids.roles[projectCategories[p.category].role];
+        await enNovedades.edit({
+          ...updateCard({ p, u, lang, imageRef: img(enNovedades), threadUrl: u[K.msg], ping }),
+          allowedMentions: { parse: [] },
+        });
+        tarjetas++;
+      }
     }
   }
 }
