@@ -12,6 +12,7 @@ export const DISCORD_INVITE = "https://discord.gg/FufV5PJxC";
 
 /** Ajustes generales del servidor */
 export const guildSettings = {
+  name: "antonioooj.dev · Comunidad",
   description: "Comunidad de AntonioooJ · webs, aplicaciones web, scripts de FiveM y bots de Discord. Aprende, comparte y sigue los proyectos.",
   verificationLevel: "Medium", // cuenta registrada hace más de 5 min
   explicitContentFilter: "AllMembers",
@@ -103,7 +104,7 @@ export const SUPPORT = [...STAFF, "soporte"];
 // Servidor minimalista: categorías en mayúsculas sin emoji, pocos canales y cada uno con un
 // solo emoji. Sin categoría de staff: el registro (logs, transcripciones y avisos de Discord)
 // va en TICKETS, que solo ve el equipo.
-// access: inicio · lectura · chat · escaparate · voz · stats · staff · soporte · registros
+// access: inicio · lectura · chat · escaparate · stats · staff · soporte · registros
 // type: text (por defecto) · announcement · forum · voice
 export const categories = [
   {
@@ -131,7 +132,14 @@ export const categories = [
     access: "chat",
     channels: [
       { key: "general", name: "💬・general", topic: "Charla general. Preséntate, comenta y sé buena gente." },
-      { key: "media", name: "🖼️・media", aliases: ["memes"], topic: "Capturas, clips y memes." },
+      {
+        key: "ayuda",
+        name: "🆘・ayuda",
+        type: "forum",
+        topic: "Abre un post por duda. Pega el código (con ```), el error completo y qué has probado. Marca ✅ Resuelto cuando esté.",
+        tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Bases de datos", "✅ Resuelto"],
+        reaction: "👍",
+      },
       { key: "comandos", name: "🤖・comandos", topic: "Comandos del bot (/nivel, /ranking, /recordatorio…) y subidas de nivel." },
     ],
   },
@@ -188,30 +196,6 @@ export const categories = [
     ],
   },
   {
-    key: "cat_dev",
-    name: "DESARROLLO",
-    access: "chat",
-    channels: [
-      { key: "programacion", name: "💻・programación", topic: "Webs, FiveM, bots… cualquier tema de desarrollo. Recursos útiles también aquí." },
-      {
-        key: "ayuda",
-        name: "🆘・ayuda",
-        type: "forum",
-        topic: "Abre un post por duda. Pega el código (con ```), el error completo y qué has probado. Marca ✅ Resuelto cuando esté.",
-        tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Bases de datos", "✅ Resuelto"],
-        reaction: "👍",
-      },
-      {
-        key: "tus_proyectos",
-        name: "✨・tus-proyectos",
-        type: "forum",
-        topic: "Enseña lo que estás construyendo: capturas, enlace y tecnologías. Se valora el feedback constructivo.",
-        tags: ["🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot", "🎨 Diseño", "🧪 En desarrollo", "✅ Terminado"],
-        reaction: "🔥",
-      },
-    ],
-  },
-  {
     // reaprovecha la antigua categoría INFORMACIÓN
     key: "cat_info",
     name: "SERVICIOS",
@@ -219,16 +203,6 @@ export const categories = [
     channels: [
       { key: "servicios", name: "💼・servicios", topic: "Webs, apps, scripts de FiveM y bots a medida." },
       { key: "abrir_ticket", name: "🎫・soporte", topic: "Abre un ticket privado con el equipo." },
-    ],
-  },
-  {
-    key: "cat_voz",
-    name: "VOZ",
-    access: "voz",
-    channels: [
-      { key: "crear_sala", name: "➕ Crear sala", type: "voice", tempVoice: true },
-      { key: "voz_general", name: "🔊 General", type: "voice" },
-      { key: "voz_afk", name: "💤 AFK", type: "voice", afk: true },
     ],
   },
   {
@@ -240,7 +214,9 @@ export const categories = [
         key: "logs",
         name: "📋・registro",
         access: "registros",
-        topic: "Entradas, salidas, mensajes borrados, verificaciones, automod, sanciones, tickets cerrados y avisos de Discord.",
+        // los registros del bot van al servidor de registros (más abajo); aquí solo lo que
+        // Discord exige dentro del propio servidor: avisos de Comunidad y alertas de AutoMod
+        topic: "Avisos de Discord y alertas de AutoMod. Los registros del bot están en el servidor de registros.",
       },
     ],
   },
@@ -338,6 +314,40 @@ export const ticketTypes = {
 
 // ── Mensajes programados (días: 0 domingo … 6 sábado) ────────
 export const scheduled = [
-  { time: "09:30", days: [1], channel: "programacion", message: "☕ **¡Buen lunes!** ¿En qué estáis trabajando esta semana? Contadlo aquí 👇" },
-  { time: "18:00", days: [5], channel: "general", message: "✨ **Viernes de proyectos** — enseñad lo que habéis hecho esta semana en <#{tus_proyectos}>." },
+  { time: "09:30", days: [1], channel: "general", message: "☕ **¡Buen lunes!** ¿En qué estáis trabajando esta semana? Contadlo aquí 👇" },
 ];
+
+// ── Servidor de registros ────────────────────────────────────
+// Servidor aparte, solo para el equipo, donde llegan todos los registros del bot (tickets,
+// sanciones, entradas y salidas…) en lugar del Discord principal. `npm run registros` lo monta
+// y guarda los IDs en data/servidor.json → registros. Todo oculto para @everyone.
+// `target`: el destino de sendLog() que escribe en ese canal.
+export const registros = {
+  guildId: "1578071442929483957",
+  name: "antonioooj.dev · Registros",
+  categories: [
+    {
+      key: "reg_cat_tickets",
+      name: "TICKETS",
+      channels: [
+        { key: "reg_tickets", name: "🎫・tickets", target: "ticketLogs", topic: "Tickets abiertos, atendidos y cerrados, con su transcripción." },
+      ],
+    },
+    {
+      key: "reg_cat_moderacion",
+      name: "MODERACIÓN",
+      channels: [
+        { key: "reg_sanciones", name: "🛡️・sanciones", target: "modLogs", topic: "Advertencias, mensajes limpiados y avisos del automod del bot." },
+        { key: "reg_mensajes", name: "🗑️・mensajes-borrados", target: "messageLogs", topic: "Mensajes borrados en el servidor principal." },
+      ],
+    },
+    {
+      key: "reg_cat_miembros",
+      name: "MIEMBROS",
+      channels: [
+        { key: "reg_entradas", name: "👋・entradas-salidas", target: "memberLogs", topic: "Quién entra y quién sale del servidor principal." },
+        { key: "reg_verificaciones", name: "✅・verificaciones", target: "logs", topic: "Normas aceptadas y verificaciones." },
+      ],
+    },
+  ],
+};

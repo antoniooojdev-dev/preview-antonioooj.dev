@@ -16,12 +16,12 @@ export default {
       color: config.colors.danger,
       fields: [
         { name: "Autor", value: `${message.author} (${message.author.id})`, inline: true },
-        { name: "Canal", value: message.channel.toString(), inline: true },
+        { name: "Canal", value: `${message.channel} (#${message.channel.name})`, inline: true },
         { name: "Contenido", value: message.content.slice(0, 1000) || "(sin texto)" },
         ...(message.attachments.size
           ? [{ name: "Adjuntos", value: message.attachments.map((a) => a.name).join(", ").slice(0, 1000) }]
           : []),
       ],
-    });
+    }, [], "messageLogs");
   },
 };

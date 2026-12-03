@@ -63,6 +63,6 @@ export default {
         { name: "Cuenta creada", value: discordTime(user.createdTimestamp), inline: true },
         ...(ageDays < NEW_ACCOUNT_DAYS ? [{ name: "⚠️ Atención", value: `Cuenta con menos de ${NEW_ACCOUNT_DAYS} días` }] : []),
       ],
-    });
+    }, [], "memberLogs");
   },
 };

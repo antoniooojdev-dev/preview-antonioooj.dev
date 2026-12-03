@@ -17,6 +17,6 @@ export default {
         { name: "Usuario", value: `${member.user} (${member.user.tag})`, inline: true },
         { name: "Se unió", value: member.joinedTimestamp ? discordTime(member.joinedTimestamp) : "desconocido", inline: true },
       ],
-    });
+    }, [], "memberLogs");
   },
 };

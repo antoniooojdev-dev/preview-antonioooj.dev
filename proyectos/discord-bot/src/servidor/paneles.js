@@ -54,7 +54,7 @@ const GUIA_CATEGORIAS = [
     t: "Comunidad",
     canales: [
       ["general", "La charla de siempre. Un buen sitio para **presentarse**."],
-      ["media", "Capturas, clips y memes."],
+      ["ayuda", "Un post por duda, con el **código** y el **error**."],
       ["comandos", "`/nivel`, `/ranking`, `/recordatorio` y las **subidas de nivel**."],
     ],
   },
@@ -78,25 +78,10 @@ const GUIA_CATEGORIAS = [
     ],
   },
   {
-    t: "Desarrollo",
-    canales: [
-      ["programacion", "Webs, FiveM, bots… cualquier tema de **desarrollo**."],
-      ["ayuda", "Un post por duda, con el **código** y el **error**."],
-      ["tus_proyectos", "Lo que está construyendo la comunidad."],
-    ],
-  },
-  {
     t: "Servicios",
     canales: [
       ["servicios", "Webs, apps, scripts de FiveM y bots **a medida**."],
       ["abrir_ticket", "Tickets **privados** con el equipo: soporte y presupuestos."],
-    ],
-  },
-  {
-    t: "Voz",
-    canales: [
-      ["crear_sala", "Al entrar se crea una sala __solo tuya__, que se borra al vaciarse."],
-      ["voz_general", "Para hablar con quien esté conectado."],
     ],
   },
 ];

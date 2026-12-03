@@ -6,7 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { fillChannelKeys, loadServidor } from "./lib/servidor.js";
-import { roles as planRoles, scheduled as planScheduled, STAFF, SUPPORT, ticketTypes as planTicketTypes } from "./servidor/plan.js";
+import { registros, roles as planRoles, scheduled as planScheduled, STAFF, SUPPORT, ticketTypes as planTicketTypes } from "./servidor/plan.js";
 import { extra } from "./servidores.js";
 import { ButtonStyle } from "discord.js";
 import { ACCENT } from "./lib/ui.js";
@@ -14,6 +14,12 @@ import { ACCENT } from "./lib/ui.js";
 const ids = loadServidor();
 const ch = (key) => ids.channels[key] ?? "";
 const role = (key) => ids.roles[key] ?? "";
+// canal del servidor de registros para un destino de sendLog(); si aún no está montado
+// (npm run registros), todo sigue yendo a 📋・registro del servidor principal
+const reg = (target) => {
+  const def = registros.categories.flatMap((c) => c.channels).find((c) => c.target === target);
+  return (def && ids.registros?.channels?.[def.key]) || ch("logs");
+};
 
 const config = {
   timezone: "Europe/Madrid",
@@ -30,9 +36,12 @@ const config = {
 
   channels: {
     welcome: ch("general"), // mensaje de bienvenida (sin canal propio: servidor minimalista)
-    logs: ch("logs"), // entradas/salidas, mensajes borrados, verificaciones, automod, sanciones
-    modLogs: ch("logs"),
-    ticketLogs: ch("logs"), // tickets y transcripciones (todo en 📋・registro)
+    // registros: en el servidor de registros (plan.js → registros), no en el principal
+    logs: reg("logs"), // verificaciones y lo que no tenga destino propio
+    modLogs: reg("modLogs"), // advertencias, limpiar, automod del bot
+    ticketLogs: reg("ticketLogs"), // tickets y transcripciones
+    memberLogs: reg("memberLogs"), // entradas y salidas
+    messageLogs: reg("messageLogs"), // mensajes borrados
     levelUp: ch("comandos"), // subidas de nivel (vacío = en el mismo canal)
     ticketCategory: ch("cat_tickets"), // categoría donde se crean los tickets
     rules: ch("normas"),

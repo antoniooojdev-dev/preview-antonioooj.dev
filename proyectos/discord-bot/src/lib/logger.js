@@ -14,13 +14,14 @@ export const log = {
  * @param {import("discord.js").Guild} guild
  * @param {{ title: string, description?: string, color?: number, fields?: {name:string,value:string,inline?:boolean}[] }} entry
  * @param {import("discord.js").AttachmentBuilder[]} [files]
- * @param {"logs"|"modLogs"|"ticketLogs"} [target] canal de registro de config.channels
+ * @param {"logs"|"modLogs"|"ticketLogs"|"memberLogs"|"messageLogs"} [target] canal de registro de config.channels
  */
 export async function sendLog(guild, { title, description, color = config.colors.neutral, fields = [] }, files = [], target = "logs") {
   const { channels } = de(guild.id);
   const channelId = channels[target] || channels.logs;
   if (!channelId) return;
-  const channel = guild.channels.cache.get(channelId);
+  // puede estar en otro servidor (el de registros): se busca entre todos los del bot
+  const channel = guild.client.channels.cache.get(channelId);
   if (!channel?.isTextBased()) return;
 
   const embed = new EmbedBuilder().setTitle(String(title).toLocaleUpperCase("es-ES")).setColor(color).setTimestamp();

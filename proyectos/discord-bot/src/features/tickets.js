@@ -247,7 +247,7 @@ async function create(interaction, typeKey) {
       fields: [
         { name: "Tipo", value: `${type.emoji} ${type.label}`, inline: true },
         { name: "Usuario", value: `${user} (${user.id})`, inline: true },
-        { name: "Canal", value: channel.toString(), inline: true },
+        { name: "Canal", value: `${channel} (#${channel.name})`, inline: true },
       ],
     },
     [],

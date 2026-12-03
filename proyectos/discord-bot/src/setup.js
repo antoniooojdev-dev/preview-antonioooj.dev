@@ -334,6 +334,7 @@ const afk = categories.flatMap((c) => c.channels).find((c) => c.afk);
 const iconPath = join(ROOT, "assets", "logo.png");
 await guild
   .edit({
+    ...(guildSettings.name ? { name: guildSettings.name } : {}),
     description: guildSettings.description,
     afkChannel: afk ? ids.channels[afk.key] : null,
     afkTimeout: guildSettings.afkTimeout,
