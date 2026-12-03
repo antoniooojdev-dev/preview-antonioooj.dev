@@ -19,6 +19,7 @@
     "migrar-proyectos": "node --env-file=.env src/servidor/migrar-proyectos.js",
     "registros": "node --env-file=.env src/servidor/registros.js",
     "proyectos-en": "node --env-file=.env src/servidor/proyectos-en.js",
+    "rehacer-tareas": "node --env-file=.env src/servidor/rehacer-tareas.js",
     "paneles-extra": "node --env-file=.env src/servidor/paneles-extra.js"
   },
   "dependencies": {
