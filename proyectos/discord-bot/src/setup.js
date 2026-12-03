@@ -252,7 +252,14 @@ function forumTags(def, existing) {
     const [emoji, ...rest] = t.split(" ");
     const name = rest.join(" ").slice(0, 20);
     const prev = existing?.availableTags?.find((x) => x.name === name);
-    return { ...(prev?.id ? { id: prev.id } : {}), name, emoji: { id: null, name: emoji }, moderated: !!def.moderatedAll || MODERATED_TAGS.has(name) };
+    // emoji propio del servidor (<:nombre:id>) o normal
+    const propio = emoji.match(/^<a?:\w+:(\d+)>$/);
+    return {
+      ...(prev?.id ? { id: prev.id } : {}),
+      name,
+      emoji: propio ? { id: propio[1], name: null } : { id: null, name: emoji },
+      moderated: !!def.moderatedAll || MODERATED_TAGS.has(name),
+    };
   });
 }
 

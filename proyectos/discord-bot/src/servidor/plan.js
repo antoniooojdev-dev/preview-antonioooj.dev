@@ -48,6 +48,14 @@ export const updateTypes = {
   correccion: { label: "Corrección", en: "Fix", emoji: "🐛" },
 };
 
+// Estados de /tarea (foro 🗺️・roadmap). emoji: los del servidor (<:nombre:id>);
+// tag: nombre de la etiqueta del foro (máx. 20 caracteres)
+export const taskStatus = {
+  pendiente: { label: "Pendiente", en: "Pending", emoji: "<:pendiente:1578068588693159956>", tag: "Pendiente · Pending" },
+  progreso: { label: "En progreso", en: "In progress", emoji: "🔨", tag: "En progreso · WIP" },
+  completado: { label: "Completado", en: "Done", emoji: "<:aceptado:1578068275621920920>", tag: "Completado · Done" },
+};
+
 // Tipos de /publicar (tarjeta en #novedades y en #updates)
 export const postTypes = {
   script: { label: "Nuevo script", en: "New script", emoji: "🚀" },
@@ -145,7 +153,14 @@ export const categories = [
         type: "forum",
         access: "escaparate",
         topic: "Lo pendiente, lo que está en marcha y lo completado · What is pending, in progress and done. Un post por tarea · One post per task.",
-        tags: ["🕓 Pendiente · Pending", "🔨 En progreso · WIP", "✅ Completado · Done", "🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot"],
+        // las de estado las pone /tarea; los emojis son los del servidor
+        tags: [
+          "<:pendiente:1578068588693159956> Pendiente · Pending",
+          "🔨 En progreso · WIP",
+          "<:aceptado:1578068275621920920> Completado · Done",
+          "🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot", "💬 Discord",
+        ],
+        tasks: true,
         moderatedAll: true,
         reaction: "👀",
       },
