@@ -26,8 +26,8 @@ export const guildSettings = {
 // español con la clave «en_<clave>»). Se puede tener uno o los dos. INICIO (normas y
 // verificación) y TICKETS son comunes.
 export const LANGS = {
-  es: { role: "idioma_es", label: "Español", emoji: "🇪🇸" },
-  en: { role: "idioma_en", label: "English", emoji: "🇬🇧" },
+  es: { role: "idioma_es", label: "Español", emoji: "<:bandera_es:1578163907447492698>" }, // emoji del servidor
+  en: { role: "idioma_en", label: "English", emoji: "<:bandera_uk:1578163886232707223>" },
 };
 /** Clave del canal gemelo en inglés (novedades → en_novedades) */
 export const EN = (key) => `en_${key}`;
@@ -436,6 +436,8 @@ export const emojis = {
   paginasWeb: "<:paginas_web:1578162646577057962>",
   scriptsFivem: "<:scripts_fivem:1578162665510010920>",
   botsDiscord: "<:bots_discord:1578162680798126211>",
+  normasDiscord: "<:normas_discord:1578163921448341645>",
+  aceptoNormas: "<:acepto_normas:1578163934907736204>",
 };
 
 export const ticketTypes = {

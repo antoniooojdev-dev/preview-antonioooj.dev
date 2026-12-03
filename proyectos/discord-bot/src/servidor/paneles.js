@@ -9,7 +9,7 @@ import { panelMessage as verificationPanel } from "../features/verification.js";
 import { panelMessage as rolesPanel } from "../features/selfroles.js";
 import { idiomaRow } from "../features/idioma.js";
 import { box, btn, h1, h3, linkBtn, MAYUS, row, v2, withThumb } from "../lib/ui.js";
-import { EN, emojis as E, LOGO, projectCategories, roles as planRoles, SITE, socials, taskStatus } from "./plan.js";
+import { EN, emojis as E, LANGS, LOGO, projectCategories, roles as planRoles, SITE, socials, taskStatus } from "./plan.js";
 
 const chan = (key) => (config.ids.channels[key] ? `<#${config.ids.channels[key]}>` : `#${key}`);
 const role = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : key);
@@ -38,11 +38,11 @@ function normas() {
   ];
   const lista = (r) => r.map(([t, d], i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${MAYUS(t)}**\n${d}`).join("\n\n");
   return v2(
-    box([h1("Normas", "🇪🇸"), "---", lista(rules)]),
-    box([h1("Rules", "🇬🇧"), "---", lista(rulesEn)]),
+    box([h1("Normas", LANGS.es.emoji), "---", lista(rules)]),
+    box([h1("Rules", LANGS.en.emoji), "---", lista(rulesEn)]),
     row(
-      btn("verify:normas", "Acepto las normas · I accept the rules", { emoji: "✅", style: ButtonStyle.Success }),
-      linkBtn("Discord Guidelines", "https://discord.com/guidelines", "📘"),
+      btn("verify:normas", "Acepto las normas · I accept the rules", { emoji: E.aceptoNormas, style: ButtonStyle.Success }),
+      linkBtn("Discord Guidelines", "https://discord.com/guidelines", E.normasDiscord),
     ),
     // idioma: se guarda ya y se aplica al verificarse
     idiomaRow(),

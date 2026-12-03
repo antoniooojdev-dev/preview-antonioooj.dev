@@ -3,7 +3,7 @@
 // Antes de verificarse solo se guarda la elección (db.idioma); los roles se dan al verificarse,
 // para que nadie vea el servidor sin haber aceptado las normas.
 
-import { StringSelectMenuBuilder } from "discord.js";
+import { parseEmoji, StringSelectMenuBuilder } from "discord.js";
 import config from "../config.js";
 import { db, save } from "../lib/store.js";
 import { box, etiqueta, h3, row, v2Ephemeral } from "../lib/ui.js";
@@ -59,7 +59,7 @@ export const idiomaRow = () =>
         Object.entries(LANGS).map(([value, l]) => ({
           value,
           label: l.label,
-          emoji: l.emoji,
+          emoji: parseEmoji(l.emoji),
           description: value === "es" ? "Ver las categorías en español" : "See the English categories",
         })),
       ),
