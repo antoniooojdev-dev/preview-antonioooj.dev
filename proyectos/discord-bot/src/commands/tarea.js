@@ -1,7 +1,7 @@
 // /tarea nueva · /tarea estado: tareas del foro 🗺️・roadmap (ver features/tareas.js)
 
 import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import { autocomplete, cambiarEstado, crearTarea, lista, taskCategories } from "../features/tareas.js";
+import { autocomplete, cambiarEstado, crearTarea, emo, lista, taskCategories } from "../features/tareas.js";
 import { fail, ok } from "../lib/embeds.js";
 import { taskStatus } from "../servidor/plan.js";
 
@@ -55,7 +55,7 @@ export default {
         categoria: interaction.options.getString("categoria"),
         autor,
       });
-      return interaction.editReply({ embeds: [ok(`${taskStatus.pendiente.emoji} ${thread}`, "Tarea creada")] });
+      return interaction.editReply({ embeds: [ok(`${emo("pendiente")} ${thread}`, "Tarea creada")] });
     }
 
     try {
@@ -64,7 +64,7 @@ export default {
         autor,
         nota: interaction.options.getString("nota"),
       });
-      return interaction.editReply({ embeds: [ok(`${taskStatus[estado].emoji} ${thread} → **${taskStatus[estado].label}**`, "Estado cambiado")] });
+      return interaction.editReply({ embeds: [ok(`${emo(estado)} ${thread} → **${taskStatus[estado].label}**`, "Estado cambiado")] });
     } catch (err) {
       return interaction.editReply({ embeds: [fail(err.message)] });
     }

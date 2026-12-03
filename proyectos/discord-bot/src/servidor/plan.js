@@ -49,10 +49,11 @@ export const updateTypes = {
 };
 
 // Estados de /tarea (foro 🗺️・roadmap, solo en español). emoji: los del servidor (<:nombre:id>);
+// emojiNombre: emoji del servidor que se busca por su nombre (si aún no existe, se usa `emoji`);
 // tag: nombre de la etiqueta del foro (máx. 20 caracteres)
 export const taskStatus = {
   pendiente: { label: "Pendiente", emoji: "<:pendiente:1578068588693159956>", tag: "Pendiente" },
-  progreso: { label: "En progreso", emoji: "🔨", tag: "En progreso" },
+  progreso: { label: "En progreso", emoji: "🔨", emojiNombre: "en_progreso", tag: "En progreso" },
   completado: { label: "Completado", emoji: "<:aceptado:1578068275621920920>", tag: "Completado" },
 };
 
@@ -157,13 +158,9 @@ export const categories = [
         type: "forum",
         access: "desarrollo",
         topic: "Lo pendiente, lo que está en marcha y lo completado. Un post por tarea.",
-        // las de estado las pone /tarea; los emojis son los del servidor
-        tags: [
-          "<:pendiente:1578068588693159956> Pendiente",
-          "🔨 En progreso",
-          "<:aceptado:1578068275621920920> Completado",
-          "🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot", "💬 Discord",
-        ],
+        // solo los estados (los pone /tarea y el botón de la ficha); emojis del servidor.
+        // {nombre|reserva}: emoji del servidor buscado por nombre, o la reserva si aún no existe
+        tags: ["<:pendiente:1578068588693159956> Pendiente", "{en_progreso|🔨} En progreso", "<:aceptado:1578068275621920920> Completado"],
         tasks: true,
         moderatedAll: true,
         reaction: "👀",

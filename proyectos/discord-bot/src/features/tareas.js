@@ -1,7 +1,8 @@
 // Tareas del foro 🗺️・roadmap (categoría DEVELOPING): cada tarea es un post con su ficha.
 //  · /tarea nueva   → post con la ficha y la etiqueta «Pendiente» (emoji del servidor)
 //  · /tarea estado  → cambia la etiqueta, rehace la ficha y deja un aviso dentro del post
-//  · botón «Aceptar sugerencia» de la ficha (solo equipo) → la marca como completada
+//  · botones de la ficha (helpers y equipo): «Aceptar sugerencia» → En progreso;
+//    después «Tarea finalizada» → Completado
 // Solo en español. db.tareas[threadId] = { titulo, detalle, categoria, estado, autor, creada, historial[] }
 
 import { ButtonStyle, ChannelType, MessageFlags, PermissionFlagsBits } from "discord.js";
@@ -24,15 +25,32 @@ function roadmap(guild) {
   return ch?.type === ChannelType.GuildForum ? ch : null;
 }
 
-/** Etiquetas del post: su estado y su categoría */
+/** Etiqueta del post: la de su estado */
 function tags(forum, t) {
-  const porNombre = (n) => forum.availableTags.find((x) => x.name === n)?.id;
-  const cat = taskCategories[t.categoria];
-  return [porNombre(taskStatus[t.estado].tag), cat && forum.availableTags.find((x) => x.name.endsWith(cat.tag))?.id].filter(Boolean);
+  return [forum.availableTags.find((x) => x.name === taskStatus[t.estado].tag)?.id].filter(Boolean);
 }
 
+// emojis del servidor buscados por nombre (taskStatus[].emojiNombre); se cargan con cargarEmojis()
+const propios = {};
+export async function cargarEmojis(guild) {
+  // consulta a Discord: así un emoji subido después se usa sin reiniciar el bot
+  await guild.emojis.fetch().catch(() => {});
+  for (const [k, s] of Object.entries(taskStatus)) {
+    const e = s.emojiNombre && guild.emojis.cache.find((x) => x.name === s.emojiNombre);
+    if (e) propios[k] = `<:${e.name}:${e.id}>`;
+  }
+}
+/** Emoji de un estado: el del servidor si existe, si no el de reserva */
+export const emo = (estado) => propios[estado] ?? taskStatus[estado].emoji;
+
 /** Estado con su emoji: «<:pendiente:…> Pendiente» */
-export const estadoTexto = (estado) => `${taskStatus[estado].emoji} **${taskStatus[estado].label}**`;
+export const estadoTexto = (estado) => `${emo(estado)} **${taskStatus[estado].label}**`;
+
+/** { id, name } de un emoji <:nombre:id> (para los botones) o el emoji normal */
+const emojiBoton = (e) => {
+  const m = e.match(/^<a?:(\w+):(\d+)>$/);
+  return m ? { id: m[2], name: m[1] } : e;
+};
 
 /**
  * Descripción en lista: cada línea o cada «- » es un punto.
@@ -51,8 +69,17 @@ export const lista = (texto) =>
 /** Ficha (primer mensaje del post) */
 export function taskCard(t) {
   const cat = taskCategories[t.categoria];
+  const aceptada = t.historial.findLast((h) => h.estado === "progreso");
   const hecho = t.historial.findLast((h) => h.estado === "completado");
-  const completada = t.estado === "completado";
+  const quien = (h) => `${ts(h.at, "D")}${h.autor ? ` · **${h.autor}**` : ""}`;
+  // botón según el estado: aceptar → finalizar → finalizada (desactivado)
+  const id = t.threadId ?? "0";
+  const boton =
+    t.estado === "pendiente"
+      ? btn(`tarea:aceptar:${id}`, "Aceptar sugerencia", { emoji: emojiBoton(emo("progreso")), style: ButtonStyle.Success })
+      : t.estado === "progreso"
+        ? btn(`tarea:finalizar:${id}`, "Tarea finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Success })
+        : btn(`tarea:hecha:${id}`, "Finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Secondary, disabled: true });
   return v2(
     box([
       etiqueta("Tarea", cat && `${cat.emoji} ${cat.label}`),
@@ -63,21 +90,20 @@ export function taskCard(t) {
       [
         `**ESTADO** · ${estadoTexto(t.estado)}`,
         `**CREADA** · ${ts(t.creada, "D")}${t.autor ? ` · **${t.autor}**` : ""}`,
-        completada && hecho ? `**ACEPTADA** · ${ts(hecho.at, "D")}${hecho.autor ? ` · **${hecho.autor}**` : ""}` : `**ACTUALIZADA** · ${ts(t.historial.at(-1)?.at ?? t.creada)}`,
-      ].join("\n"),
+        t.estado !== "pendiente" && aceptada && `**ACEPTADA** · ${quien(aceptada)}`,
+        t.estado === "completado" && hecho && `**FINALIZADA** · ${quien(hecho)}`,
+        t.estado === "pendiente" && t.historial.length && `**ACTUALIZADA** · ${ts(t.historial.at(-1).at)}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
     ]),
-    // debajo, fuera del recuadro; solo lo puede usar el equipo
-    row(
-      btn(`tarea:aceptar:${t.threadId ?? "0"}`, completada ? "Sugerencia aceptada" : "Aceptar sugerencia", {
-        emoji: { id: "1578068275621920920", name: "aceptado" },
-        style: ButtonStyle.Success,
-        disabled: completada,
-      }),
-    ),
+    // debajo, fuera del recuadro; solo lo pueden usar helpers y equipo
+    row(boton),
   );
 }
 
 export async function crearTarea(guild, { titulo, detalle, categoria, autor }) {
+  await cargarEmojis(guild);
   const forum = roadmap(guild);
   if (!forum) throw new Error("No existe el foro 🗺️・roadmap. Ejecuta `npm run setup`.");
   const t = { titulo, detalle: detalle || null, categoria: categoria || null, estado: "pendiente", autor, creada: Date.now(), historial: [] };
@@ -98,6 +124,7 @@ export async function crearTarea(guild, { titulo, detalle, categoria, autor }) {
 export async function cambiarEstado(guild, threadId, estado, { autor, nota } = {}) {
   const t = tareas()[threadId];
   if (!t) throw new Error("Tarea no encontrada.");
+  await cargarEmojis(guild);
   const thread = await guild.channels.fetch(threadId).catch(() => null);
   if (!thread) throw new Error("El post de esa tarea ya no existe.");
   const antes = t.estado;
@@ -113,7 +140,7 @@ export async function cambiarEstado(guild, threadId, estado, { autor, nota } = {
   await thread.send({
     ...v2(
       box([
-        etiqueta("Estado", `${taskStatus[antes].emoji} → ${taskStatus[estado].emoji}`),
+        etiqueta("Estado", `${emo(antes)} → ${emo(estado)}`),
         estadoTexto(estado),
         nota,
         autor && `-# ${autor} · ${ts(Date.now())}`,
@@ -141,14 +168,24 @@ export function autocomplete(interaction) {
 export const puedeTareas = (interaction) =>
   interaction.memberPermissions.has(PermissionFlagsBits.ManageThreads) || interaction.memberPermissions.has(PermissionFlagsBits.ManageGuild);
 
-/** Botón «Aceptar sugerencia» de la ficha: solo helpers y equipo */
+/**
+ * Botones de la ficha (solo helpers y equipo):
+ *  «Aceptar sugerencia» (pendiente → en progreso) · «Tarea finalizada» (en progreso → completado)
+ */
+const PASOS = {
+  aceptar: { desde: "pendiente", hasta: "progreso", nota: "Sugerencia aceptada: tarea en progreso." },
+  finalizar: { desde: "progreso", hasta: "completado", nota: "Tarea finalizada." },
+};
+
 export async function onButton(interaction, action, threadId) {
-  if (action !== "aceptar") return;
+  const paso = PASOS[action];
+  if (!paso) return;
   const responder = (texto) => interaction.reply({ ...v2(box([texto])), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
-  if (!puedeTareas(interaction)) return responder("Solo los **helpers** y el **equipo** pueden aceptar sugerencias.");
+  if (!puedeTareas(interaction)) return responder("Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
   const t = tareas()[threadId];
   if (!t) return responder("Tarea no encontrada.");
-  if (t.estado === "completado") return responder(`Esta sugerencia ya está **aceptada** ${taskStatus.completado.emoji}`);
+  // pulsado dos veces o con la ficha desfasada
+  if (t.estado !== paso.desde) return responder(`Esta tarea ya está en ${estadoTexto(t.estado)}.`);
   await interaction.deferUpdate();
-  await cambiarEstado(interaction.guild, threadId, "completado", { autor: interaction.member.displayName, nota: "Sugerencia aceptada." });
+  await cambiarEstado(interaction.guild, threadId, paso.hasta, { autor: interaction.member.displayName, nota: paso.nota });
 }

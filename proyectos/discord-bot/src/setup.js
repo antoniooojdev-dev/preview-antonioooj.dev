@@ -70,6 +70,7 @@ if (!guild) {
 guild = await guild.fetch();
 await guild.channels.fetch();
 await guild.roles.fetch();
+await guild.emojis.fetch();
 const me = await guild.members.fetchMe();
 ids.guildId = guild.id;
 say("🏠", `Servidor: ${guild.name} (${guild.id}) · ${guild.memberCount} miembros`);
@@ -251,9 +252,14 @@ const MODERATED_TAGS = new Set([
 
 function forumTags(def, existing) {
   return def.tags.map((t) => {
-    const [emoji, ...rest] = t.split(" ");
+    let [emoji, ...rest] = t.split(" ");
     const name = rest.join(" ").slice(0, 20);
-    // emoji propio del servidor (<:nombre:id>) o normal
+    // emoji propio del servidor (<:nombre:id> o {nombre|reserva} buscado por nombre) o normal
+    const porNombre = emoji.match(/^\{(\w+)\|(.+)\}$/);
+    if (porNombre) {
+      const e = guild.emojis.cache.find((x) => x.name === porNombre[1]);
+      emoji = e ? `<:${e.name}:${e.id}>` : porNombre[2];
+    }
     const propio = emoji.match(/^<a?:\w+:(\d+)>$/);
     // la misma etiqueta aunque cambie de nombre (mismo emoji): los posts no la pierden
     const prev =
