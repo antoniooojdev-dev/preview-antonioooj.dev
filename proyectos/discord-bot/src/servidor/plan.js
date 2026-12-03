@@ -154,6 +154,8 @@ export const categories = [
     channels: [
       // cómo funciona el sistema de tareas (panel para los helpers)
       { key: "tareas", name: "tareas", topic: "Cómo funciona el sistema de tareas del roadmap." },
+      // /resumen publica aquí lo añadido, arreglado y eliminado
+      { key: "resumen", name: "resumen", topic: "Resúmenes de cambios: lo añadido, lo arreglado y lo eliminado (/resumen)." },
       {
         key: "roadmap",
         name: "🗺️・roadmap",

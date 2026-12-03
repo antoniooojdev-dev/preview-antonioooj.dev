@@ -490,6 +490,15 @@ function tareas() {
       h3("Cambiar el estado a mano", "🔁"),
       "**`/tarea estado`** · se elige la tarea de la lista, el estado (también para **volver atrás**) y una nota opcional que sale en el post.",
       "---",
+      h3("Resumen de cambios", "🧾"),
+      [
+        `**\`/resumen\`** · publica en ${chan("resumen")} lo que se ha hecho, con tres casillas:`,
+        "- **añadido** · `- sonido de megáfono - radio nueva`",
+        "- **arreglado** · `- el garaje no guardaba`",
+        "- **eliminado** · `- mapeado x`",
+        "-# Basta con rellenar una; **titulo** (opcional) dice de qué es.",
+      ].join("\n"),
+      "---",
       h3("Buenas prácticas", "📌"),
       [
         "- **Una tarea por post**: si falla otra cosa, otra tarea",
