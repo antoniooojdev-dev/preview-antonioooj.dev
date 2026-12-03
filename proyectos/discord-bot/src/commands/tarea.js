@@ -17,7 +17,7 @@ export default {
         .setDescription("Crea una tarea pendiente en 🗺️・roadmap")
         .addStringOption((o) => o.setName("titulo").setDescription("Nombre del script que falla").setRequired(true).setMaxLength(100))
         .addStringOption((o) =>
-          o.setName("descripcion").setDescription("Qué pasa, por guiones: - no carga el mapa - error en F8").setMaxLength(1500),
+          o.setName("descripcion").setDescription("Qué pasa, por guiones: - no carga el mapa - error en F8").setRequired(true).setMaxLength(1500),
         )
         .addStringOption((o) =>
           o

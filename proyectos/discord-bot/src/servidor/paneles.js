@@ -9,7 +9,7 @@ import { panelMessage as verificationPanel } from "../features/verification.js";
 import { panelMessage as rolesPanel } from "../features/selfroles.js";
 import { idiomaRow } from "../features/idioma.js";
 import { box, btn, h1, h3, linkBtn, MAYUS, row, v2, withThumb } from "../lib/ui.js";
-import { EN, LOGO, projectCategories, roles as planRoles, SITE, socials } from "./plan.js";
+import { EN, LOGO, projectCategories, roles as planRoles, SITE, socials, taskStatus } from "./plan.js";
 
 const chan = (key) => (config.ids.channels[key] ? `<#${config.ids.channels[key]}>` : `#${key}`);
 const role = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : key);
@@ -455,6 +455,53 @@ function githubEn() {
   });
 }
 
+// ── #tareas (DEVELOPING): guía del sistema de tareas para los helpers ──
+function tareas() {
+  const e = (k) => taskStatus[k].emoji;
+  return v2(
+    box([
+      h1("Sistema de tareas"),
+      `Cada tarea es un **post** de ${chan("roadmap")} con su ficha. Se crean y se mueven con \`/tarea\` y con los botones de la propia ficha.`,
+      "---",
+      h3("Crear una tarea", "📝"),
+      [
+        "**`/tarea nueva`**",
+        "- **titulo** · el nombre del script que falla",
+        "- **descripcion** · __obligatoria__, por guiones: `- no carga el mapa - error en F8`",
+        "- **categoria** · opcional (FiveM, Web, App web, Bot o Discord)",
+        "-# La tarea nace en **Pendiente**.",
+      ].join("\n"),
+      "---",
+      h3("Estados", "🚦"),
+      [
+        `${e("pendiente")} **PENDIENTE** · en revisión  ·  ficha en __ámbar__`,
+        `${e("progreso")} **EN PROGRESO** · aceptada y en marcha  ·  ficha en __azul__`,
+        `${e("completado")} **COMPLETADO** · terminada  ·  ficha en __verde__`,
+      ].join("\n"),
+      "---",
+      h3("Botones de la ficha", "🔘"),
+      [
+        `**\`01\`**  **Aceptar sugerencia** → pasa a ${e("progreso")} **En progreso**`,
+        `**\`02\`**  **Tarea finalizada** → pasa a ${e("completado")} **Completado**`,
+        "**`03`**  Terminada, el botón queda como **Finalizada** (desactivado)",
+        "-# Cada cambio deja un aviso dentro del post con quién lo hizo y cuándo.",
+      ].join("\n"),
+      "---",
+      h3("Cambiar el estado a mano", "🔁"),
+      "**`/tarea estado`** · se elige la tarea de la lista, el estado (también para **volver atrás**) y una nota opcional que sale en el post.",
+      "---",
+      h3("Buenas prácticas", "📌"),
+      [
+        "- **Una tarea por post**: si falla otra cosa, otra tarea",
+        "- Los detalles, capturas y dudas van **dentro del post**",
+        "- Un post borrado desaparece de la lista de `/tarea estado`",
+      ].join("\n"),
+      "---",
+      "-# Pueden usarlo los 🛠️ **HELPER** y el equipo.",
+    ]),
+  );
+}
+
 /** canal (key del plano) → función que construye el/los mensaje(s) */
 export const paneles = {
   normas,
@@ -466,6 +513,7 @@ export const paneles = {
   github,
   abrir_ticket: () => ticketPanel(),
   verificacion: () => verificationPanel(),
+  tareas,
   // gemelos en inglés
   [EN("guia")]: guide,
   [EN("servicios")]: services,

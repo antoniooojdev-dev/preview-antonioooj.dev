@@ -50,11 +50,11 @@ export const updateTypes = {
 
 // Estados de /tarea (foro 🗺️・roadmap, solo en español). emoji: los del servidor (<:nombre:id>);
 // emojiNombre: emoji del servidor que se busca por su nombre (si aún no existe, se usa `emoji`);
-// tag: nombre de la etiqueta del foro (máx. 20 caracteres)
+// tag: nombre de la etiqueta del foro (máx. 20 caracteres) · color: barra de la ficha
 export const taskStatus = {
-  pendiente: { label: "Pendiente", emoji: "<:pendiente:1578068588693159956>", tag: "Pendiente" },
-  progreso: { label: "En progreso", emoji: "🔨", emojiNombre: "en_progreso", tag: "En progreso" },
-  completado: { label: "Completado", emoji: "<:aceptado:1578068275621920920>", tag: "Completado" },
+  pendiente: { label: "Pendiente", emoji: "<:pendiente:1578068588693159956>", tag: "Pendiente", color: 0xf0b232 }, // en revisión: ámbar
+  progreso: { label: "En progreso", emoji: "<:en_progreso:1578087064501616703>", emojiNombre: "en_progreso", tag: "En progreso", color: 0x5865f2 }, // azul
+  completado: { label: "Completado", emoji: "<:aceptado:1578068275621920920>", tag: "Completado", color: 0x57f287 }, // verde
 };
 
 // Tipos de /publicar (tarjeta en #novedades y en #updates)
@@ -152,6 +152,8 @@ export const categories = [
     name: "DEVELOPING",
     access: "desarrollo",
     channels: [
+      // cómo funciona el sistema de tareas (panel para los helpers)
+      { key: "tareas", name: "tareas", topic: "Cómo funciona el sistema de tareas del roadmap." },
       {
         key: "roadmap",
         name: "🗺️・roadmap",

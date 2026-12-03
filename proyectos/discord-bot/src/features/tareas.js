@@ -96,7 +96,7 @@ export function taskCard(t) {
       ]
         .filter(Boolean)
         .join("\n"),
-    ]),
+    ], taskStatus[t.estado].color),
     // debajo, fuera del recuadro; solo lo pueden usar helpers y equipo
     row(boton),
   );
@@ -144,7 +144,7 @@ export async function cambiarEstado(guild, threadId, estado, { autor, nota } = {
         estadoTexto(estado),
         nota,
         autor && `-# ${autor} · ${ts(Date.now())}`,
-      ]),
+      ], taskStatus[estado].color),
     ),
     allowedMentions: { parse: [] },
   });
