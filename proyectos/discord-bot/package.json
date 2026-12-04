@@ -20,7 +20,9 @@
     "registros": "node --env-file=.env src/servidor/registros.js",
     "proyectos-en": "node --env-file=.env src/servidor/proyectos-en.js",
     "rehacer-tareas": "node --env-file=.env src/servidor/rehacer-tareas.js",
-    "paneles-extra": "node --env-file=.env src/servidor/paneles-extra.js"
+    "paneles-extra": "node --env-file=.env src/servidor/paneles-extra.js",
+    "scripts-web": "node src/servidor/generar-scripts-web.js",
+    "scripts-foro": "node --env-file=.env src/servidor/scripts-foro.js"
   },
   "dependencies": {
     "discord.js": "^14.19.0"

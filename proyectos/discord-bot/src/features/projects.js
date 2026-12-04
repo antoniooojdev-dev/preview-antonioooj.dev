@@ -19,6 +19,9 @@ import { EN, projectCategories, projectStatus, updateTypes } from "../servidor/p
 const ts = (ms, style = "R") => `<t:${Math.floor(ms / 1000)}:${style}>`;
 const roleMention = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : "");
 
+/** Nombre del proyecto en un idioma (nameEn, si lo tiene, en los posts en inglés) */
+export const nombre = (p, lang = "es") => (lang === "en" && p.nameEn) || p.name;
+
 /** Campos de cada idioma en el proyecto y en sus novedades */
 export const LK = {
   es: { thread: "threadId", msg: "messageUrl", news: "newsUrl" },
@@ -79,6 +82,7 @@ export function projectCard(p, lang = "es") {
   const st = projectStatus[p.status] ?? projectStatus.activo;
   const last = p.updates.at(-1);
   const rol = roleMention(cat.role);
+  if (p.script) return scriptCard(p, { en, cat, st, last, rol });
   const buttons = [
     p.link && linkBtn(en ? "View project" : "Ver proyecto", p.link, "🔗"),
     btn(`proyecto:historial:${p.threadId}${en ? ":en" : ""}`, en ? "Changelog" : "Historial", { emoji: "📜" }),
@@ -88,7 +92,7 @@ export function projectCard(p, lang = "es") {
     box([
       p.imageRef && gallery(p.imageRef),
       etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.emoji} **${en ? st.en : st.label}**`),
-      h1(p.name),
+      h1(nombre(p, lang)),
       (en && p.summaryEn) || p.summary,
       "---",
       [
@@ -103,6 +107,55 @@ export function projectCard(p, lang = "es") {
       en
         ? `-# **Changes** are posted in this thread, below the sheet${rol ? `  ·  pings with ${rol}` : ""}`
         : `-# Los **cambios** se publican en este post, debajo de la ficha${rol ? `  ·  avisos con ${rol}` : ""}`,
+    ]),
+    row(buttons),
+  );
+}
+
+/**
+ * Ficha de un script de FiveM de la web (p.script, de `npm run scripts-foro`): lo que lo define,
+ * frameworks, precio y versión si está a la venta, o «Próximamente» si aún está en desarrollo,
+ * y el botón a su apartado de antonioooj.dev.
+ */
+function scriptCard(p, { en, cat, st, last, rol }) {
+  const s = p.script;
+  const enVenta = p.status !== "desarrollo";
+  const claves = (en && s.clavesEn?.length ? s.clavesEn : s.claves) ?? [];
+  const categoria = `**${en ? "CATEGORY" : "CATEGORÍA"}** · ${(en && s.categoriaEn) || s.categoria}`;
+  const frameworks = `**FRAMEWORKS** · ${s.frameworks.join("  ·  ")}`;
+  const precio = s.precio && `${s.precioAntes ? `~~${s.precioAntes} €~~ ` : ""}**${s.precio} €**`;
+  const ficha = enVenta
+    ? [
+        `**${en ? "VERSION" : "VERSIÓN"}** · \`${p.version || "—"}\``,
+        precio && `**${en ? "PRICE" : "PRECIO"}** · ${precio}`,
+        frameworks,
+        categoria,
+        `**${en ? "UPDATED" : "ACTUALIZADO"}** · ${ts(last?.at ?? p.createdAt)}`,
+      ]
+    : [en ? "🔜 **COMING SOON** · we're still building it" : "🔜 **PRÓXIMAMENTE** · todavía lo estamos desarrollando", frameworks, categoria];
+  const buttons = [
+    p.link && linkBtn(enVenta ? (en ? "View on the website" : "Ver en la web") : en ? "See progress" : "Ver avance", p.link, enVenta ? "🔗" : "🧪"),
+    btn(`proyecto:historial:${p.threadId}${en ? ":en" : ""}`, en ? "Changelog" : "Historial", { emoji: "📜" }),
+  ].filter(Boolean);
+  const pie = enVenta
+    ? en
+      ? `-# **Updates** to the script are posted in this thread${rol ? `  ·  pings with ${rol}` : ""}`
+      : `-# Las **actualizaciones** del script se publican en este post${rol ? `  ·  avisos con ${rol}` : ""}`
+    : en
+      ? `-# We'll announce it here when it's out${rol ? `  ·  pings with ${rol}` : ""}`
+      : `-# Avisaremos aquí cuando salga${rol ? `  ·  avisos con ${rol}` : ""}`;
+
+  return v2(
+    box([
+      p.imageRef && gallery(p.imageRef),
+      etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.emoji} **${en ? st.en : st.label}**`),
+      h1(nombre(p, en ? "en" : "es")),
+      (en && p.summaryEn) || p.summary,
+      claves.length ? claves.map((c) => `- ${c}`).join("\n") : null,
+      "---",
+      ficha.filter(Boolean).join("\n"),
+      "---",
+      pie,
     ]),
     row(buttons),
   );
@@ -131,7 +184,7 @@ export function updateCard({ p, u, body, imageRef, link, author, threadUrl, ping
   return v2(
     box([
       imageRef && gallery(imageRef),
-      enNovedades ? etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `**${p.name}**`, ping && `<@&${ping}>`) : etiqueta(en ? "Update" : "Novedad", `**${p.name}**`),
+      enNovedades ? etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `**${nombre(p, lang)}**`, ping && `<@&${ping}>`) : etiqueta(en ? "Update" : "Novedad", `**${nombre(p, lang)}**`),
       enNovedades ? h1(titulo) : h2(titulo, kind.emoji),
       "---",
       texto,
@@ -152,7 +205,7 @@ export async function refreshCard(guild, p) {
     if (thread) {
       const f = forum(guild, p.category, lang);
       if (f) await thread.setAppliedTags(tagsFor(f, p, lang)).catch(() => {});
-      if (thread.name !== p.name) await thread.setName(p.name.slice(0, 100)).catch(() => {});
+      if (thread.name !== nombre(p, lang).slice(0, 100)) await thread.setName(nombre(p, lang).slice(0, 100)).catch(() => {});
     }
   }
 }
@@ -166,7 +219,7 @@ async function crearPost(guild, p, lang, imageUrl) {
   const img = await imageFile(imageUrl, "portada");
   if (img) p.imageRef = img.ref; // mismo nombre de adjunto en los dos posts
   return f.threads.create({
-    name: p.name.slice(0, 100),
+    name: nombre(p, lang).slice(0, 100),
     appliedTags: tagsFor(f, p, lang),
     message: { ...projectCard({ ...p, threadId: p.threadId ?? "0" }, lang), files: img ? [img.file] : [], allowedMentions: { parse: [] } },
   });
@@ -185,6 +238,8 @@ export async function createProject(guild, data) {
     link: data.link ?? "",
     stack: data.stack ?? "",
     version: data.version ?? "",
+    ...(data.nameEn && { nameEn: data.nameEn }),
+    ...(data.script && { script: data.script }),
     imageRef: null,
     createdAt: Date.now(),
     updates: [],
@@ -260,7 +315,7 @@ export async function rebuildPost(guild, p, lang) {
   p.imageRef = img?.ref ?? p.imageRef ?? null;
 
   const thread = await f.threads.create({
-    name: p.name.slice(0, 100),
+    name: nombre(p, lang).slice(0, 100),
     appliedTags: tagsFor(f, p, lang),
     message: { ...projectCard({ ...p, threadId: lang === "es" ? "0" : p.threadId }, lang), files: img ? [img.file] : [], allowedMentions: { parse: [] } },
   });
@@ -395,7 +450,7 @@ export function historyMessage(p, lang = "es") {
         `**\`${String(i + 1).padStart(2, "0")}\`**  ${kinds[u.type] ?? "•"} **[${(en && u.titleEn) || u.title}](${(en && u.messageUrlEn) || u.messageUrl})**${u.version ? ` \`${u.version}\`` : ""}\n-# ${ts(u.at, "d")}`,
     );
   return box([
-    etiqueta(en ? "Changelog" : "Historial", `**${p.name}**`),
+    etiqueta(en ? "Changelog" : "Historial", `**${nombre(p, lang)}**`),
     h2(en ? "Updates" : "Novedades", "📜"),
     "---",
     lines.length ? lines.join("\n") : en ? "No updates yet." : "Todavía no hay novedades.",

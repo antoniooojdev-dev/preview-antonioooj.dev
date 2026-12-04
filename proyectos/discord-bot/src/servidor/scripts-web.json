@@ -1,0 +1,308 @@
+[
+  {
+    "id": "sistema-bandas",
+    "nombre": "Sistema de bandas",
+    "nombreEn": "Gang system",
+    "estado": "disponible",
+    "categoria": "Bandas y Crews",
+    "categoriaEn": "Gangs & Crews",
+    "recurso": "antoniooojdev_bandas",
+    "resumen": "Tablet encriptada para las organizaciones: rangos, bases, territorios, misiones de armamento, mercado negro y atracos.",
+    "resumenEn": "Encrypted tablet for gangs: ranks, bases, territories, weapon missions, black market and heists.",
+    "claves": [
+      "Rangos y permisos que decide el jefe",
+      "Bases con almacén, caja fuerte y garaje",
+      "Misiones con NPCs armados y hackeo"
+    ],
+    "clavesEn": [
+      "Ranks and permissions set by the boss",
+      "Bases with storage, safe and garage",
+      "Missions with armed NPCs and hacking"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": 40,
+    "precioAntes": 60,
+    "version": "1.0.0",
+    "portada": "https://antonioooj.dev/fivem/sistema-bandas/media/tablet_bandas_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/sistema-bandas/"
+  },
+  {
+    "id": "menu-handling",
+    "nombre": "Menú de handling",
+    "nombreEn": "Handling menu",
+    "estado": "disponible",
+    "categoria": "Administración",
+    "categoriaEn": "Administration",
+    "recurso": "antoniooojdev_admincar",
+    "resumen": "Panel de admin para ajustar cualquier vehículo del servidor y aplicarlo a todos al momento. Para ESX Legacy, QBCore y Qbox.",
+    "resumenEn": "Admin panel to tune any vehicle on the server and apply it to everyone instantly. For ESX Legacy, QBCore and Qbox.",
+    "claves": [
+      "Plantillas de un clic o valor a valor",
+      "Lo pruebas conduciendo con el panel abierto",
+      "Se aplica a todos sin reiniciar"
+    ],
+    "clavesEn": [
+      "One-click presets or value by value",
+      "Test it driving with the panel open",
+      "Applies to everyone without restarting"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": 15,
+    "precioAntes": 25,
+    "version": "2.0.0",
+    "portada": "https://antonioooj.dev/fivem/menu-handling/media/menu_handling_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/menu-handling/"
+  },
+  {
+    "id": "policia",
+    "nombre": "Sistema de Policía SAPD",
+    "nombreEn": "SAPD Police System",
+    "estado": "disponible",
+    "categoria": "Legal",
+    "categoriaEn": "Legal",
+    "recurso": "antoniooojdev_police",
+    "resumen": "Trabajo de policía completo: MDT, multas, cacheos, esposas, radar y gestión del cuerpo.",
+    "resumenEn": "A complete police job: MDT, fines, searches, handcuffs, radar and department management.",
+    "claves": [
+      "MDT con fichas y antecedentes",
+      "Rangos, servicio y divisiones",
+      "Avisos y aviso de agente herido"
+    ],
+    "clavesEn": [
+      "MDT with records and criminal history",
+      "Ranks, duty and divisions",
+      "Dispatch alerts and officer down alerts"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": 40,
+    "precioAntes": 60,
+    "version": "2.0.4",
+    "portada": "https://antonioooj.dev/fivem/policia/media/tablet_sapd_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/policia/"
+  },
+  {
+    "id": "inventario",
+    "nombre": "Inventario",
+    "nombreEn": "Inventory",
+    "estado": "desarrollo",
+    "categoria": "Comercio",
+    "categoriaEn": "Commerce",
+    "recurso": "antoniooojdev_inventory",
+    "resumen": "Inventario por casillas con accesos rápidos, mochila, chaleco y objetos tirados en el suelo.",
+    "resumenEn": "Slot-based inventory with hotkeys, backpack, vest and items dropped on the ground.",
+    "claves": [
+      "Casillas con arrastrar y soltar",
+      "Accesos rápidos del 1 al 5",
+      "Mochila y chaleco antibalas"
+    ],
+    "clavesEn": [
+      "Drag-and-drop slots",
+      "Hotkeys from 1 to 5",
+      "Backpack and bulletproof vest"
+    ],
+    "frameworks": [
+      "ESX Legacy"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/inventario/"
+  },
+  {
+    "id": "panel-admin",
+    "nombre": "Panel de admin",
+    "nombreEn": "Admin panel",
+    "estado": "desarrollo",
+    "categoria": "Administración",
+    "categoriaEn": "Administration",
+    "recurso": "antoniooojdev_admin",
+    "resumen": "Panel para el staff: jugadores, sanciones, vehículos, objetos, bandas, registro y herramientas.",
+    "resumenEn": "A panel for staff: players, sanctions, vehicles, items, gangs, logs and tools.",
+    "claves": [
+      "Fichas de jugadores con su historial",
+      "Avisos, expulsiones y baneos",
+      "Registro de todas las acciones"
+    ],
+    "clavesEn": [
+      "Player profiles with their history",
+      "Warnings, kicks and bans",
+      "Log of every action"
+    ],
+    "frameworks": [
+      "ESX Legacy"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/panel-admin/"
+  },
+  {
+    "id": "pack-hud",
+    "nombre": "Pack de HUD",
+    "nombreEn": "HUD pack",
+    "estado": "desarrollo",
+    "categoria": "Interfaz",
+    "categoriaEn": "Interface",
+    "recurso": "antoniooojdev_hud",
+    "resumen": "HUD, menú de animaciones y velocímetro en un solo pack, con el mismo diseño y ajustable por cada jugador.",
+    "resumenEn": "HUD, animations menu and speedometer in a single pack, with the same design and adjustable by each player.",
+    "claves": [
+      "Vida, armadura, hambre, sed y voz",
+      "Menú de animaciones con favoritos",
+      "Velocímetro con marchas y gasolina"
+    ],
+    "clavesEn": [
+      "Health, armour, hunger, thirst and voice",
+      "Animations menu with favourites",
+      "Speedometer with gears and fuel"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/pack-hud/"
+  },
+  {
+    "id": "pack-chat",
+    "nombre": "Pack de chat y CitizenMenu",
+    "nombreEn": "Chat & CitizenMenu pack",
+    "estado": "desarrollo",
+    "categoria": "Interfaz",
+    "categoriaEn": "Interface",
+    "recurso": "antoniooojdev_chat",
+    "resumen": "Chat de rol rediseñado y menú del ciudadano para hacerlo todo sin comandos: documentos, facturas, ropa y más.",
+    "resumenEn": "A redesigned roleplay chat and a citizen menu to do everything without commands: documents, invoices, clothing and more.",
+    "claves": [
+      "Canales /me, /do, OOC y anónimos",
+      "Menú del ciudadano con un botón",
+      "Documentos, facturas y ropa"
+    ],
+    "clavesEn": [
+      "/me, /do, OOC and anonymous channels",
+      "Citizen menu on a single key",
+      "Documents, invoices and clothing"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/pack-chat/"
+  },
+  {
+    "id": "loadingscreen",
+    "nombre": "Loading screen",
+    "nombreEn": "Loading screen",
+    "estado": "desarrollo",
+    "categoria": "Interfaz",
+    "categoriaEn": "Interface",
+    "recurso": "antoniooojdev_loadingscreen",
+    "resumen": "Pantalla de carga con la imagen de tu servidor: música, normas, noticias y la barra de carga real.",
+    "resumenEn": "A loading screen with your server's look: music, rules, news and the real loading bar.",
+    "claves": [
+      "Barra de carga real de FiveM",
+      "Música y vídeo de fondo",
+      "Normas, noticias y redes"
+    ],
+    "clavesEn": [
+      "FiveM's real loading bar",
+      "Background music and video",
+      "Rules, news and socials"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/loadingscreen/"
+  },
+  {
+    "id": "pausemenu",
+    "nombre": "Pause menu",
+    "nombreEn": "Pause menu",
+    "estado": "desarrollo",
+    "categoria": "Interfaz",
+    "categoriaEn": "Interface",
+    "recurso": "antoniooojdev_pausemenu",
+    "resumen": "Menú de pausa propio en lugar del de GTA: mapa, ajustes, ficha del personaje y accesos del servidor con tu diseño.",
+    "resumenEn": "A custom pause menu instead of GTA's: map, settings, character profile and server shortcuts with your design.",
+    "claves": [
+      "Sustituye el ESC de GTA",
+      "Ficha del personaje y su dinero",
+      "Mapa, ajustes y salir del servidor"
+    ],
+    "clavesEn": [
+      "Replaces GTA's ESC menu",
+      "Character profile and money",
+      "Map, settings and leaving the server"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/pausemenu/"
+  },
+  {
+    "id": "rascas",
+    "nombre": "Rascas",
+    "nombreEn": "Scratch cards",
+    "estado": "desarrollo",
+    "categoria": "Ocio",
+    "categoriaEn": "Leisure",
+    "recurso": "antoniooojdev_rascas",
+    "resumen": "Boletos de rasca y gana que se compran en las tiendas y se rascan con el ratón, con premios configurables.",
+    "resumenEn": "Scratch-and-win tickets bought in shops and scratched with the mouse, with configurable prizes.",
+    "claves": [
+      "Se rascan con el ratón",
+      "Premios y probabilidades a tu gusto",
+      "Venta en tiendas y gasolineras"
+    ],
+    "clavesEn": [
+      "Scratched with the mouse",
+      "Prizes and odds your way",
+      "Sold in shops and gas stations"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/rascas/"
+  }
+]
