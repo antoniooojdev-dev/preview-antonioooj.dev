@@ -482,7 +482,7 @@ function tareas() {
       h3("Botones de la ficha", "🔘"),
       [
         `**\`01\`**  **Aceptar sugerencia** → pasa a ${e("progreso")} **En progreso**`,
-        `**\`02\`**  **Tarea finalizada** → pasa a ${e("completado")} **Completado**`,
+        `**\`02\`**  **Tarea finalizada** → pasa a ${e("completado")} **Completado**  ·  **Añadir tarea** → añade puntos a la descripción`,
         `**\`03\`**  **Volver a en progreso** → se escribe lo que falta (por guiones) y vuelve a ${e("progreso")} **En progreso**`,
         "-# Cada cambio deja un aviso dentro del post con quién lo hizo y cuándo.",
       ].join("\n"),

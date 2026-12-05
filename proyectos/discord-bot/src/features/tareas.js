@@ -72,11 +72,16 @@ export const marcar = (texto, estado) => texto.split("\n").map((l) => l.replace(
 
 /**
  * Descripción de la ficha. Si la tarea volvió a en progreso con cosas que faltan, los puntos que
- * ya estaban hechos llevan el emoji de aceptado y los nuevos el de en progreso.
+ * ya estaban hechos llevan el emoji de aceptado y los nuevos el de en progreso. Lo añadido con
+ * «Añadir tarea» (t.extra) va al final como «- texto», sin emoji.
  */
 function descripcion(t) {
-  if (!t.falta || t.estado === "completado") return t.detalle;
-  return [t.detalle && marcar(t.detalle, "completado"), marcar(t.falta, "progreso")].filter(Boolean).join("\n");
+  if (t.estado === "completado") return t.detalle;
+  return (
+    [t.detalle && (t.falta ? marcar(t.detalle, "completado") : t.detalle), t.falta && marcar(t.falta, "progreso"), t.extra]
+      .filter(Boolean)
+      .join("\n") || null
+  );
 }
 
 /** Ficha (primer mensaje del post) */
@@ -111,7 +116,8 @@ export function taskCard(t) {
         .join("\n"),
     ], taskStatus[t.estado].color),
     // debajo, fuera del recuadro; solo lo pueden usar helpers y equipo
-    row(boton),
+    // en progreso, además: «Añadir tarea» (puntos nuevos en la descripción)
+    row(boton, t.estado === "progreso" ? [btn(`tarea:anadir:${id}`, "Añadir tarea", { emoji: { id: "1578101870373773403", name: "anadido" }, style: ButtonStyle.Secondary })] : []),
   );
 }
 
@@ -143,9 +149,10 @@ export async function cambiarEstado(guild, threadId, estado, { autor, nota } = {
   const antes = t.estado;
   t.estado = estado;
   // completada: lo que faltaba pasa a la descripción como hecho (sale con aceptado si se reabre otra vez)
-  if (estado === "completado" && t.falta) {
-    t.detalle = [t.detalle, t.falta].filter(Boolean).join("\n");
+  if (estado === "completado" && (t.falta || t.extra)) {
+    t.detalle = [t.detalle, t.falta, t.extra].filter(Boolean).join("\n");
     delete t.falta;
+    delete t.extra;
   }
   t.historial.push({ estado, at: Date.now(), autor: autor ?? null });
   save();
@@ -199,6 +206,7 @@ const responderA = (interaction, texto) => interaction.reply({ ...v2(box([texto]
 
 export async function onButton(interaction, action, threadId) {
   if (action === "reabrir") return pedirFalta(interaction, threadId);
+  if (action === "anadir") return pedirAnadir(interaction, threadId);
   const paso = PASOS[action];
   if (!paso) return;
   const responder = (texto) => responderA(interaction, texto);
@@ -235,6 +243,7 @@ async function pedirFalta(interaction, threadId) {
 
 /** Formulario enviado: lo que falta queda en la ficha y la tarea vuelve a En progreso (etiqueta y color) */
 export async function onModal(interaction, action, threadId) {
+  if (action === "anadir") return anadir(interaction, threadId);
   if (action !== "reabrir") return;
   if (!puedeTareas(interaction)) return responderA(interaction, "Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
   const t = tareas()[threadId];
@@ -248,5 +257,56 @@ export async function onModal(interaction, action, threadId) {
   await cambiarEstado(interaction.guild, threadId, "progreso", {
     autor: interaction.member.displayName,
     nota: `Vuelve a en progreso.\n**FALTA POR AÑADIR**\n${marcar(falta, "progreso")}`,
+  });
+}
+
+/** «Añadir tarea» (tarea en progreso): formulario con los puntos nuevos */
+async function pedirAnadir(interaction, threadId) {
+  if (!puedeTareas(interaction)) return responderA(interaction, "Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
+  const t = tareas()[threadId];
+  if (!t) return responderA(interaction, "Tarea no encontrada.");
+  if (t.estado !== "progreso") return responderA(interaction, `Esta tarea ya está en ${estadoTexto(t.estado)}.`);
+  const modal = new ModalBuilder()
+    .setCustomId(`tarea:anadir:${threadId}`)
+    .setTitle(`Añadir tarea · ${t.titulo}`.slice(0, 45))
+    .addComponents(
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId("puntos")
+          .setLabel("¿Qué hay que añadir? (por guiones)")
+          .setStyle(TextInputStyle.Paragraph)
+          .setMaxLength(1500)
+          .setPlaceholder("- botón de cerrar - traducir al inglés"),
+      ),
+    );
+  return interaction.showModal(modal);
+}
+
+/** Formulario de «Añadir tarea»: los puntos van al final de la descripción, sin emoji */
+async function anadir(interaction, threadId) {
+  if (!puedeTareas(interaction)) return responderA(interaction, "Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
+  const t = tareas()[threadId];
+  if (!t) return responderA(interaction, "Tarea no encontrada.");
+  if (t.estado !== "progreso") return responderA(interaction, `Esta tarea ya está en ${estadoTexto(t.estado)}.`);
+  const puntos = lista(interaction.fields.getTextInputValue("puntos"));
+  if (!puntos) return responderA(interaction, "Escribe al menos una cosa que añadir.");
+  await interaction.deferUpdate();
+  t.extra = [t.extra, puntos].filter(Boolean).join("\n");
+  save();
+  await cargarEmojis(interaction.guild);
+  const thread = await interaction.guild.channels.fetch(threadId).catch(() => null);
+  if (!thread) return;
+  if (thread.archived) await thread.setArchived(false).catch(() => {});
+  const starter = await thread.fetchStarterMessage().catch(() => null);
+  if (starter) await starter.edit({ ...taskCard(t), allowedMentions: { parse: [] } });
+  await thread.send({
+    ...v2(
+      box([
+        etiqueta("Tarea", "<:anadido:1578101870373773403> añadida"),
+        `**AÑADIDO A LA DESCRIPCIÓN**\n${puntos}`,
+        `-# ${interaction.member.displayName} · ${ts(Date.now())}`,
+      ], taskStatus.progreso.color),
+    ),
+    allowedMentions: { parse: [] },
   });
 }
