@@ -67,6 +67,18 @@ export const lista = (texto) =>
         .join("\n")
     : null;
 
+/** Pone el emoji de un estado delante de cada punto: «- texto» → «- <:aceptado:…> texto» */
+export const marcar = (texto, estado) => texto.split("\n").map((l) => l.replace(/^- /, `- ${emo(estado)} `)).join("\n");
+
+/**
+ * Descripción de la ficha. Si la tarea volvió a en progreso con cosas que faltan, los puntos que
+ * ya estaban hechos llevan el emoji de aceptado y los nuevos el de en progreso.
+ */
+function descripcion(t) {
+  if (!t.falta || t.estado === "completado") return t.detalle;
+  return [t.detalle && marcar(t.detalle, "completado"), marcar(t.falta, "progreso")].filter(Boolean).join("\n");
+}
+
 /** Ficha (primer mensaje del post) */
 export function taskCard(t) {
   const cat = taskCategories[t.categoria];
@@ -85,11 +97,8 @@ export function taskCard(t) {
     box([
       etiqueta("Tarea", cat && `${cat.emoji} ${cat.label}`),
       h1(t.titulo),
-      t.detalle && "---",
-      t.detalle && `**DESCRIPCIÓN**\n${t.detalle}`,
-      // lo que quedó pendiente al volver a en progreso (se oculta al completarla otra vez)
-      t.estado === "progreso" && t.falta && "---",
-      t.estado === "progreso" && t.falta && `**FALTA POR AÑADIR**\n${t.falta}`,
+      descripcion(t) && "---",
+      descripcion(t) && `**DESCRIPCIÓN**\n${descripcion(t)}`,
       "---",
       [
         `**ESTADO** · ${estadoTexto(t.estado)}`,
@@ -133,8 +142,11 @@ export async function cambiarEstado(guild, threadId, estado, { autor, nota } = {
   if (!thread) throw new Error("El post de esa tarea ya no existe.");
   const antes = t.estado;
   t.estado = estado;
-  // «falta por añadir» solo vale para esta vuelta a en progreso
-  if (estado !== "progreso") delete t.falta;
+  // completada: lo que faltaba pasa a la descripción como hecho (sale con aceptado si se reabre otra vez)
+  if (estado === "completado" && t.falta) {
+    t.detalle = [t.detalle, t.falta].filter(Boolean).join("\n");
+    delete t.falta;
+  }
   t.historial.push({ estado, at: Date.now(), autor: autor ?? null });
   save();
 
@@ -235,6 +247,6 @@ export async function onModal(interaction, action, threadId) {
   t.falta = falta;
   await cambiarEstado(interaction.guild, threadId, "progreso", {
     autor: interaction.member.displayName,
-    nota: `Vuelve a en progreso.\n**FALTA POR AÑADIR**\n${falta}`,
+    nota: `Vuelve a en progreso.\n**FALTA POR AÑADIR**\n${marcar(falta, "progreso")}`,
   });
 }
