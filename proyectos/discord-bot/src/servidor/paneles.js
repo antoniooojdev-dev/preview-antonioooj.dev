@@ -483,7 +483,7 @@ function tareas() {
       [
         `**\`01\`**  **Aceptar sugerencia** → pasa a ${e("progreso")} **En progreso**`,
         `**\`02\`**  **Tarea finalizada** → pasa a ${e("completado")} **Completado**`,
-        "**`03`**  Terminada, el botón queda como **Finalizada** (desactivado)",
+        `**\`03\`**  **Volver a en progreso** → se escribe lo que falta (por guiones) y vuelve a ${e("progreso")} **En progreso**`,
         "-# Cada cambio deja un aviso dentro del post con quién lo hizo y cuándo.",
       ].join("\n"),
       "---",

@@ -40,6 +40,7 @@ const handlers = {
     proyecto: proyectoModal,
     novedad: novedadModal,
     publicar: publicarModal,
+    tarea: tareas.onModal,
   },
 };
 

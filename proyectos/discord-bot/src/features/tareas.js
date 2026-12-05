@@ -2,10 +2,11 @@
 //  · /tarea nueva   → post con la ficha y la etiqueta «Pendiente» (emoji del servidor)
 //  · /tarea estado  → cambia la etiqueta, rehace la ficha y deja un aviso dentro del post
 //  · botones de la ficha (helpers y equipo): «Aceptar sugerencia» → En progreso;
-//    después «Tarea finalizada» → Completado
-// Solo en español. db.tareas[threadId] = { titulo, detalle, categoria, estado, autor, creada, historial[] }
+//    después «Tarea finalizada» → Completado; ya completada, «Volver a en progreso» abre un
+//    formulario con lo que falta (por guiones) y la devuelve a En progreso
+// Solo en español. db.tareas[threadId] = { titulo, detalle, categoria, estado, autor, creada, historial[], falta? }
 
-import { ButtonStyle, ChannelType, MessageFlags, PermissionFlagsBits } from "discord.js";
+import { ActionRowBuilder, ButtonStyle, ChannelType, MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle } from "discord.js";
 import config from "../config.js";
 import { db, save } from "../lib/store.js";
 import { box, btn, etiqueta, h1, row, v2 } from "../lib/ui.js";
@@ -72,20 +73,23 @@ export function taskCard(t) {
   const aceptada = t.historial.findLast((h) => h.estado === "progreso");
   const hecho = t.historial.findLast((h) => h.estado === "completado");
   const quien = (h) => `${ts(h.at, "D")}${h.autor ? ` · **${h.autor}**` : ""}`;
-  // botón según el estado: aceptar → finalizar → finalizada (desactivado)
+  // botón según el estado: aceptar → finalizar → volver a en progreso (con lo que falta)
   const id = t.threadId ?? "0";
   const boton =
     t.estado === "pendiente"
       ? btn(`tarea:aceptar:${id}`, "Aceptar sugerencia", { emoji: emojiBoton(emo("progreso")), style: ButtonStyle.Secondary })
       : t.estado === "progreso"
         ? btn(`tarea:finalizar:${id}`, "Tarea finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Secondary })
-        : btn(`tarea:hecha:${id}`, "Finalizada", { emoji: emojiBoton(emo("completado")), style: ButtonStyle.Secondary, disabled: true });
+        : btn(`tarea:reabrir:${id}`, "Volver a en progreso", { emoji: emojiBoton(emo("progreso")), style: ButtonStyle.Secondary });
   return v2(
     box([
       etiqueta("Tarea", cat && `${cat.emoji} ${cat.label}`),
       h1(t.titulo),
       t.detalle && "---",
       t.detalle && `**DESCRIPCIÓN**\n${t.detalle}`,
+      // lo que quedó pendiente al volver a en progreso (se oculta al completarla otra vez)
+      t.estado === "progreso" && t.falta && "---",
+      t.estado === "progreso" && t.falta && `**FALTA POR AÑADIR**\n${t.falta}`,
       "---",
       [
         `**ESTADO** · ${estadoTexto(t.estado)}`,
@@ -177,10 +181,13 @@ const PASOS = {
   finalizar: { desde: "progreso", hasta: "completado", nota: "Tarea finalizada." },
 };
 
+const responderA = (interaction, texto) => interaction.reply({ ...v2(box([texto])), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+
 export async function onButton(interaction, action, threadId) {
+  if (action === "reabrir") return pedirFalta(interaction, threadId);
   const paso = PASOS[action];
   if (!paso) return;
-  const responder = (texto) => interaction.reply({ ...v2(box([texto])), flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+  const responder = (texto) => responderA(interaction, texto);
   if (!puedeTareas(interaction)) return responder("Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
   const t = tareas()[threadId];
   if (!t) return responder("Tarea no encontrada.");
@@ -188,4 +195,44 @@ export async function onButton(interaction, action, threadId) {
   if (t.estado !== paso.desde) return responder(`Esta tarea ya está en ${estadoTexto(t.estado)}.`);
   await interaction.deferUpdate();
   await cambiarEstado(interaction.guild, threadId, paso.hasta, { autor: interaction.member.displayName, nota: paso.nota });
+}
+
+/** «Volver a en progreso» (tarea completada): formulario con lo que falta por añadir */
+async function pedirFalta(interaction, threadId) {
+  if (!puedeTareas(interaction)) return responderA(interaction, "Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
+  const t = tareas()[threadId];
+  if (!t) return responderA(interaction, "Tarea no encontrada.");
+  if (t.estado !== "completado") return responderA(interaction, `Esta tarea ya está en ${estadoTexto(t.estado)}.`);
+  const modal = new ModalBuilder()
+    .setCustomId(`tarea:reabrir:${threadId}`)
+    .setTitle(`Volver a en progreso · ${t.titulo}`.slice(0, 45))
+    .addComponents(
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId("falta")
+          .setLabel("¿Qué falta por añadir? (por guiones)")
+          .setStyle(TextInputStyle.Paragraph)
+          .setMaxLength(1500)
+          .setPlaceholder("- sonido al abrir el menú - guardar en la base de datos"),
+      ),
+    );
+  return interaction.showModal(modal);
+}
+
+/** Formulario enviado: lo que falta queda en la ficha y la tarea vuelve a En progreso (etiqueta y color) */
+export async function onModal(interaction, action, threadId) {
+  if (action !== "reabrir") return;
+  if (!puedeTareas(interaction)) return responderA(interaction, "Solo los **helpers** y el **equipo** pueden gestionar las tareas.");
+  const t = tareas()[threadId];
+  if (!t) return responderA(interaction, "Tarea no encontrada.");
+  // otro helper la reabrió mientras tanto
+  if (t.estado !== "completado") return responderA(interaction, `Esta tarea ya está en ${estadoTexto(t.estado)}.`);
+  const falta = lista(interaction.fields.getTextInputValue("falta"));
+  if (!falta) return responderA(interaction, "Escribe al menos una cosa que falte por añadir.");
+  await interaction.deferUpdate();
+  t.falta = falta;
+  await cambiarEstado(interaction.guild, threadId, "progreso", {
+    autor: interaction.member.displayName,
+    nota: `Vuelve a en progreso.\n**FALTA POR AÑADIR**\n${falta}`,
+  });
 }
