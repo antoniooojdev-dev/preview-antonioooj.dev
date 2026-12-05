@@ -133,6 +133,8 @@ export async function cambiarEstado(guild, threadId, estado, { autor, nota } = {
   if (!thread) throw new Error("El post de esa tarea ya no existe.");
   const antes = t.estado;
   t.estado = estado;
+  // «falta por añadir» solo vale para esta vuelta a en progreso
+  if (estado !== "progreso") delete t.falta;
   t.historial.push({ estado, at: Date.now(), autor: autor ?? null });
   save();
 
