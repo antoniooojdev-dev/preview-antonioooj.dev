@@ -49,6 +49,35 @@ export const guiaGeneral: DocSeccion[] = [
     codigo: { lang: "cfg", txt: "ensure oxmysql\nensure es_extended   # o qb-core / qbx_core\nensure antoniooojdev_<script>" },
   },
   {
+    id: "movil",
+    t: "Notificaciones al móvil",
+    intro: "Los scripts que mandan avisos al móvil (por ejemplo, cuando un negocio abre o cierra) detectan solos el teléfono de tu servidor. No hace falta tocar nada si usas uno de estos:",
+    tabla: {
+      cols: ["Móvil", "Recurso", "Icono del aviso"],
+      filas: [
+        ["AntonioooJ Phone", "antoniooojdev_phone", "Logo del negocio"],
+        ["LB Phone", "lb-phone", "Logo del negocio"],
+        ["Quasar Smartphone / Pro", "qs-smartphone · qs-smartphone-pro", "El de su app"],
+        ["GKS Phone v2", "gksphone", "Logo del negocio"],
+        ["RoadPhone", "roadphone", "Logo del negocio"],
+        ["NPWD", "npwd", "El de su app"],
+        ["QB Phone", "qb-phone", "Icono del tipo de negocio"],
+      ],
+    },
+    pasos: [
+      "Arranca el móvil antes que el script en el server.cfg.",
+      "Al arrancar, la consola dice qué móvil ha encontrado: «Notificaciones al móvil: lb-phone».",
+      "Prueba que llega con /probar-movil (solo staff): te manda un aviso de prueba y te dice qué móvil se usa.",
+      "Si el objeto de tu móvil no se llama phone, añádelo a Config.Movil.objetos: es lo que cuenta como «llevar el móvil encima».",
+      "¿Otro móvil? Pon Config.Movil.recurso = 'custom' y rellena MovilPersonalizado en editable/movil.lua con el export de tu móvil.",
+    ],
+    codigo: {
+      lang: "lua",
+      txt: "Config.Movil = {\n    recurso   = 'auto',     -- 'auto' · 'lb-phone' · 'custom' · 'ninguno'\n    nombreApp = 'Negocios',\n    duracion  = 6,          -- segundos\n    objetos   = { 'phone', 'iphone' },\n    sinMovil  = 'nada',     -- 'nada' · 'aviso' (sale como aviso normal)\n}",
+    },
+    nota: "Si no hay ningún móvil compatible, o el jugador no lleva uno encima, el aviso no se pierde: con sinMovil = 'aviso' le sale como notificación normal del servidor.",
+  },
+  {
     id: "actualizar",
     t: "Actualizaciones",
     pasos: [

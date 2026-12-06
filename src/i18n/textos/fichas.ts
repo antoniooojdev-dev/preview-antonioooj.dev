@@ -504,6 +504,41 @@ export const fichas: Record<string, Trad> = {
   "Revisa el orden del server.cfg: primero oxmysql y el framework, luego el script.": { en: "Check the server.cfg order: oxmysql and the framework first, then the script.", pt: "Revise a ordem do server.cfg: primeiro oxmysql e o framework, depois o script." },
   "Comprueba que oxmysql conecta (mysql_connection_string) y que el usuario puede crear tablas.": { en: "Check that oxmysql connects (mysql_connection_string) and that the user can create tables.", pt: "Confira se o oxmysql conecta (mysql_connection_string) e se o usuário pode criar tabelas." },
   "Vuelve a ponerle el nombre original (antoniooojdev_…) y añádelo así al server.cfg.": { en: "Give it back its original name (antoniooojdev_…) and add it like that to server.cfg.", pt: "Volte a colocar o nome original (antoniooojdev_…) e adicione assim ao server.cfg." },
+  "Notificaciones al móvil": { en: "Phone notifications", pt: "Notificações no celular" },
+  "Los scripts que mandan avisos al móvil (por ejemplo, cuando un negocio abre o cierra) detectan solos el teléfono de tu servidor. No hace falta tocar nada si usas uno de estos:": {
+    en: "Scripts that send alerts to the phone (for example, when a business opens or closes) detect your server's phone on their own. You don't need to change anything if you use one of these:",
+    pt: "Os scripts que mandam avisos para o celular (por exemplo, quando um negócio abre ou fecha) detectam sozinhos o celular do seu servidor. Não precisa mexer em nada se você usa um destes:",
+  },
+  "Móvil": { en: "Phone", pt: "Celular" },
+  "qs-smartphone · qs-smartphone-pro": { en: "qs-smartphone · qs-smartphone-pro", pt: "qs-smartphone · qs-smartphone-pro" },
+  gksphone: { en: "gksphone", pt: "gksphone" },
+  roadphone: { en: "roadphone", pt: "roadphone" },
+  npwd: { en: "npwd", pt: "npwd" },
+  "Icono del aviso": { en: "Alert icon", pt: "Ícone do aviso" },
+  "Logo del negocio": { en: "Business logo", pt: "Logo do negócio" },
+  "El de su app": { en: "Its own app icon", pt: "O do próprio app" },
+  "Icono del tipo de negocio": { en: "Business type icon", pt: "Ícone do tipo de negócio" },
+  "Arranca el móvil antes que el script en el server.cfg.": { en: "Start the phone before the script in server.cfg.", pt: "Inicie o celular antes do script no server.cfg." },
+  "Al arrancar, la consola dice qué móvil ha encontrado: «Notificaciones al móvil: lb-phone».": {
+    en: "On start, the console says which phone it found: «Notificaciones al móvil: lb-phone».",
+    pt: "Ao iniciar, o console diz qual celular encontrou: «Notificaciones al móvil: lb-phone».",
+  },
+  "Prueba que llega con /probar-movil (solo staff): te manda un aviso de prueba y te dice qué móvil se usa.": {
+    en: "Check it arrives with /probar-movil (staff only): it sends you a test alert and tells you which phone is used.",
+    pt: "Teste se chega com /probar-movil (só staff): manda um aviso de teste e diz qual celular está sendo usado.",
+  },
+  "Si el objeto de tu móvil no se llama phone, añádelo a Config.Movil.objetos: es lo que cuenta como «llevar el móvil encima».": {
+    en: "If your phone item isn't called phone, add it to Config.Movil.objetos: that's what counts as «carrying a phone».",
+    pt: "Se o item do seu celular não se chama phone, adicione em Config.Movil.objetos: é o que conta como «estar com o celular».",
+  },
+  "¿Otro móvil? Pon Config.Movil.recurso = 'custom' y rellena MovilPersonalizado en editable/movil.lua con el export de tu móvil.": {
+    en: "Another phone? Set Config.Movil.recurso = 'custom' and fill in MovilPersonalizado in editable/movil.lua with your phone's export.",
+    pt: "Outro celular? Coloque Config.Movil.recurso = 'custom' e preencha MovilPersonalizado em editable/movil.lua com o export do seu celular.",
+  },
+  "Si no hay ningún móvil compatible, o el jugador no lleva uno encima, el aviso no se pierde: con sinMovil = 'aviso' le sale como notificación normal del servidor.": {
+    en: "If there's no compatible phone, or the player isn't carrying one, the alert isn't lost: with sinMovil = 'aviso' it shows as a normal server notification.",
+    pt: "Se não houver nenhum celular compatível, ou o jogador não estiver com um, o aviso não se perde: com sinMovil = 'aviso' aparece como notificação normal do servidor.",
+  },
   "¿Sigue sin ir? Escríbeme por el chat de la web o por Discord con el error de la consola y lo miramos.": {
     en: "Still not working? Message me on the site chat or on Discord with the console error and we'll look into it.",
     pt: "Continua sem funcionar? Me escreva pelo chat do site ou pelo Discord com o erro do console e a gente vê.",
