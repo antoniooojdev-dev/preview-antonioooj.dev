@@ -7,6 +7,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
+  FileBuilder,
   MediaGalleryBuilder,
   MessageFlags,
   SectionBuilder,
@@ -49,6 +50,9 @@ export const withButton = (button, ...lines) => new SectionBuilder().addTextDisp
 
 export const gallery = (...urls) => new MediaGalleryBuilder().addItems(urls.filter(Boolean).map((url) => ({ media: { url } })));
 
+/** Archivo adjunto visible en un mensaje v2 (sin esto, los files no se muestran). Va con files: [{ name }] */
+export const adjunto = (nombre) => new FileBuilder().setURL(`attachment://${nombre}`);
+
 export const row = (...components) => new ActionRowBuilder().addComponents(components.flat());
 
 export const linkBtn = (label, url, emoji) => {
@@ -80,6 +84,7 @@ export function box(parts, accent = ACCENT) {
     else if (p instanceof SectionBuilder) c.addSectionComponents(p);
     else if (p instanceof MediaGalleryBuilder) c.addMediaGalleryComponents(p);
     else if (p instanceof ActionRowBuilder) c.addActionRowComponents(p);
+    else if (p instanceof FileBuilder) c.addFileComponents(p);
     else throw new Error("Pieza de interfaz desconocida");
   }
   return c;

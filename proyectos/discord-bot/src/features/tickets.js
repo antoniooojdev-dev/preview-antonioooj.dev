@@ -23,7 +23,7 @@ import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, ok } from "../lib/embeds.js";
 import { log, sendLog } from "../lib/logger.js";
-import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withButton, withThumb } from "../lib/ui.js";
+import { adjunto, box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withButton, withThumb } from "../lib/ui.js";
 import { incrustarImagenes, transcriptHtml } from "../lib/transcript-html.js";
 
 const pad = (n) => String(n).padStart(4, "0");
@@ -398,7 +398,8 @@ async function close(interaction) {
     cerradoPor: member.displayName,
     incrustadas: await incrustarImagenes(mensajes),
   });
-  const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: `ticket-${numero}-${ticket.type ?? "ticket"}.html` });
+  const nombreArchivo = `ticket-${numero}-${ticket.type ?? "ticket"}.html`;
+  const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: nombreArchivo });
   const enlace = publicarTranscripcion(html);
   const summary = [
     { name: "Ticket", value: `${type.emoji} ${type.label} · #${numero}`, inline: true },
@@ -427,6 +428,7 @@ async function close(interaction) {
           enlace
             ? "-# **Ver ticket** abre la conversación completa en el navegador. También va adjunta como copia."
             : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
+          adjunto(nombreArchivo),
         ], g.tema.color),
         ...(enlace ? [row(linkBtn("Ver ticket", enlace, "📄"))] : []),
       ),
@@ -536,7 +538,8 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
     cerradoPor: member.displayName,
     incrustadas: await incrustarImagenes(mensajes),
   });
-  const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: `ticket-${numero}-${ticket.type ?? "ticket"}.html` });
+  const nombreArchivo = `ticket-${numero}-${ticket.type ?? "ticket"}.html`;
+  const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: nombreArchivo });
   const enlace = publicarTranscripcion(html);
 
   await sendLog(
@@ -593,6 +596,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
           enlace
             ? "-# **Ver ticket** abre la conversación completa en el navegador. También va adjunta como copia."
             : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
+          adjunto(nombreArchivo),
         ], g.tema.color),
         row(
           ...(enlace ? [linkBtn("Ver ticket", enlace, "📄")] : []),
