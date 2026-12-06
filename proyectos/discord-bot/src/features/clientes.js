@@ -34,6 +34,7 @@ import { log, sendLog } from "../lib/logger.js";
 import { loadServidor } from "../lib/servidor.js";
 import { box, btn, etiqueta, h1, h2, linkBtn, row, v2Ephemeral, withThumb } from "../lib/ui.js";
 import { configurarClientes, servidores } from "../servidores.js";
+import { registros } from "../servidor/plan.js";
 
 /** Único usuario que puede usar /bot */
 export const OWNER_ID = process.env.BOT_OWNER_ID || "1541189136302604304";
@@ -69,7 +70,9 @@ configurarClientes({
 
 // ── consultas ─────────────────────────────────────────────────
 
-export const esPrincipal = (guildId) => guildId === MAIN();
+/** Servidores propios (el principal y el de registros): ni pagos, ni pausa, ni se pueden sacar */
+export const esPrincipal = (guildId) => guildId === MAIN() || guildId === registros.guildId;
+const esRegistros = (guildId) => guildId === registros.guildId;
 export const autorizado = (guildId) => esPrincipal(guildId) || !!servidores[guildId] || !!db.clientes[guildId]?.autorizado;
 export const suspendido = (guildId) => !esPrincipal(guildId) && !!db.clientes[guildId]?.suspendido;
 export const comandosDe = (guildId) => db.clientes[guildId]?.comandos ?? servidores[guildId]?.comandos ?? [];
@@ -77,6 +80,7 @@ const ficha = (guildId) => (db.clientes[guildId] ??= { autorizado: true, alta: D
 
 /** Estado del pago: { icono, texto, clave: "al-dia" | "margen" | "impago" | "sin" } */
 export function estadoPago(guildId) {
+  if (esRegistros(guildId)) return { icono: "🗂️", texto: "Servidor de registros", clave: "principal" };
   if (esPrincipal(guildId)) return { icono: "👑", texto: "Servidor principal", clave: "principal" };
   const c = db.clientes[guildId];
   if (!c?.pagadoHasta) return { icono: "⚪", texto: "Sin pagos registrados", clave: "sin" };
@@ -114,8 +118,15 @@ async function registro(client, title, fields, color = config.colors.neutral) {
 /** Al arrancar: los servidores en los que ya está quedan autorizados (no se echa a nadie) */
 export function revisarAlArrancar(client) {
   let nuevos = 0;
+  // los servidores propios no llevan ficha de cliente
+  for (const id of [MAIN(), registros.guildId]) {
+    if (db.clientes[id]) {
+      delete db.clientes[id];
+      save();
+    }
+  }
   for (const guild of client.guilds.cache.values()) {
-    if (autorizado(guild.id)) continue;
+    if (autorizado(guild.id) || esPrincipal(guild.id)) continue;
     db.clientes[guild.id] = { autorizado: true, alta: guild.joinedTimestamp ?? Date.now(), pagos: [], nota: "Ya estaba al activar /bot" };
     nuevos++;
   }
@@ -209,7 +220,7 @@ export function vistaInicio(client) {
 
   const filas = todos.slice(0, 20).map((s, i) => {
     const p = estadoPago(s.id);
-    const cmds = esPrincipal(s.id) ? client.commands.size : comandosDe(s.id).length;
+    const cmds = esRegistros(s.id) ? 0 : esPrincipal(s.id) ? client.commands.size : comandosDe(s.id).length;
     const extra = !esPrincipal(s.id) && cmds > PLAN.incluidos ? ` (+${cmds - PLAN.incluidos} extra)` : "";
     const estado = !s.guild ? "📨 Autorizado, sin añadir" : s.c?.suspendido ? "⏸️ En pausa" : `👥 ${s.guild.memberCount}`;
     return `**\`${String(i + 1).padStart(2, "0")}\`  ${nombreDe(s)}**\n-# ${estado}  ·  🧩 ${cmds} comandos${extra}  ·  ${p.icono} ${p.texto}`;
@@ -218,8 +229,8 @@ export function vistaInicio(client) {
   const opciones = todos.slice(0, 25).map((s) => ({
     label: nombreDe(s).slice(0, 100),
     value: s.id,
-    description: `${esPrincipal(s.id) ? "Principal" : estadoPago(s.id).texto.replace(/<t:\d+:\w>/g, "").trim() || "Cliente"} · ${s.id}`.slice(0, 100),
-    emoji: esPrincipal(s.id) ? "👑" : !s.guild ? "📨" : s.c?.suspendido ? "⏸️" : estadoPago(s.id).icono,
+    description: `${esRegistros(s.id) ? "Registros" : esPrincipal(s.id) ? "Principal" : estadoPago(s.id).texto.replace(/<t:\d+:\w>/g, "").trim() || "Cliente"} · ${s.id}`.slice(0, 100),
+    emoji: esRegistros(s.id) ? "🗂️" : esPrincipal(s.id) ? "👑" : !s.guild ? "📨" : s.c?.suspendido ? "⏸️" : estadoPago(s.id).icono,
   }));
 
   return v2Ephemeral(
@@ -251,11 +262,11 @@ export async function vistaServidor(client, guildId, aviso = null) {
   const estatica = servidores[guildId] ?? null;
   const nombre = guild?.name ?? c?.nota ?? `Servidor ${guildId}`;
   const p = estadoPago(guildId);
-  const cmds = principal ? [...client.commands.keys()] : comandosDe(guildId);
+  const cmds = esRegistros(guildId) ? [] : principal ? [...client.commands.keys()] : comandosDe(guildId);
   const dueno = guild ? await guild.fetchOwner().catch(() => null) : null;
 
   const cabecera = [
-    etiqueta(principal ? "Servidor principal" : guild ? "Cliente" : "Autorizado · sin añadir", `\`${guildId}\``),
+    etiqueta(esRegistros(guildId) ? "Servidor de registros" : principal ? "Servidor principal" : guild ? "Cliente" : "Autorizado · sin añadir", `\`${guildId}\``),
     h1(nombre),
     aviso ? `-# ${aviso}` : `-# ${p.icono} ${p.texto}`,
   ];
