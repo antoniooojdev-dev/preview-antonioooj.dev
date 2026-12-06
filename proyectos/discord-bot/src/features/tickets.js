@@ -377,23 +377,40 @@ async function close(interaction) {
   // servidores extra: transcripción en HTML y aviso por privado con su diseño
   if (g.extra) return closeExtra({ interaction, ticket, type, reason, mensajes, g });
 
-  const transcript = buildTranscript(mensajes, channel);
-  const fileName = `${ticket.type ?? "ticket"}-${pad(ticket.number)}.txt`;
+  // transcripción en HTML: va adjunta y además se publica en la API de la web (antonioooj.dev/api/transcripcion/<clave>)
+  const numero = pad(ticket.number);
+  const nombreDe = async (id) =>
+    id ? ((await guild.members.fetch(id).catch(() => null))?.displayName ?? (await interaction.client.users.fetch(id).catch(() => null))?.username ?? id) : null;
+  const html = transcriptHtml(mensajes, {
+    guild,
+    channel,
+    nombre: g.nombre ?? guild.name,
+    logo: guild.iconURL({ extension: "png", size: 256 }),
+    color: g.tema.color,
+    tz: config.timezone,
+    ticket,
+    tipo: type,
+    numero,
+    asunto: asuntoDe(ticket),
+    resolucion: null,
+    abiertoPor: await nombreDe(ticket.ownerId),
+    atendidoPor: await nombreDe(ticket.claimedBy),
+    cerradoPor: member.displayName,
+    incrustadas: await incrustarImagenes(mensajes),
+  });
+  const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: `ticket-${numero}-${ticket.type ?? "ticket"}.html` });
+  const enlace = publicarTranscripcion(html);
   const summary = [
-    { name: "Ticket", value: `${type.emoji} ${type.label} · #${pad(ticket.number)}`, inline: true },
+    { name: "Ticket", value: `${type.emoji} ${type.label} · #${numero}`, inline: true },
     { name: "Abierto por", value: `<@${ticket.ownerId}>`, inline: true },
     { name: "Cerrado por", value: member.toString(), inline: true },
     { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
     { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
     { name: "Motivo", value: reason.slice(0, 1024) },
+    ...(enlace ? [{ name: "Transcripción", value: `[📄 Ver ticket](${enlace})` }] : []),
   ];
 
-  await sendLog(
-    guild,
-    { title: "🔒 TICKET CERRADO", color: config.colors.warning, fields: summary },
-    [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: fileName })],
-    "ticketLogs",
-  );
+  await sendLog(guild, { title: "🔒 TICKET CERRADO", color: config.colors.warning, fields: summary }, [archivo()], "ticketLogs");
 
   // copia para el usuario (si tiene los privados abiertos)
   const owner = await interaction.client.users.fetch(ticket.ownerId).catch(() => null);
@@ -401,16 +418,20 @@ async function close(interaction) {
     ?.send({
       ...v2(
         box([
-          etiqueta(`${type.emoji} Ticket`, `**#${pad(ticket.number)}**`, guild.name),
+          etiqueta(`${type.emoji} Ticket`, `**#${numero}**`, guild.name),
           h1("Ticket cerrado"),
           `**${type.label}**`,
           "---",
           [`**MOTIVO** · ${reason}`, `**ATENDIDO POR** · ${ticket.claimedBy ? `<@${ticket.claimedBy}>` : "el equipo"}`].join("\n"),
           "---",
-          "-# La conversación completa va **adjunta**. Para cualquier otra cosa, se puede abrir otro ticket cuando haga falta.",
-        ], de(guild.id).tema.color),
+          enlace
+            ? "-# **Ver ticket** abre la conversación completa en el navegador. También va adjunta como copia."
+            : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
+        ], g.tema.color),
+        ...(enlace ? [row(linkBtn("Ver ticket", enlace, "📄"))] : []),
       ),
-      files: [new AttachmentBuilder(Buffer.from(transcript, "utf8"), { name: fileName })],
+      files: [archivo()],
+      allowedMentions: { parse: [] },
     })
     .catch(() => {});
 
@@ -599,15 +620,3 @@ async function fetchMessages(channel) {
   return messages.reverse();
 }
 
-/** Mensajes → texto plano */
-function buildTranscript(messages, channel) {
-  const lines = messages.map((m) => {
-    const when = m.createdAt.toLocaleString("es-ES", { timeZone: config.timezone });
-    const embedText = m.embeds
-      .map((e) => [e.title, e.description, ...e.fields.map((f) => `${f.name}: ${f.value}`)].filter(Boolean).join(" | "))
-      .join(" || ");
-    const files = m.attachments.size ? ` [adjuntos: ${m.attachments.map((a) => a.url).join(", ")}]` : "";
-    return `[${when}] ${m.author.tag}: ${m.content || ""}${embedText ? ` [embed: ${embedText}]` : ""}${files}`;
-  });
-  return `Transcripción de #${channel.name}\n${"=".repeat(40)}\n${lines.join("\n")}\n`;
-}
