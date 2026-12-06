@@ -1,6 +1,7 @@
 // Tickets: menú con tipos → formulario (modal) → canal privado con el equipo.
-// Botones dentro del ticket: Reclamar (staff) y Cerrar (con motivo).
-// Al cerrar: transcripción .txt al canal de transcripciones y por privado al usuario.
+// Botones dentro del ticket: Reclamar (staff) y Cerrar (solo quien lo abrió, con el motivo).
+// /resolucion (staff): resolución con «Confirmar lectura»; hasta confirmarla, el usuario no puede cerrar.
+// Al cerrar: transcripción HTML al registro y por privado el enlace «Ver ticket».
 
 import {
   ActionRowBuilder,
@@ -186,6 +187,7 @@ export async function onButton(interaction, action, arg, lang) {
   if (action === "open") return showForm(interaction, "soporte"); // paneles antiguos
   if (action === "claim") return claim(interaction);
   if (action === "close") return askClose(interaction);
+  if (action === "leido") return confirmarLectura(interaction, arg);
 }
 
 export async function onModal(interaction, action, arg, lang) {
@@ -336,24 +338,39 @@ async function claim(interaction) {
 
 // ── Cerrar ───────────────────────────────────────────────────
 
+/** Quién puede cerrar: solo quien abrió el ticket y, si hay resolución, después de confirmar su lectura */
+function puedeCerrar(interaction, ticket) {
+  const en = ticket.lang === "en";
+  if (ticket.ownerId !== interaction.user.id) {
+    return en ? "Only the person who opened the ticket can close it." : "Solo quien abrió el ticket puede cerrarlo.";
+  }
+  if (ticket.resolucion && !ticket.resolucion.leido) {
+    return en
+      ? "Before closing, confirm you have read the resolution (**Confirm reading** button)."
+      : "Antes de cerrar, confirma la lectura de la resolución (botón **Confirmar lectura**).";
+  }
+  return null;
+}
+
 async function askClose(interaction) {
   const ticket = db.tickets[interaction.channelId];
   if (!ticket) return interaction.reply({ embeds: [fail("Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
-  if (ticket.ownerId !== interaction.user.id && !isSupport(interaction.member, ticket)) {
-    return interaction.reply({ embeds: [fail("No puedes cerrar este ticket.")], flags: MessageFlags.Ephemeral });
-  }
+  const no = puedeCerrar(interaction, ticket);
+  if (no) return interaction.reply({ embeds: [fail(no)], flags: MessageFlags.Ephemeral });
+  const en = ticket.lang === "en";
   const modal = new ModalBuilder()
     .setCustomId("ticket:close")
-    .setTitle("Cerrar ticket")
+    .setTitle(en ? "Close ticket" : "Cerrar ticket")
     .addComponents(
       new ActionRowBuilder().addComponents(
         new TextInputBuilder()
           .setCustomId("motivo")
-          .setLabel("Motivo / resolución")
-          .setStyle(TextInputStyle.Short)
-          .setRequired(false)
-          .setMaxLength(200)
-          .setPlaceholder("Opcional — ej. Resuelto, presupuesto enviado…"),
+          .setLabel(en ? "Why are you closing the ticket?" : "¿Por qué cierras el ticket?")
+          .setStyle(TextInputStyle.Paragraph)
+          .setRequired(true)
+          .setMinLength(3)
+          .setMaxLength(300)
+          .setPlaceholder(en ? "E.g. It's solved, I no longer need it…" : "Ej. Ya está resuelto, ya no lo necesito…"),
       ),
     );
   return interaction.showModal(modal);
@@ -363,6 +380,8 @@ async function close(interaction) {
   const { channel, member, guild } = interaction;
   const ticket = db.tickets[channel.id];
   if (!ticket) return interaction.reply({ embeds: [fail("Este ticket ya está cerrado.")], flags: MessageFlags.Ephemeral });
+  const no = puedeCerrar(interaction, ticket);
+  if (no) return interaction.reply({ embeds: [fail(no)], flags: MessageFlags.Ephemeral });
 
   const reason = interaction.fields.getTextInputValue("motivo")?.trim() || "Sin motivo";
   delete db.tickets[channel.id];
@@ -392,7 +411,7 @@ async function close(interaction) {
     tipo: type,
     numero,
     asunto: asuntoDe(ticket),
-    resolucion: null,
+    resolucion: resolucionLinea(ticket),
     abiertoPor: await nombreDe(ticket.ownerId),
     atendidoPor: await nombreDe(ticket.claimedBy),
     cerradoPor: member.displayName,
@@ -407,7 +426,8 @@ async function close(interaction) {
     { name: "Cerrado por", value: member.toString(), inline: true },
     { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
     { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
-    { name: "Motivo", value: reason.slice(0, 1024) },
+    { name: "Motivo del cierre", value: reason.slice(0, 1024) },
+    ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion).slice(0, 1024) }] : []),
     ...(enlace ? [{ name: "Transcripción", value: `[📄 Ver ticket](${enlace})` }] : []),
   ];
 
@@ -423,16 +443,20 @@ async function close(interaction) {
           h1("Ticket cerrado"),
           `**${type.label}**`,
           "---",
-          [`**MOTIVO** · ${reason}`, `**ATENDIDO POR** · ${ticket.claimedBy ? `<@${ticket.claimedBy}>` : "el equipo"}`].join("\n"),
+          [
+            `**MOTIVO DEL CIERRE** · ${reason}`,
+            `**ATENDIDO POR** · ${ticket.claimedBy ? `<@${ticket.claimedBy}>` : "el equipo"}`,
+            ticket.resolucion && `**RESOLUCIÓN** · ${resolucionTexto(ticket.resolucion)}`,
+          ].filter(Boolean).join("\n"),
           "---",
           enlace
-            ? "-# **Ver ticket** abre la conversación completa en el navegador. También va adjunta como copia."
+            ? "-# **Ver ticket** abre la conversación completa en el navegador."
             : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
-          adjunto(nombreArchivo),
+          !enlace && adjunto(nombreArchivo),
         ], g.tema.color),
         ...(enlace ? [row(linkBtn("Ver ticket", enlace, "📄"))] : []),
       ),
-      files: [archivo()],
+      files: enlace ? [] : [archivo()],
       allowedMentions: { parse: [] },
     })
     .catch(() => {});
@@ -446,12 +470,13 @@ const asuntoDe = (ticket) => {
   return (a?.value ?? "—").slice(0, 900);
 };
 
-// ── Resolución (/resolucion, servidores extra) ──────────────────
+// ── Resolución (/resolucion) ─────────────────────────────────
 
 /** Estados de /resolucion */
 export const ESTADOS = {
   aceptado: { emoji: "✅", label: "Aceptado" },
   rechazado: { emoji: "❌", label: "Rechazado" },
+  sancion: { emoji: "⚠️", label: "Sanción" },
   pendiente: { emoji: "⏳", label: "Pendiente" },
 };
 
@@ -463,7 +488,39 @@ export const resolucionTexto = (r, conMotivo = true) => {
   return [cabeza, conMotivo && r.texto].filter(Boolean).join("\n");
 };
 
-/** Guarda la resolución del ticket y la publica en el canal */
+/** Resolución en una línea, para la transcripción */
+const resolucionLinea = (t) => (t.resolucion ? `${ESTADOS[t.resolucion.estado]?.label ?? ""} · ${t.resolucion.texto}` : null);
+
+/** Mensaje de la resolución en el canal: con «Confirmar lectura» hasta que el usuario la confirma */
+function resolucionMensaje(ticket, guild) {
+  const g = de(guild.id);
+  const r = ticket.resolucion;
+  const e = ESTADOS[r.estado] ?? ESTADOS.pendiente;
+  const en = ticket.lang === "en";
+  return v2(
+    box([
+      etiqueta(g.nombre ?? guild.name, `Ticket **#${pad(ticket.number)}**`),
+      h2(r.actualizada ? "Resolución actualizada" : "Resolución"),
+      "---",
+      `**\`01\`  ESTADO**\n${e.emoji} **${e.label}**`,
+      `**\`02\`  MOTIVO**\n${r.texto}`,
+      "---",
+      `-# Por <@${r.por}> · ${discordTime(r.at, "f")}`,
+      r.leido
+        ? `-# ✅ Lectura confirmada por <@${ticket.ownerId}> · ${discordTime(r.leido)}`
+        : `-# <@${ticket.ownerId}>, pulsa **Confirmar lectura**: hasta entonces no se puede cerrar el ticket.`,
+    ], g.tema.color),
+    row(
+      btn(`ticket:leido:${r.at}`, r.leido ? (en ? "Reading confirmed" : "Lectura confirmada") : en ? "Confirm reading" : "Confirmar lectura", {
+        emoji: r.leido ? "✅" : "📖",
+        style: r.leido ? ButtonStyle.Secondary : ButtonStyle.Primary,
+        disabled: !!r.leido,
+      }),
+    ),
+  );
+}
+
+/** Guarda la resolución del ticket y la publica en el canal, mencionando al usuario */
 export async function resolucion(interaction, estado, texto) {
   const ticket = db.tickets[interaction.channelId];
   if (!ticket) return interaction.reply({ embeds: [fail("Este comando solo funciona **dentro de un ticket**.")], flags: MessageFlags.Ephemeral });
@@ -471,26 +528,42 @@ export async function resolucion(interaction, estado, texto) {
     return interaction.reply({ embeds: [fail("Solo el equipo puede escribir la resolución de un ticket.")], flags: MessageFlags.Ephemeral });
   }
   const limpio = String(texto ?? "").trim().slice(0, 1000);
-  const anterior = !!ticket.resolucion;
-  ticket.resolucion = { estado: ESTADOS[estado] ? estado : "pendiente", texto: limpio, por: interaction.user.id, at: Date.now() };
-  const e = ESTADOS[ticket.resolucion.estado];
+  // cada resolución nueva hay que volver a confirmarla
+  ticket.resolucion = {
+    estado: ESTADOS[estado] ? estado : "pendiente",
+    texto: limpio,
+    por: interaction.user.id,
+    at: Date.now(),
+    leido: null,
+    actualizada: !!ticket.resolucion,
+  };
   save();
 
-  const g = de(interaction.guildId);
-  return interaction.reply({
-    ...v2(
-      box([
-        etiqueta(g.nombre ?? interaction.guild.name, `Ticket **#${pad(ticket.number)}**`),
-        h2(anterior ? "Resolución actualizada" : "Resolución"),
-        "---",
-        `**\`01\`  ESTADO**\n${e.emoji} **${e.label}**`,
-        `**\`02\`  MOTIVO**\n${limpio}`,
-        "---",
-        `-# Por <@${interaction.user.id}> · ${discordTime(Date.now(), "f")}  ·  la recibirá <@${ticket.ownerId}> al cerrar el ticket`,
-      ], g.tema.color),
-    ),
-    allowedMentions: { parse: [] },
-  });
+  await interaction.reply({ ...resolucionMensaje(ticket, interaction.guild), allowedMentions: { users: [ticket.ownerId] } });
+}
+
+/** Botón «Confirmar lectura»: solo quien abrió el ticket, y solo la resolución vigente */
+async function confirmarLectura(interaction, at) {
+  const ticket = db.tickets[interaction.channelId];
+  const en = ticket?.lang === "en";
+  if (!ticket?.resolucion) return interaction.reply({ embeds: [fail("Este ticket no tiene resolución.")], flags: MessageFlags.Ephemeral });
+  if (ticket.ownerId !== interaction.user.id) {
+    return interaction.reply({
+      embeds: [fail(en ? "Only the person who opened the ticket can confirm it." : "Solo quien abrió el ticket puede confirmar la lectura.")],
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+  if (String(ticket.resolucion.at) !== String(at)) {
+    return interaction.reply({
+      embeds: [fail(en ? "This resolution was replaced: confirm the latest one." : "Esta resolución se ha sustituido: confirma la más reciente.")],
+      flags: MessageFlags.Ephemeral,
+    });
+  }
+  if (!ticket.resolucion.leido) {
+    ticket.resolucion.leido = Date.now();
+    save();
+  }
+  return interaction.update({ ...resolucionMensaje(ticket, interaction.guild), allowedMentions: { parse: [] } });
 }
 
 // Transcripciones en línea: se guardan en la carpeta que sirve la API de la web (misma VM) y se
@@ -532,7 +605,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
     tipo: type,
     numero,
     asunto: asuntoDe(ticket),
-    resolucion: ticket.resolucion ? `${ESTADOS[ticket.resolucion.estado]?.label ?? ""} · ${ticket.resolucion.texto}` : null,
+    resolucion: resolucionLinea(ticket),
     abiertoPor,
     atendidoPor,
     cerradoPor: member.displayName,
@@ -553,7 +626,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
         { name: "Cerrado por", value: member.toString(), inline: true },
         { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
         { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
-        { name: "Motivo", value: reason.slice(0, 1024) },
+        { name: "Motivo del cierre", value: reason.slice(0, 1024) },
         ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion).slice(0, 1024) }] : []),
         ...(enlace ? [{ name: "Transcripción", value: `[Ver ticket](${enlace})` }] : []),
       ],
@@ -588,22 +661,23 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
             ["Atendido por", ticket.claimedBy ? `<@${ticket.claimedBy}>` : "El equipo"],
             ["Cerrado por", `<@${member.id}>`],
             ["Asunto", asuntoDe(ticket)],
+            ["Motivo del cierre", reason],
             ["Resolución", resolucionTexto(ticket.resolucion) ?? "Sin resolución escrita"],
           ]
             .map(([t, v], i) => `**\`${String(i + 2).padStart(2, "0")}\`  ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
             .join("\n\n"),
           "===",
           enlace
-            ? "-# **Ver ticket** abre la conversación completa en el navegador. También va adjunta como copia."
+            ? "-# **Ver ticket** abre la conversación completa en el navegador."
             : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
-          adjunto(nombreArchivo),
+          !enlace && adjunto(nombreArchivo),
         ], g.tema.color),
         row(
           ...(enlace ? [linkBtn("Ver ticket", enlace, "📄")] : []),
           ...(panel ? [linkBtn("Abrir otro ticket", `https://discord.com/channels/${guild.id}/${panel}`, "📩")] : []),
         ),
       ),
-      files: [archivo()],
+      files: enlace ? [] : [archivo()],
       allowedMentions: { parse: [] },
     })
     .catch(() => {});

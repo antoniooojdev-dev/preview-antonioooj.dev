@@ -39,7 +39,7 @@ export default {
     }
 
     // solo muestra los comandos que el usuario puede usar
-    const visible = todos.filter(({ data, soloExtra }) => !soloExtra && puede(interaction, data));
+    const visible = todos.filter(({ data, soloExtra, soloStaff }) => !soloExtra && !soloStaff && puede(interaction, data));
 
     const embed = new EmbedBuilder()
       .setColor(config.colors.primary)
