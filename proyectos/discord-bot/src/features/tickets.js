@@ -134,7 +134,6 @@ export function ticketMessage(t, type, { claimedName = null, icono = null } = {}
         t.answers.map((a, i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${a.name.toUpperCase()}**\n${a.value}`).join("\n\n"),
         "---",
         claimedName ? `-# 🙋 Handled by **${claimedName}**` : "-# ⏳ **Pending**: as soon as someone from the team claims it, it shows here",
-        t.pings?.length && `-# Team ping: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
       ], tema.color),
       row(
         btn("ticket:claim", claimedName ? `Handled by ${claimedName}`.slice(0, 80) : "Claim", { emoji: "🙋", style: tema.ok, disabled: !!claimedName }),
@@ -151,7 +150,6 @@ export function ticketMessage(t, type, { claimedName = null, icono = null } = {}
       t.answers.map((a, i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${a.name.toLocaleUpperCase("es-ES")}**\n${a.value}`).join("\n\n"),
       "---",
       claimedName ? `-# 🙋 Atendido por **${claimedName}**` : "-# ⏳ **Pendiente**: en cuanto alguien del equipo lo reclame, aparece aquí",
-      t.pings?.length && `-# Aviso al equipo: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
     ], tema.color),
     // botones debajo, fuera del recuadro
     row(
