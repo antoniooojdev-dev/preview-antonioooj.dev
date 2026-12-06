@@ -9,8 +9,9 @@
 //   4. módulos: catálogo con filtro por categoría
 //   5. demos: las 5 demos propias + el chat de prueba (DemoDiscord)
 //   6. AJ Bot en producción: cifras, lo que hace en mi servidor y su configuración por servidor
-//   7. configurador: marca módulos y pide presupuesto con ellos ya escritos
-//   8. cómo funciona + preguntas frecuentes + cta
+//   7. precio: primer mes (puesta en marcha con 5 comandos a elegir) y mantenimiento mensual
+//   8. configurador: marca módulos y pide presupuesto con ellos ya escritos
+//   9. cómo funciona + preguntas frecuentes + cta
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icono from "@/components/servicios/Icono.astro";
 import DemoDiscord from "@/components/servicios/DemoDiscord.astro";
@@ -47,6 +48,27 @@ const modulos: { id: string; icono: string; t: string; d: string; cat: Cat; cmd?
   { id: "proyectos", icono: "folder", t: "Proyectos y novedades", cat: "Proyectos", cmd: "/novedad", d: "Ficha de cada proyecto con su historial de cambios, publicada en español y en inglés." },
 ];
 
+// Precio del servicio (el mismo que el panel /bot de AJ Bot da por hecho: 5 comandos incluidos)
+const INCLUIDOS = 5;
+const planes = [
+  {
+    k: "primer mes",
+    t: "Puesta en marcha",
+    precio: "25 €",
+    sufijo: "",
+    destacado: true,
+    puntos: ["Hasta 5 comandos a elegir", "Tu nombre, tu foto y tus colores", "Paneles, canales y roles configurados", "Alojado 24/7 desde el primer día"],
+  },
+  {
+    k: "desde el segundo mes",
+    t: "Mantenimiento",
+    precio: "10 €",
+    sufijo: "/mes",
+    destacado: false,
+    puntos: ["Alojamiento 24/7 en mi servidor", "Las mejoras del bot te llegan solas", "Cambios de textos y colores", "Soporte por ticket"],
+  },
+];
+
 const colores = ["#5865f2", "#e11d48", "#f59e0b", "#10b981", "#06b6d4", "#a855f7"];
 
 const proceso = [
@@ -57,6 +79,7 @@ const proceso = [
 ];
 
 const faq = [
+  { q: "¿Cuánto cuesta?", a: "25 € el primer mes, que incluye la puesta en marcha con hasta 5 comandos a elegir, y después 10 € al mes de mantenimiento. Si quieres más de 5 comandos, cada extra te lo presupuesto aparte." },
   { q: "¿El bot es mío o compartido?", a: "El bot es siempre el mío, AJ Bot. En tu servidor lleva tu nombre, tu foto y tus colores, y solo tiene activados los módulos que elijas: para tus miembros, es el bot de tu servidor." },
   { q: "¿Tengo que alojarlo yo?", a: "No. Funciona 24/7 en mi servidor en la nube: no tienes que instalar nada ni mantener ningún programa encendido." },
   { q: "¿Cómo lo añado a mi servidor?", a: "Te paso un enlace de invitación, lo añades con los permisos necesarios y yo me encargo de configurar paneles, canales y roles." },
@@ -326,7 +349,34 @@ const cinta = modulos.map((m) => m.t);
     </section>
 
     <div class="container">
-      <!-- 7. configurador -->
+      <!-- 7. precio -->
+      <section class="dx-sec" id="precio">
+        <div class="dx-head" data-reveal>
+          <h2 class="dx-kicker mono">// precio</h2>
+          <p class="dx-title">Un precio claro, <span>sin sorpresas</span>.</p>
+          <p class="dx-p">El bot, el alojamiento 24/7 y la configuración en tu servidor, todo incluido.</p>
+        </div>
+        <ul role="list" class="dx-precios">
+          {planes.map((p, i) => (
+            <li class:list={["dx-plan", { "dx-plan--top": p.destacado }]} data-reveal style={`--i:${i}`}>
+              <span class="dx-plan__k mono">{p.k}</span>
+              <p class="dx-plan__t">{p.t}</p>
+              <p class="dx-plan__precio">
+                <b>{p.precio}</b>
+                {p.sufijo && <span>{p.sufijo}</span>}
+              </p>
+              <ul role="list" class="dx-plan__lista">
+                {p.puntos.map((x) => (
+                  <li><Icono nombre="check" size={15} /> {x}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <p class="dx-precios__nota mono" data-reveal>¿Más de 5 comandos? Cada uno extra te lo presupuesto aparte.</p>
+      </section>
+
+      <!-- 8. configurador -->
       <section class="dx-sec dx-arma" id="arma" data-arma>
         <div class="dx-head" data-reveal>
           <h2 class="dx-kicker mono">// arma tu bot</h2>
@@ -356,11 +406,14 @@ const cinta = modulos.map((m) => m.t);
             </label>
           </div>
 
-          <aside class="dx-res">
+          <aside class="dx-res" data-incluidos={INCLUIDOS}>
             <span class="dx-res__k mono">tu bot</span>
             <p class="dx-res__n"><b data-arma-n>0</b> <span>módulos</span></p>
             <div class="dx-res__chips" data-arma-chips></div>
             <p class="dx-res__vacio" data-arma-vacio>Marca los módulos que quieres en tu servidor.</p>
+            <p class="dx-res__plan" data-arma-plan hidden></p>
+            <span hidden data-arma-dentro>Entra en el plan: 25 € el primer mes y 10 €/mes después.</span>
+            <span hidden data-arma-fuera>Pasas de los 5 incluidos: los extra te los presupuesto aparte.</span>
             <p class="dx-res__extra" data-arma-extra hidden><Icono nombre="tool" size={15} /> Lo que falte, lo programo y lo activo solo en tu servidor.</p>
             <a href={contacto} class="btn btn-primary btn-barrido dx-res__btn" data-arma-btn>Pedir presupuesto <span class="arrow">→</span></a>
             <span hidden data-arma-pre>Módulos que quiero en el bot:</span>
@@ -369,7 +422,7 @@ const cinta = modulos.map((m) => m.t);
         </div>
       </section>
 
-      <!-- 8. cómo funciona -->
+      <!-- 9. cómo funciona -->
       <section class="dx-sec">
         <div class="dx-head" data-reveal>
           <h2 class="dx-kicker mono">// cómo funciona</h2>
@@ -524,6 +577,10 @@ const cinta = modulos.map((m) => m.t);
     const base = btn.getAttribute("href")!;
     const pre = arma.querySelector<HTMLElement>("[data-arma-pre]")!;
     const preExtra = arma.querySelector<HTMLElement>("[data-arma-pre-extra]")!;
+    const plan = arma.querySelector<HTMLElement>("[data-arma-plan]")!;
+    const dentro = arma.querySelector<HTMLElement>("[data-arma-dentro]")!;
+    const fuera = arma.querySelector<HTMLElement>("[data-arma-fuera]")!;
+    const incluidos = Number(arma.querySelector<HTMLElement>("[data-incluidos]")?.dataset.incluidos ?? 5);
     const nombre = (cb: HTMLInputElement) => cb.closest("label")!.querySelector(".dx-op__t")!.textContent!.trim();
 
     const actualizar = () => {
@@ -539,6 +596,9 @@ const cinta = modulos.map((m) => m.t);
       );
       vacio.hidden = marcados.length > 0 || conExtra;
       extra.hidden = !conExtra;
+      plan.hidden = marcados.length === 0;
+      plan.classList.toggle("is-fuera", marcados.length > incluidos);
+      plan.textContent = (marcados.length > incluidos ? fuera : dentro).textContent!.trim();
       // los textos se leen de la página, así van en el idioma elegido
       const lineas: string[] = [];
       if (marcados.length) lineas.push(pre.textContent!.trim(), ...marcados.map((cb) => `- ${nombre(cb)}`));
@@ -1733,6 +1793,102 @@ const cinta = modulos.map((m) => m.t);
     color: var(--acc);
   }
 
+  .dx-res__plan {
+    padding: 0.6rem 0.8rem;
+    border-radius: 12px;
+    background: color-mix(in srgb, #23a55a 12%, transparent);
+    color: color-mix(in srgb, #23a55a 55%, var(--fg));
+    font-size: var(--fs-sm);
+  }
+
+  .dx-res__plan.is-fuera {
+    background: color-mix(in srgb, #f59e0b 12%, transparent);
+    color: color-mix(in srgb, #f59e0b 55%, var(--fg));
+  }
+
+  .dx-res__plan[hidden] {
+    display: none;
+  }
+
+  /* ── precio ── */
+  .dx-precios {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    max-width: 56rem;
+  }
+
+  .dx-plan {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+
+  .dx-plan--top {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    background:
+      radial-gradient(ellipse 90% 60% at 100% 0%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 70%),
+      var(--bg-elev);
+  }
+
+  .dx-plan__k {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .dx-plan__t {
+    font-size: var(--fs-lg, 1.25rem);
+    font-weight: 600;
+  }
+
+  .dx-plan__precio {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    color: var(--fg-muted);
+  }
+
+  .dx-plan__precio b {
+    font-size: clamp(3rem, 2rem + 3vw, 4.5rem);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--fg);
+  }
+
+  .dx-plan__lista {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .dx-plan__lista li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .dx-plan__lista :global(.icono) {
+    flex-shrink: 0;
+    color: var(--acc);
+  }
+
+  .dx-precios__nota {
+    margin-top: var(--space-5);
+    font-size: var(--fs-sm);
+    color: var(--fg-subtle);
+  }
+
   .dx-res__btn {
     justify-content: center;
     margin-top: var(--space-2);
@@ -1965,6 +2121,10 @@ const cinta = modulos.map((m) => m.t);
     .dx-hero__in,
     .dx-tuyo,
     .dx-prod__in,
+    .dx-precios {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .dx-arma__in {
       grid-template-columns: 1fr;
     }
