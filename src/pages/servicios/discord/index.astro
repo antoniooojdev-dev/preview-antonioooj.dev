@@ -77,8 +77,6 @@ const cinta = modulos.map((m) => m.t);
       <div class="dx-hero__bg" aria-hidden="true"></div>
       <div class="container dx-hero__in">
         <div class="dx-hero__txt">
-          <a href="/#servicios" class="dx-back mono">← cd ../servicios</a>
-          <span class="dx-eyebrow mono"><i aria-hidden="true"></i> AJ Bot · en línea 24/7</span>
           <h1 style="view-transition-name: svc-title-discord">
             Tu comunidad, en <em>piloto automático</em>.
           </h1>
@@ -652,38 +650,10 @@ const cinta = modulos.map((m) => m.t);
     animation: dx-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .dx-hero__txt > :nth-child(2) { animation-delay: 0.05s; }
-  .dx-hero__txt > :nth-child(4) { animation-delay: 0.15s; }
-  .dx-hero__txt > :nth-child(5) { animation-delay: 0.25s; }
-  .dx-hero__txt > :nth-child(6) { animation-delay: 0.35s; }
+  .dx-hero__txt > :nth-child(2) { animation-delay: 0.15s; }
+  .dx-hero__txt > :nth-child(3) { animation-delay: 0.25s; }
+  .dx-hero__txt > :nth-child(4) { animation-delay: 0.35s; }
 
-  .dx-back {
-    display: inline-block;
-    margin-bottom: var(--space-6);
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
-  }
-
-  .dx-back:hover {
-    color: var(--fg);
-  }
-
-  .dx-eyebrow {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.85rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
-    background: color-mix(in srgb, var(--acc) 14%, transparent);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--acc) 35%, #fff);
-  }
-
-  .dx-eyebrow i,
   .dx-live i,
   .dx-win__on i {
     width: 7px;
@@ -694,7 +664,7 @@ const cinta = modulos.map((m) => m.t);
   }
 
   .dx-hero h1 {
-    margin-block: var(--space-5) var(--space-5);
+    margin-block: 0 var(--space-5);
     font-size: clamp(2.6rem, 1.2rem + 5vw, 6rem);
     line-height: 0.98;
     letter-spacing: -0.05em;
@@ -1978,7 +1948,6 @@ const cinta = modulos.map((m) => m.t);
     .dx-cinta__in,
     .dx-frame,
     .dx-cta__ico,
-    .dx-eyebrow i,
     .dx-live i,
     .dx-win__on i,
     .dx-win__typing {

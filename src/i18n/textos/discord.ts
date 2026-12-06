@@ -6,7 +6,6 @@ const igual = (s: string): Trad => ({ en: s, pt: s });
 
 export const discord: Record<string, Trad> = {
   // ── portada ──
-  "AJ Bot · en línea 24/7": { en: "AJ Bot · online 24/7", pt: "AJ Bot · online 24/7" },
   "Tu comunidad, en": { en: "Your community, on", pt: "Sua comunidade, no" },
   "piloto automático": { en: "autopilot", pt: "piloto automático" },
   "Mi propio bot de Discord, adaptado a tu servidor: con tu nombre, tu foto y tus colores, y solo con los módulos que necesites.": {
