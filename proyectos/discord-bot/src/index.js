@@ -1,8 +1,9 @@
-import { Client, Collection, GatewayIntentBits, Partials } from "discord.js";
+import { Client, Collection, Events, GatewayIntentBits, Partials } from "discord.js";
 import { loadModules } from "./lib/loader.js";
 import { log } from "./lib/logger.js";
 import { loadServidor } from "./lib/servidor.js";
 import { extra } from "./servidores.js";
+import * as clientes from "./features/clientes.js";
 
 if (!process.env.DISCORD_TOKEN) {
   log.error("Falta DISCORD_TOKEN. Copia .env.example como .env y rellénalo.");
@@ -49,6 +50,11 @@ for (const event of await loadModules("events")) {
   };
   event.once ? client.once(event.name, handler) : client.on(event.name, handler);
 }
+
+// Servidores autorizados (features/clientes.js): al arrancar se dan por buenos en los que ya está;
+// si después alguien lo mete en uno sin autorizar desde /bot, sale al momento.
+client.once(Events.ClientReady, () => clientes.revisarAlArrancar(client));
+client.on(Events.GuildCreate, (guild) => clientes.alEntrar(guild).catch((err) => log.error("Error al entrar en un servidor:", err)));
 
 process.on("unhandledRejection", (err) => log.error("Promesa no controlada:", err));
 

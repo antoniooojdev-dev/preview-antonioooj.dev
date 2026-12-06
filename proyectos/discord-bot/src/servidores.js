@@ -219,11 +219,23 @@ export const servidores = {
   },
 };
 
-/** Configuración de un servidor extra, o null si es el de AJ / uno desconocido */
-export const extra = (guildId) => servidores[guildId] ?? null;
+// Clientes gestionados desde /bot (features/clientes.js): comandos elegidos en el panel y una
+// configuración mínima para los servidores autorizados que aún no tienen ficha aquí.
+let clientes = { comandos: () => null, base: () => null };
+export const configurarClientes = (fns) => {
+  clientes = { ...clientes, ...fns };
+};
 
-/** ¿Puede usarse ese comando en ese servidor extra? */
-export const tieneComando = (guildId, nombre) => !!servidores[guildId]?.comandos?.includes(nombre);
+/** Configuración de un servidor extra, o null si es el de AJ / uno desconocido */
+export const extra = (guildId) => {
+  const ficha = servidores[guildId] ?? clientes.base(guildId);
+  if (!ficha) return null;
+  const comandos = clientes.comandos(guildId);
+  return comandos ? { ...ficha, comandos } : ficha;
+};
+
+/** ¿Puede usarse ese comando en ese servidor extra? (los de /bot mandan sobre los de aquí) */
+export const tieneComando = (guildId, nombre) => !!extra(guildId)?.comandos?.includes(nombre);
 
 /** ¿Tiene ese servidor extra activado el módulo? */
-export const tieneModulo = (guildId, modulo) => !!servidores[guildId]?.modulos.includes(modulo);
+export const tieneModulo = (guildId, modulo) => !!extra(guildId)?.modulos?.includes(modulo);

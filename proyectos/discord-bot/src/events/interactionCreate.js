@@ -8,6 +8,7 @@ import * as announcements from "../features/announcements.js";
 import * as projects from "../features/projects.js";
 import * as idioma from "../features/idioma.js";
 import * as tareas from "../features/tareas.js";
+import * as clientes from "../features/clientes.js";
 import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { onModal as publicarModal } from "../commands/publicar.js";
@@ -17,6 +18,8 @@ import { extra, tieneComando, tieneModulo } from "../servidores.js";
 
 // En un servidor extra (src/servidores.js) cada función necesita su módulo activado
 const MODULO = { verify: "verificacion", ticket: "tickets" };
+// botones de funciones que van con un comando: funcionan si ese servidor tiene el comando
+const DE_COMANDO = { poll: "encuesta", giveaway: "sorteo" };
 
 // customId de botones, menús y formularios: "<función>:<acción>:<argumento>"
 const handlers = {
@@ -28,11 +31,13 @@ const handlers = {
     roles: selfroles.onButton,
     proyecto: projects.onButton,
     tarea: tareas.onButton,
+    bot: clientes.onButton,
   },
   select: {
     ticket: tickets.onSelect,
     roles: selfroles.onSelect,
     idioma: idioma.onSelect,
+    bot: clientes.onSelect,
   },
   modal: {
     ticket: tickets.onModal,
@@ -41,6 +46,7 @@ const handlers = {
     novedad: novedadModal,
     publicar: publicarModal,
     tarea: tareas.onModal,
+    bot: clientes.onModal,
   },
 };
 
@@ -61,6 +67,11 @@ export default {
     }
 
     const esExtra = !!extra(interaction.guildId);
+    // servidor de un cliente en pausa (/bot): no se atiende nada
+    if (esExtra && clientes.suspendido(interaction.guildId)) {
+      if (interaction.isRepliable()) await interaction.reply(clientes.avisoPausa()).catch(() => {});
+      return;
+    }
     // comandos: en un servidor extra solo los de su lista; los «soloExtra» no funcionan en el de AJ
     if (interaction.isAutocomplete() || interaction.isChatInputCommand()) {
       const cmd = interaction.client.commands.get(interaction.commandName);
@@ -90,7 +101,14 @@ export default {
     if (!kind) return;
 
     const [feature, action, ...args] = interaction.customId.split(":");
-    if (esExtra && !tieneModulo(interaction.guildId, MODULO[feature])) return;
+    if (esExtra) {
+      const permitido = MODULO[feature]
+        ? tieneModulo(interaction.guildId, MODULO[feature])
+        : DE_COMANDO[feature]
+          ? tieneComando(interaction.guildId, DE_COMANDO[feature])
+          : false;
+      if (!permitido) return;
+    }
     const handler = handlers[kind][feature];
     if (!handler) return;
     try {
