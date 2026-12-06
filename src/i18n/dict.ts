@@ -22,6 +22,7 @@ import { patrones } from "./textos/patrones";
 import { fivem } from "./textos/fivem";
 import { fichas } from "./textos/fichas";
 import { interactivo } from "./textos/interactivo";
+import { discord } from "./textos/discord";
 
 export const IDIOMAS = [
   { id: "es", nombre: "Español", corto: "ES", locale: "es-ES" },
@@ -411,7 +412,7 @@ export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
 // el resto de la web va por zonas en src/i18n/textos/
 const TABLA = new Map<string, Trad>();
-for (const lista of [D, portada, servicios, demos, proyectos, cuenta, chat, contacto, legal, fivem, fichas, interactivo]) {
+for (const lista of [discord, D, portada, servicios, demos, proyectos, cuenta, chat, contacto, legal, fivem, fichas, interactivo]) {
   for (const [es, tr] of Object.entries(lista)) TABLA.set(norm(es), tr);
 }
 

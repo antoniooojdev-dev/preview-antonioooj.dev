@@ -19,8 +19,8 @@ import { casosDe } from "@/data/casos";
 
 export const getStaticPaths = (() =>
   services
-    // FiveM tiene su propia página: src/pages/servicios/fivem/index.astro
-    .filter((s) => serviceDetails[s.id] && s.id !== "fivem")
+    // FiveM y Discord tienen su propia página: src/pages/servicios/fivem/index.astro y discord/index.astro
+    .filter((s) => serviceDetails[s.id] && s.id !== "fivem" && s.id !== "discord")
     .map((service) => ({ params: { id: service.id }, props: { service, detail: serviceDetails[service.id] } }))) satisfies GetStaticPaths;
 
 interface Props {

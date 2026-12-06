@@ -1,0 +1,2050 @@
+---
+// /servicios/discord — página del servicio «Bots de Discord» (sale de [id].astro, que se salta «discord»).
+// El bot es siempre el mismo, AJ Bot (proyectos/discord-bot): en cada servidor lleva su apodo, foto
+// y colores, y solo tiene activados los módulos que se eligen (proyectos/discord-bot/src/servidores.js).
+// Secciones:
+//   1. portada: titular + ventana de Discord con un chat que se va escribiendo solo
+//   2. cinta con los módulos
+//   3. «un bot, tu servidor»: vista previa que cambia de nombre y color
+//   4. módulos: catálogo con filtro por categoría
+//   5. demos: las 5 demos propias + el chat de prueba (DemoDiscord)
+//   6. AJ Bot en producción: cifras, lo que hace en mi servidor y su configuración por servidor
+//   7. configurador: marca módulos y pide presupuesto con ellos ya escritos
+//   8. cómo funciona + preguntas frecuentes + cta
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icono from "@/components/servicios/Icono.astro";
+import DemoDiscord from "@/components/servicios/DemoDiscord.astro";
+import { services, serviceDetails, discordDemos } from "@/data/services";
+
+const service = services.find((s) => s.id === "discord")!;
+const detail = serviceDetails.discord;
+const contacto = `/contacto?tipo=${encodeURIComponent(detail.tipo)}`;
+
+const categorias = ["Soporte y acceso", "Moderación", "Comunidad", "Automatización", "Proyectos"] as const;
+type Cat = (typeof categorias)[number];
+
+// Módulos reales de AJ Bot (proyectos/discord-bot/src/features y commands)
+const modulos: { id: string; icono: string; t: string; d: string; cat: Cat; cmd?: string }[] = [
+  { id: "tickets", icono: "ticket", t: "Tickets", cat: "Soporte y acceso", cmd: "/panel tickets", d: "Menú con tipos, formulario y canal privado con el equipo. Se reclaman, se cierran con motivo y dejan su transcripción." },
+  { id: "verificacion", icono: "badge", t: "Verificación", cat: "Soporte y acceso", cmd: "/panel verificacion", d: "En dos pasos: aceptar las normas y verificarse. Hasta entonces, nadie ve el resto del servidor." },
+  { id: "bienvenidas", icono: "users", t: "Bienvenidas", cat: "Soporte y acceso", d: "Mensaje con tu marca, rol automático y aviso si la cuenta es muy nueva (posible multicuenta o raid)." },
+  { id: "idiomas", icono: "message", t: "Idiomas", cat: "Soporte y acceso", d: "Cada idioma con su rol y sus canales: cada miembro elige uno o varios." },
+  { id: "automod", icono: "shield", t: "Automoderación", cat: "Moderación", d: "Palabras prohibidas aunque las disfracen (p4l4br0t4), invitaciones, spam de menciones y flood con aislamiento automático." },
+  { id: "advertencias", icono: "alert", t: "Advertencias", cat: "Moderación", cmd: "/advertir", d: "Historial por miembro y sanción escalonada: aislamiento a las 3 y expulsión a las 5." },
+  { id: "limpiar", icono: "trash", t: "Limpieza de mensajes", cat: "Moderación", cmd: "/limpiar", d: "Borrado masivo de mensajes, también solo los de un usuario." },
+  { id: "registros", icono: "document", t: "Registros", cat: "Moderación", d: "Entradas y salidas, mensajes borrados, tickets, sanciones y automod, cada cosa en su canal." },
+  { id: "niveles", icono: "trophy", t: "Niveles", cat: "Comunidad", cmd: "/nivel", d: "Experiencia por participar, subida de nivel anunciada, roles de recompensa y ranking del servidor." },
+  { id: "sorteos", icono: "spark", t: "Sorteos", cat: "Comunidad", cmd: "/sorteo", d: "Con botón para participar y ganadores elegidos con aleatoriedad criptográfica." },
+  { id: "encuestas", icono: "chart", t: "Encuestas", cat: "Comunidad", cmd: "/encuesta", d: "Hasta 10 opciones con botones y barras de resultados en vivo." },
+  { id: "roles", icono: "layers", t: "Roles por menú", cat: "Comunidad", d: "Cada miembro elige sus avisos e intereses en menús desplegables." },
+  { id: "voz", icono: "headset", t: "Salas de voz temporales", cat: "Comunidad", d: "Entras en «Crear sala» y tienes tu propio canal; se borra solo al quedarse vacío." },
+  { id: "anuncios", icono: "bell", t: "Anuncios", cat: "Automatización", cmd: "/anuncio", d: "Un formulario que publica el anuncio con tu marca, con mención opcional y publicación a seguidores." },
+  { id: "programados", icono: "clock", t: "Mensajes programados", cat: "Automatización", d: "A una hora y en unos días concretos, con la zona horaria de tu servidor." },
+  { id: "recordatorios", icono: "calendar", t: "Recordatorios", cat: "Automatización", cmd: "/recordatorio", d: "Por mensaje privado y con duraciones sencillas: 10m, 2h30m, 3d…" },
+  { id: "redes", icono: "link", t: "Avisos de redes", cat: "Automatización", d: "Vídeos de YouTube, directos de Twitch, GitHub, Instagram o TikTok, al momento en tu canal." },
+  { id: "contadores", icono: "pulse", t: "Contadores", cat: "Automatización", d: "Canales que enseñan cuántos miembros tiene el servidor y se actualizan solos." },
+  { id: "tareas", icono: "check", t: "Tareas y roadmap", cat: "Proyectos", cmd: "/tarea", d: "Cada tarea es un post del foro con su ficha y su estado: pendiente, en progreso o completada." },
+  { id: "proyectos", icono: "folder", t: "Proyectos y novedades", cat: "Proyectos", cmd: "/novedad", d: "Ficha de cada proyecto con su historial de cambios, publicada en español y en inglés." },
+];
+
+const colores = ["#5865f2", "#e11d48", "#f59e0b", "#10b981", "#06b6d4", "#a855f7"];
+
+const proceso = [
+  { t: "Eliges los módulos", d: "Me cuentas qué necesita tu comunidad y elegimos qué se activa." },
+  { t: "Lo invitas", d: "Te paso el enlace de invitación y lo añades a tu servidor con un clic." },
+  { t: "Lo dejo a tu estilo", d: "Nombre, foto, colores, paneles, canales, roles y quién atiende cada ticket." },
+  { t: "Sigue mejorando", d: "Ajustamos textos y permisos con el uso real, y las mejoras del bot te llegan solas." },
+];
+
+const faq = [
+  { q: "¿El bot es mío o compartido?", a: "El bot es siempre el mío, AJ Bot. En tu servidor lleva tu nombre, tu foto y tus colores, y solo tiene activados los módulos que elijas: para tus miembros, es el bot de tu servidor." },
+  { q: "¿Tengo que alojarlo yo?", a: "No. Funciona 24/7 en mi servidor en la nube: no tienes que instalar nada ni mantener ningún programa encendido." },
+  { q: "¿Cómo lo añado a mi servidor?", a: "Te paso un enlace de invitación, lo añades con los permisos necesarios y yo me encargo de configurar paneles, canales y roles." },
+  { q: "¿Puedo cambiar los textos o los colores?", a: "Sí. Me dices qué quieres cambiar y lo actualizo en tu servidor sin tocar nada más." },
+  { q: "¿Puedo añadir o quitar módulos más adelante?", a: "Sí, cuando quieras. Cada módulo se activa o se desactiva solo en tu servidor." },
+  { q: "¿Y si necesito algo que el bot no tiene?", a: "Lo programo y lo activo solo para tu servidor. Si encaja, después puede convertirse en un módulo más." },
+  { q: "¿Se conecta con mi servidor FiveM?", a: "Sí: estado del servidor, whitelist, registros o lo que necesites, conectado con tus scripts." },
+  { q: "¿Me das el código del bot?", a: "No: el bot es mío y lo mantengo yo. A cambio no tienes que ocuparte de nada y recibes cada mejora sin hacer nada." },
+];
+
+const cinta = modulos.map((m) => m.t);
+---
+
+<BaseLayout title={service.title} description="AJ Bot, mi bot de Discord, adaptado a tu servidor: tu nombre, tu foto, tus colores y solo los módulos que necesites. Tickets, verificación, automoderación, niveles, sorteos y mucho más, 24/7.">
+  <article class="dx" style={`--acc:${detail.color}`}>
+    <!-- 1. portada -->
+    <header class="dx-hero ink">
+      <div class="dx-hero__bg" aria-hidden="true"></div>
+      <div class="container dx-hero__in">
+        <div class="dx-hero__txt">
+          <a href="/#servicios" class="dx-back mono">← cd ../servicios</a>
+          <span class="dx-eyebrow mono"><i aria-hidden="true"></i> AJ Bot · en línea 24/7</span>
+          <h1 style="view-transition-name: svc-title-discord">
+            Tu comunidad, en <em>piloto automático</em>.
+          </h1>
+          <p class="dx-lead">
+            Mi propio bot de Discord, adaptado a tu servidor: con tu nombre, tu foto y tus colores, y solo con los módulos que necesites.
+          </p>
+          <div class="dx-actions">
+            <a href={contacto} class="btn btn-primary btn-barrido">Quiero el bot</a>
+            <a href="#demos" class="btn btn-ghost btn-barrido"><Icono nombre="play" size={14} /> Probarlo ahora</a>
+          </div>
+          <dl class="dx-cifras">
+            <div><dt class="mono">módulos</dt><dd>{modulos.length}</dd></div>
+            <div><dt class="mono">comandos</dt><dd>21</dd></div>
+            <div><dt class="mono">en línea</dt><dd>24/7</dd></div>
+          </dl>
+        </div>
+
+        <!-- ventana de Discord: los mensajes van apareciendo solos -->
+        <div class="dx-win" aria-hidden="true">
+          <div class="dx-win__side">
+            <span class="dx-win__guild" style="view-transition-name: svc-ico-discord"><Icono nombre="bot" size={20} /></span>
+            <span class="dx-win__g2">🎮</span>
+            <span class="dx-win__g2">🎵</span>
+          </div>
+          <div class="dx-win__main">
+            <div class="dx-win__top"><b>#</b> general <span class="dx-win__on"><i></i> AJ Bot</span></div>
+            <div class="dx-win__msgs" data-feed>
+              <div class="dx-m dx-m--sys"><span class="dx-m__arrow">→</span> <b>Lucía</b> se ha unido al servidor</div>
+              <div class="dx-m">
+                <span class="dx-m__ava dx-m__ava--bot"><Icono nombre="bot" size={16} /></span>
+                <div class="dx-m__body">
+                  <p class="dx-m__who">AJ Bot <span class="dx-tag">BOT</span></p>
+                  <div class="dx-embed"><strong>¡Bienvenida, Lucía! 👋</strong><span>Lee las normas y verifícate para entrar.</span></div>
+                </div>
+              </div>
+              <div class="dx-m dx-m--borrado">
+                <span class="dx-m__ava" style="--c:#f59e0b">P</span>
+                <div class="dx-m__body">
+                  <p class="dx-m__who">Pablo</p>
+                  <p class="dx-m__txt">entra aquí → discord.gg/nitro-gratis</p>
+                </div>
+              </div>
+              <div class="dx-m">
+                <span class="dx-m__ava dx-m__ava--bot"><Icono nombre="shield" size={16} /></span>
+                <div class="dx-m__body">
+                  <p class="dx-m__who">AJ Bot <span class="dx-tag">BOT</span></p>
+                  <div class="dx-embed dx-embed--rojo"><strong>Mensaje borrado</strong><span>Invitaciones a otros servidores no permitidas.</span></div>
+                </div>
+              </div>
+              <div class="dx-m">
+                <span class="dx-m__ava dx-m__ava--bot"><Icono nombre="trophy" size={16} /></span>
+                <div class="dx-m__body">
+                  <p class="dx-m__who">AJ Bot <span class="dx-tag">BOT</span></p>
+                  <div class="dx-embed dx-embed--oro"><strong>¡Marta sube al nivel 12! 🎉</strong><span>Nuevo rol: Veterana</span></div>
+                </div>
+              </div>
+              <div class="dx-m">
+                <span class="dx-m__ava dx-m__ava--bot"><Icono nombre="ticket" size={16} /></span>
+                <div class="dx-m__body">
+                  <p class="dx-m__who">AJ Bot <span class="dx-tag">BOT</span></p>
+                  <div class="dx-embed dx-embed--verde"><strong>Ticket abierto · Soporte</strong><span>Un miembro del equipo te atenderá enseguida.</span></div>
+                  <span class="dx-btns"><span class="dx-b">Reclamar</span><span class="dx-b dx-b--rojo">Cerrar</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="dx-win__input"><span class="dx-win__typing" data-typing>/sorteo</span><i class="dx-caret"></i></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. cinta de módulos -->
+    <div class="dx-cinta" aria-hidden="true">
+      <div class="dx-cinta__in">
+        {[0, 1].map(() => cinta.map((t) => <span>{t}<i>✦</i></span>))}
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- 3. un bot, tu servidor -->
+      <section class="dx-sec dx-tuyo" data-tuyo>
+        <div class="dx-tuyo__txt" data-reveal>
+          <h2 class="dx-kicker mono">// un bot, tu servidor</h2>
+          <p class="dx-title">El mismo bot, <span>con tu cara</span>.</p>
+          <p class="dx-p">
+            AJ Bot funciona en varios servidores a la vez, y en cada uno es distinto: lleva su apodo, su foto, sus colores y el banner de sus paneles. Tus tipos de ticket, tus roles y tus comandos solo existen en tu servidor.
+          </p>
+          <ul role="list" class="dx-checks">
+            <li><Icono nombre="check" size={16} /> Apodo y foto del bot solo en tu servidor</li>
+            <li><Icono nombre="check" size={16} /> Colores, banner y estilo de los botones</li>
+            <li><Icono nombre="check" size={16} /> Tipos de ticket y quién atiende cada uno</li>
+            <li><Icono nombre="check" size={16} /> Solo los comandos y módulos que elijas</li>
+          </ul>
+
+          <div class="dx-tuyo__ctrl">
+            <label class="dx-campo">
+              <span class="mono">nombre del bot</span>
+              <input type="text" value="Tu servidor" maxlength="24" data-tuyo-nombre aria-label="Nombre del bot" />
+            </label>
+            <div class="dx-campo">
+              <span class="mono">color</span>
+              <div class="dx-swatches" role="radiogroup" aria-label="Color">
+                {colores.map((c, i) => (
+                  <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} aria-label={c} style={`--s:${c}`} data-color={c} />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- vista previa: el panel de tickets con la marca elegida -->
+        <div class="dx-prev" data-reveal style="--i:1">
+          <div class="dx-prev__win">
+            <div class="dx-win__top"><b>#</b> soporte</div>
+            <div class="dx-prev__body">
+              <div class="dx-m">
+                <span class="dx-m__ava dx-prev__ava" data-tuyo-ini>T</span>
+                <div class="dx-m__body">
+                  <p class="dx-m__who"><span data-tuyo-txt>Tu servidor</span> <span class="dx-tag">BOT</span></p>
+                  <div class="dx-prev__embed">
+                    <div class="dx-prev__banner"><span data-tuyo-txt>Tu servidor</span></div>
+                    <strong>Centro de soporte</strong>
+                    <span>Elige el tipo de ticket y el equipo te atenderá en un canal privado.</span>
+                    <div class="dx-prev__sel">
+                      <span>🎫 Soporte general</span><span>⚖️ Reclamaciones</span><span>💎 Donaciones</span>
+                    </div>
+                  </div>
+                  <span class="dx-btns"><span class="dx-b dx-b--acc">Abrir ticket</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="dx-prev__nota mono">vista previa · cambia el nombre y el color</p>
+        </div>
+      </section>
+
+      <!-- 4. módulos -->
+      <section class="dx-sec" id="modulos">
+        <div class="dx-head" data-reveal>
+          <h2 class="dx-kicker mono">// módulos</h2>
+          <p class="dx-title">Activa solo <span>lo que necesitas</span>.</p>
+          <p class="dx-p">Todos ya existen y funcionan en producción. Elegimos cuáles se encienden en tu servidor.</p>
+        </div>
+        <div class="dx-filtros" role="tablist" aria-label="Categorías" data-filtros>
+          <button type="button" role="tab" aria-selected="true" data-cat="*">Todos <b>{modulos.length}</b></button>
+          {categorias.map((c) => (
+            <button type="button" role="tab" aria-selected="false" data-cat={c}>
+              {c} <b>{modulos.filter((m) => m.cat === c).length}</b>
+            </button>
+          ))}
+        </div>
+        <ul role="list" class="dx-mods" data-mods data-spotlight>
+          {modulos.map((m, i) => (
+            <li class="dx-mod" data-cat={m.cat} data-reveal style={`--i:${i % 4}`}>
+              <span class="dx-mod__ico"><Icono nombre={m.icono} size={20} /></span>
+              <strong>{m.t}</strong>
+              <p>{m.d}</p>
+              <span class="dx-mod__pie">
+                {m.cmd ? <code>{m.cmd}</code> : <span class="dx-mod__auto mono">⚡ automático</span>}
+                <span class="dx-mod__cat mono">{m.cat}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 5. demos -->
+      <section class="dx-sec" id="demos">
+        <div class="dx-head" data-reveal>
+          <h2 class="dx-kicker mono">// pruébalo</h2>
+          <p class="dx-title">No te lo cuento: <span>úsalo</span>.</p>
+          <p class="dx-p">Demos a pantalla completa que funcionan como el bot de verdad. Nada se guarda ni se envía.</p>
+        </div>
+        <ul role="list" class="dx-demos">
+          {discordDemos.map((d, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <a href={`/servicios/discord/${d.id}`} class="dx-demo">
+                <span class="dx-demo__n mono">{String(i + 1).padStart(2, "0")}</span>
+                <span class="dx-demo__ico"><Icono nombre={d.icono} size={24} /></span>
+                <strong>{d.titulo}</strong>
+                <p>{d.lead}</p>
+                <span class="dx-demo__go mono">▶ probar demo <Icono nombre="arrow" size={13} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="dx-chat" data-reveal>
+          <div class="dx-chat__head">
+            <span class="dx-live mono"><i aria-hidden="true"></i> demo en vivo</span>
+            <h3>{detail.demo!.titulo}</h3>
+            <p>{detail.demo!.texto}</p>
+          </div>
+          <div class="dx-frame">
+            <div class="dx-frame__bar mono">
+              <span class="dx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>antonioooj.dev / demos / <b>discord</b></span>
+              <span class="dx-frame__tag">interactivo</span>
+            </div>
+            <div class="dx-frame__in"><DemoDiscord /></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 6. AJ Bot en producción -->
+    <section class="dx-prod ink">
+      <div class="container dx-prod__in">
+        <div class="dx-prod__txt" data-reveal>
+          <h2 class="dx-kicker mono">// en producción</h2>
+          <p class="dx-title">No es una demo: <span>ya trabaja</span>.</p>
+          <p class="dx-p">
+            AJ Bot lleva mi propio servidor de Discord y los de mis clientes. Está alojado 24/7 en la nube y cada mejora llega a todos los servidores a la vez.
+          </p>
+          <ul role="list" class="dx-prod__lista">
+            <li><Icono nombre="spark" size={18} /><span><b>Monta el servidor entero.</b> Canales, roles, permisos, paneles y emojis con un solo comando.</span></li>
+            <li><Icono nombre="check" size={18} /><span><b>Roadmap en el foro.</b> Cada tarea es un post con su estado y botones para el equipo.</span></li>
+            <li><Icono nombre="folder" size={18} /><span><b>Novedades en dos idiomas.</b> Cada proyecto y cada script de la web, publicados en español y en inglés.</span></li>
+            <li><Icono nombre="refresh" size={18} /><span><b>No olvida nada.</b> Sorteos, encuestas y recordatorios siguen aunque el bot se reinicie.</span></li>
+          </ul>
+          <a href="/proyectos/discord-bot" class="btn btn-ghost btn-barrido">Ver el proyecto <span class="arrow">→</span></a>
+        </div>
+        <div class="dx-code" data-reveal style="--i:1">
+          <div class="dx-frame__bar mono">
+            <span class="dx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>src / <b>servidores.js</b></span>
+          </div>
+          <pre><code><span class="c">// cada servidor, su versión del bot</span>
+<span class="s">"tu-servidor"</span>: {'{'}
+  nombre: <span class="s">"Tu servidor"</span>,
+  perfil: {'{'} nick: <span class="s">"Tu servidor"</span>, avatar: <span class="s">"tu-logo.png"</span> {'}'},
+  tema: {'{'} color: <span class="s">"#e11d48"</span>, botones: <span class="s">"oscuros"</span> {'}'},
+  modulos: [<span class="s">"verificacion"</span>, <span class="s">"tickets"</span>],
+  comandos: [<span class="s">"anuncio"</span>, <span class="s">"sorteo"</span>],
+  ticketTypes: [
+    {'{'} id: <span class="s">"soporte"</span>, roles: [staff] {'}'},
+    {'{'} id: <span class="s">"donaciones"</span>, roles: [encargado] {'}'},
+  ],
+{'}'},</code></pre>
+          <dl class="dx-code__cifras">
+            <div><dt class="mono">Node.js</dt><dd>discord.js v14</dd></div>
+            <div><dt class="mono">eventos</dt><dd>9</dd></div>
+            <div><dt class="mono">hosting</dt><dd>Google Cloud</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- 7. configurador -->
+      <section class="dx-sec dx-arma" id="arma" data-arma>
+        <div class="dx-head" data-reveal>
+          <h2 class="dx-kicker mono">// arma tu bot</h2>
+          <p class="dx-title">Marca lo que quieres <span>y me lo mandas</span>.</p>
+          <p class="dx-p">Tu selección se escribe sola en el formulario de contacto.</p>
+        </div>
+        <div class="dx-arma__in">
+          <div class="dx-arma__grupos">
+            {categorias.map((c) => (
+              <fieldset class="dx-arma__g">
+                <legend class="mono">{c}</legend>
+                {modulos.filter((m) => m.cat === c).map((m) => (
+                  <label class="dx-op">
+                    <input type="checkbox" value={m.id} />
+                    <span class="dx-op__box" aria-hidden="true"><Icono nombre="check" size={13} /></span>
+                    <Icono nombre={m.icono} size={16} />
+                    <span class="dx-op__t">{m.t}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            <label class="dx-op dx-op--extra">
+              <input type="checkbox" value="extra" data-extra />
+              <span class="dx-op__box" aria-hidden="true"><Icono nombre="check" size={13} /></span>
+              <Icono nombre="tool" size={16} />
+              <span class="dx-op__t">Necesito algo que no está en la lista</span>
+            </label>
+          </div>
+
+          <aside class="dx-res">
+            <span class="dx-res__k mono">tu bot</span>
+            <p class="dx-res__n"><b data-arma-n>0</b> <span>módulos</span></p>
+            <div class="dx-res__chips" data-arma-chips></div>
+            <p class="dx-res__vacio" data-arma-vacio>Marca los módulos que quieres en tu servidor.</p>
+            <p class="dx-res__extra" data-arma-extra hidden><Icono nombre="tool" size={15} /> Lo que falte, lo programo y lo activo solo en tu servidor.</p>
+            <a href={contacto} class="btn btn-primary btn-barrido dx-res__btn" data-arma-btn>Pedir presupuesto <span class="arrow">→</span></a>
+            <span hidden data-arma-pre>Módulos que quiero en el bot:</span>
+            <span hidden data-arma-pre-extra>Además necesito algo que no está en la lista:</span>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 8. cómo funciona -->
+      <section class="dx-sec">
+        <div class="dx-head" data-reveal>
+          <h2 class="dx-kicker mono">// cómo funciona</h2>
+          <p class="dx-title">De la idea a <span>en línea</span>.</p>
+        </div>
+        <ol role="list" class="dx-pasos">
+          {proceso.map((p, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <span class="dx-pasos__n mono">{i + 1}</span>
+              <strong>{p.t}</strong>
+              <p>{p.d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <!-- preguntas -->
+      <section class="dx-sec dx-faq-sec">
+        <div class="dx-head" data-reveal>
+          <h2 class="dx-kicker mono">// preguntas frecuentes</h2>
+          <p class="dx-title">Lo que <span>me suelen preguntar</span>.</p>
+        </div>
+        <div class="dx-faq" data-faq>
+          {faq.map((f, i) => (
+            <details class="dx-faq__item">
+              <summary>
+                <span class="dx-faq__n mono">{String(i + 1).padStart(2, "0")}</span>
+                <span>{f.q}</span>
+                <span class="dx-faq__plus" aria-hidden="true"></span>
+              </summary>
+              <div class="dx-faq__a"><p>{f.a}</p></div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <aside class="dx-cta" data-reveal>
+        <span class="dx-cta__ico" aria-hidden="true"><Icono nombre="bot" size={30} /></span>
+        <div>
+          <p class="dx-cta__t">¿Le ponemos AJ Bot a tu servidor?</p>
+          <p class="dx-cta__s mono">tu nombre · tus colores · tus módulos</p>
+        </div>
+        <a href={contacto} class="btn btn-primary btn-barrido">Cuéntame tu servidor</a>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ── portada: los mensajes del chat aparecen uno detrás de otro y vuelven a empezar ──
+  const feed = document.querySelector<HTMLElement>("[data-feed]");
+  const typing = document.querySelector<HTMLElement>("[data-typing]");
+  if (feed) {
+    const msgs = [...feed.children] as HTMLElement[];
+    if (reducido) msgs.forEach((m) => m.classList.add("is-on"));
+    else {
+      let i = 0;
+      let visible = true;
+      document.addEventListener("visibilitychange", () => (visible = !document.hidden));
+      const paso = () => {
+        if (!visible) return void setTimeout(paso, 1000);
+        if (i < msgs.length) {
+          const m = msgs[i++];
+          m.classList.add("is-on");
+          // el mensaje con la invitación se tacha y desaparece justo antes de que responda el bot
+          if (m.classList.contains("dx-m--borrado")) setTimeout(() => m.classList.add("is-tachado"), 900);
+          setTimeout(paso, i === 1 ? 700 : 1600);
+        } else {
+          setTimeout(() => {
+            feed.classList.add("is-reset");
+            setTimeout(() => {
+              msgs.forEach((m) => m.classList.remove("is-on", "is-tachado"));
+              feed.classList.remove("is-reset");
+              i = 0;
+              paso();
+            }, 600);
+          }, 3200);
+        }
+      };
+      setTimeout(paso, 600);
+    }
+    // la barra de escribir va cambiando de comando
+    if (typing && !reducido) {
+      const cmds = ["/sorteo", "/encuesta", "/nivel", "/ticket", "/recordatorio 2h"];
+      let c = 0;
+      setInterval(() => {
+        c = (c + 1) % cmds.length;
+        typing.textContent = cmds[c];
+        typing.style.animation = "none";
+        void typing.offsetWidth;
+        typing.style.animation = "";
+      }, 2600);
+    }
+  }
+
+  // ── un bot, tu servidor: nombre y color de la vista previa ──
+  const tuyo = document.querySelector<HTMLElement>("[data-tuyo]");
+  if (tuyo) {
+    const input = tuyo.querySelector<HTMLInputElement>("[data-tuyo-nombre]")!;
+    const ini = tuyo.querySelector<HTMLElement>("[data-tuyo-ini]")!;
+    const txts = tuyo.querySelectorAll<HTMLElement>("[data-tuyo-txt]");
+    const pintar = () => {
+      const n = input.value.trim() || "AJ Bot";
+      txts.forEach((t) => (t.textContent = n));
+      ini.textContent = n[0].toUpperCase();
+    };
+    input.addEventListener("input", pintar);
+    tuyo.querySelectorAll<HTMLButtonElement>("[data-color]").forEach((b, _, todos) => {
+      b.addEventListener("click", () => {
+        todos.forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+        tuyo.style.setProperty("--marca", b.dataset.color!);
+      });
+    });
+  }
+
+  // ── módulos: filtro por categoría ──
+  const filtros = document.querySelector<HTMLElement>("[data-filtros]");
+  const mods = document.querySelectorAll<HTMLElement>("[data-mods] > li");
+  filtros?.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-cat]");
+    if (!b) return;
+    filtros.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    const cat = b.dataset.cat!;
+    mods.forEach((li, i) => {
+      const ver = cat === "*" || li.dataset.cat === cat;
+      li.hidden = !ver;
+      if (ver && !reducido) li.animate([{ opacity: 0, transform: "translateY(10px) scale(0.98)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: (i % 6) * 30, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+    });
+  });
+
+  // foco de luz que sigue al ratón por las tarjetas
+  document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((lista) => {
+    lista.addEventListener("pointermove", (e) => {
+      lista.querySelectorAll<HTMLElement>(":scope > li").forEach((c) => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        c.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+  });
+
+  // ── configurador: resumen y enlace al formulario con la selección ──
+  const arma = document.querySelector<HTMLElement>("[data-arma]");
+  if (arma) {
+    const n = arma.querySelector<HTMLElement>("[data-arma-n]")!;
+    const chips = arma.querySelector<HTMLElement>("[data-arma-chips]")!;
+    const vacio = arma.querySelector<HTMLElement>("[data-arma-vacio]")!;
+    const extra = arma.querySelector<HTMLElement>("[data-arma-extra]")!;
+    const btn = arma.querySelector<HTMLAnchorElement>("[data-arma-btn]")!;
+    const base = btn.getAttribute("href")!;
+    const pre = arma.querySelector<HTMLElement>("[data-arma-pre]")!;
+    const preExtra = arma.querySelector<HTMLElement>("[data-arma-pre-extra]")!;
+    const nombre = (cb: HTMLInputElement) => cb.closest("label")!.querySelector(".dx-op__t")!.textContent!.trim();
+
+    const actualizar = () => {
+      const marcados = [...arma.querySelectorAll<HTMLInputElement>("input[type=checkbox]:not([data-extra]):checked")];
+      const conExtra = arma.querySelector<HTMLInputElement>("[data-extra]")!.checked;
+      n.textContent = String(marcados.length);
+      chips.replaceChildren(
+        ...marcados.map((cb) => {
+          const s = document.createElement("span");
+          s.textContent = nombre(cb);
+          return s;
+        }),
+      );
+      vacio.hidden = marcados.length > 0 || conExtra;
+      extra.hidden = !conExtra;
+      // los textos se leen de la página, así van en el idioma elegido
+      const lineas: string[] = [];
+      if (marcados.length) lineas.push(pre.textContent!.trim(), ...marcados.map((cb) => `- ${nombre(cb)}`));
+      if (conExtra) lineas.push("", preExtra.textContent!.trim(), "- ");
+      btn.href = lineas.length ? `${base}&detalles=${encodeURIComponent(lineas.join("\n").trim())}` : base;
+    };
+    arma.addEventListener("change", actualizar);
+    window.addEventListener("aj:idioma", () => setTimeout(actualizar, 50));
+  }
+
+  // ── preguntas frecuentes: abrir y cerrar con animación de altura ──
+  document.querySelectorAll<HTMLDetailsElement>("[data-faq] details").forEach((det) => {
+    const summary = det.querySelector("summary")!;
+    const cuerpo = det.querySelector<HTMLElement>(".dx-faq__a")!;
+    let anim: Animation | null = null;
+    summary.addEventListener("click", (e) => {
+      if (reducido) return;
+      e.preventDefault();
+      anim?.cancel();
+      if (det.open) {
+        det.classList.add("is-closing");
+        anim = cuerpo.animate([{ height: `${cuerpo.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 280, easing: "cubic-bezier(0.4, 0, 0.2, 1)" });
+        anim.onfinish = () => {
+          det.open = false;
+          det.classList.remove("is-closing");
+        };
+      } else {
+        det.open = true;
+        anim = cuerpo.animate([{ height: "0px", opacity: 0 }, { height: `${cuerpo.scrollHeight}px`, opacity: 1 }], { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+      }
+    });
+  });
+</script>
+
+<style>
+  .dx {
+    --blurple: #5865f2;
+    --dc-bg: #313338;
+    --dc-bg2: #2b2d31;
+    --dc-bg3: #1e1f22;
+    --dc-fg: #dbdee1;
+    --dc-mut: #949ba4;
+    overflow-x: clip;
+  }
+
+  .dx-kicker {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--fg-subtle);
+  }
+
+  .dx-title {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .dx-title span {
+    color: var(--acc);
+  }
+
+  .dx-p {
+    max-width: 40rem;
+    color: var(--fg-muted);
+    font-size: var(--fs-md);
+  }
+
+  .dx-head {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .dx-sec {
+    margin-block: var(--section);
+  }
+
+  /* ── 1. portada ── */
+  .dx-hero {
+    position: relative;
+    padding-block: calc(var(--header-h) + var(--space-7)) var(--space-9);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .dx-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 55% 60% at 80% 40%, color-mix(in srgb, var(--acc) 38%, transparent), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 0% 100%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.08) 1px, transparent 0) 0 0 / 26px 26px;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+    animation: dx-fade 1.2s ease both;
+  }
+
+  .dx-hero__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .dx-hero__txt > * {
+    animation: dx-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .dx-hero__txt > :nth-child(2) { animation-delay: 0.05s; }
+  .dx-hero__txt > :nth-child(4) { animation-delay: 0.15s; }
+  .dx-hero__txt > :nth-child(5) { animation-delay: 0.25s; }
+  .dx-hero__txt > :nth-child(6) { animation-delay: 0.35s; }
+
+  .dx-back {
+    display: inline-block;
+    margin-bottom: var(--space-6);
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .dx-back:hover {
+    color: var(--fg);
+  }
+
+  .dx-eyebrow {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
+    background: color-mix(in srgb, var(--acc) 14%, transparent);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--acc) 35%, #fff);
+  }
+
+  .dx-eyebrow i,
+  .dx-live i,
+  .dx-win__on i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #23a55a;
+    animation: dx-ping 1.8s ease-out infinite;
+  }
+
+  .dx-hero h1 {
+    margin-block: var(--space-5) var(--space-5);
+    font-size: clamp(2.6rem, 1.2rem + 5vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  .dx-hero h1 em {
+    font-style: normal;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--acc) 55%, #fff), var(--acc) 60%, #a5b4fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .dx-lead {
+    max-width: 34rem;
+    font-size: var(--fs-lg);
+    color: var(--fg-muted);
+  }
+
+  .dx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .dx-actions .btn-ghost :global(.icono) {
+    color: var(--acc);
+  }
+
+  .dx-cifras {
+    display: flex;
+    gap: var(--space-7);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  .dx-cifras dt {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .dx-cifras dd {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  /* ventana de Discord */
+  .dx-win {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    height: 470px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--dc-bg);
+    color: var(--dc-fg);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.08),
+      0 60px 120px -40px color-mix(in srgb, var(--acc) 70%, transparent);
+    transform: perspective(1400px) rotateY(-8deg) rotateX(3deg);
+    animation: dx-win-in 1.1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    font-family: var(--font-sans);
+  }
+
+  .dx-win__side {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 10px;
+    padding-top: 14px;
+    background: var(--dc-bg3);
+  }
+
+  .dx-win__guild,
+  .dx-win__g2 {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 15px;
+    background: var(--acc);
+    color: #fff;
+  }
+
+  .dx-win__g2 {
+    border-radius: 50%;
+    background: var(--dc-bg);
+    font-size: 1.1rem;
+  }
+
+  .dx-win__main {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 0;
+  }
+
+  .dx-win__top {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgb(0 0 0 / 0.3);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .dx-win__top b {
+    color: var(--dc-mut);
+    font-size: 1.2rem;
+  }
+
+  .dx-win__on {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--dc-mut);
+  }
+
+  .dx-win__msgs {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.9rem;
+    padding: 1rem;
+    overflow: hidden;
+    transition: opacity 0.5s ease;
+  }
+
+  .dx-win__msgs.is-reset {
+    opacity: 0;
+  }
+
+  .dx-win__msgs > .dx-m {
+    display: none;
+  }
+
+  .dx-win__msgs > .dx-m.is-on {
+    display: flex;
+    animation: dx-msg 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .dx-m {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .dx-m--sys {
+    gap: 0.4rem;
+    color: var(--dc-mut);
+    font-size: 0.85rem;
+  }
+
+  .dx-m--sys b {
+    color: var(--dc-fg);
+  }
+
+  .dx-m__arrow {
+    color: #23a55a;
+  }
+
+  .dx-m--borrado.is-tachado {
+    animation: dx-borrar 0.6s ease forwards;
+  }
+
+  .dx-m--borrado.is-tachado .dx-m__txt {
+    text-decoration: line-through;
+    color: #f23f43;
+  }
+
+  .dx-m__ava {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--c, #64748b);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .dx-m__ava--bot {
+    background: var(--acc);
+  }
+
+  .dx-m__body {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .dx-m__who {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .dx-tag {
+    padding: 0 0.3rem;
+    border-radius: 4px;
+    background: var(--blurple);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .dx-embed {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 4px;
+    border-left: 4px solid var(--acc);
+    background: var(--dc-bg2);
+    font-size: 0.85rem;
+  }
+
+  .dx-embed span {
+    color: var(--dc-fg);
+    opacity: 0.85;
+  }
+
+  .dx-embed--rojo { border-color: #f23f43; }
+  .dx-embed--oro { border-color: #f0b232; }
+  .dx-embed--verde { border-color: #23a55a; }
+
+  .dx-btns {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .dx-b {
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    background: #4e5058;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .dx-b--rojo { background: #da373c; }
+  .dx-b--acc { background: var(--marca, var(--blurple)); transition: background 0.4s ease; }
+
+  .dx-win__input {
+    display: flex;
+    align-items: center;
+    margin: 0 1rem 1rem;
+    padding: 0.7rem 1rem;
+    border-radius: 8px;
+    background: #383a40;
+    color: var(--dc-fg);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .dx-win__typing {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: dx-type 1s steps(14) both;
+    max-width: fit-content;
+  }
+
+  .dx-caret {
+    width: 2px;
+    height: 1.1em;
+    margin-left: 2px;
+    background: var(--dc-fg);
+    animation: dx-blink 1s steps(1) infinite;
+  }
+
+  /* ── 2. cinta ── */
+  .dx-cinta {
+    overflow: hidden;
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--border);
+    background: var(--bg-elev);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .dx-cinta__in {
+    display: flex;
+    width: max-content;
+    animation: dx-cinta 60s linear infinite;
+  }
+
+  .dx-cinta span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-right: var(--space-5);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .dx-cinta i {
+    font-style: normal;
+    color: var(--acc);
+  }
+
+  /* ── 3. un bot, tu servidor ── */
+  .dx-tuyo {
+    --marca: #5865f2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .dx-tuyo__txt {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .dx-checks {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .dx-checks li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .dx-checks :global(.icono) {
+    flex-shrink: 0;
+    padding: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--acc) 15%, transparent);
+    color: var(--acc);
+  }
+
+  .dx-tuyo__ctrl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    margin-top: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+
+  .dx-campo {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .dx-campo > span {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .dx-campo input {
+    width: 13rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+  }
+
+  .dx-campo input:focus-visible {
+    outline: 2px solid var(--marca);
+    outline-offset: 1px;
+  }
+
+  .dx-swatches {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    height: 100%;
+  }
+
+  .dx-swatches button {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    border: 0;
+    background: var(--s);
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+  }
+
+  .dx-swatches button:hover {
+    transform: scale(1.12);
+  }
+
+  .dx-swatches button[aria-checked="true"] {
+    box-shadow: 0 0 0 3px var(--bg-elev), 0 0 0 5px var(--s);
+  }
+
+  .dx-prev__win {
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--dc-bg);
+    color: var(--dc-fg);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.15),
+      0 50px 100px -50px var(--marca);
+    transition: box-shadow 0.5s ease;
+  }
+
+  .dx-prev__body {
+    padding: 1.2rem 1rem 1.4rem;
+  }
+
+  .dx-prev__ava {
+    background: var(--marca);
+    transition: background 0.4s ease;
+  }
+
+  .dx-prev__embed {
+    display: grid;
+    gap: 0.45rem;
+    max-width: 26rem;
+    padding: 0 0.95rem 0.95rem;
+    border-radius: 4px;
+    border-left: 4px solid var(--marca);
+    background: var(--dc-bg2);
+    font-size: 0.88rem;
+    overflow: hidden;
+    transition: border-color 0.4s ease;
+  }
+
+  .dx-prev__embed > span {
+    color: var(--dc-fg);
+    opacity: 0.85;
+  }
+
+  .dx-prev__banner {
+    display: grid;
+    place-items: center;
+    height: 5.5rem;
+    margin-inline: -0.95rem;
+    margin-bottom: 0.4rem;
+    background:
+      radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.25), transparent 45%),
+      linear-gradient(135deg, var(--marca), color-mix(in srgb, var(--marca) 45%, #000));
+    color: #fff;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    transition: background 0.4s ease;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .dx-prev__embed strong {
+    color: #fff;
+  }
+
+  .dx-prev__sel {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.3rem;
+  }
+
+  .dx-prev__sel span {
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    background: var(--dc-bg3);
+    font-size: 0.82rem;
+  }
+
+  .dx-prev__nota {
+    margin-top: var(--space-3);
+    text-align: center;
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  /* ── 4. módulos ── */
+  .dx-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .dx-filtros button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .dx-filtros button b {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+
+  .dx-filtros button:hover {
+    color: var(--fg);
+    border-color: var(--border-strong);
+  }
+
+  .dx-filtros button[aria-selected="true"] {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+
+  .dx-mods {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .dx-mod {
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(380px circle at var(--mx) var(--my), color-mix(in srgb, var(--acc) 11%, transparent), transparent 45%),
+      var(--bg-elev);
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .dx-mod[hidden] {
+    display: none;
+  }
+
+  .dx-mod:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--acc) 70%, transparent);
+  }
+
+  .dx-mod__ico {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    margin-bottom: var(--space-2);
+    border-radius: 12px;
+    color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 12%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--acc) 28%, transparent);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, color 0.3s ease;
+  }
+
+  .dx-mod:hover .dx-mod__ico {
+    transform: rotate(-6deg) scale(1.08);
+    background: var(--acc);
+    color: #fff;
+  }
+
+  .dx-mod p {
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .dx-mod__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .dx-mod__pie code,
+  .dx-mod__auto {
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--acc) 13%, transparent);
+    color: color-mix(in srgb, var(--acc) 70%, var(--fg));
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .dx-mod__auto {
+    background: var(--bg-code);
+    color: var(--fg-muted);
+  }
+
+  .dx-mod__cat {
+    font-size: 0.65rem;
+    color: var(--fg-subtle);
+  }
+
+  /* ── 5. demos ── */
+  .dx-demos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+  }
+
+  .dx-demo {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: linear-gradient(170deg, color-mix(in srgb, var(--acc) 10%, var(--bg-elev)), var(--bg-elev) 55%);
+    overflow: hidden;
+    transition:
+      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.3s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .dx-demo:hover,
+  .dx-demo:focus-visible {
+    transform: translateY(-6px);
+    border-color: var(--acc);
+    box-shadow: 0 30px 60px -30px var(--acc);
+  }
+
+  .dx-demo__n {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 14%, transparent);
+  }
+
+  .dx-demo__ico {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--space-3);
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 75%, #fff), var(--acc));
+    box-shadow: 0 12px 26px -12px var(--acc);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dx-demo:hover .dx-demo__ico {
+    transform: rotate(-8deg) scale(1.08);
+  }
+
+  .dx-demo p {
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .dx-demo__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    justify-self: start;
+    margin-top: var(--space-3);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acc) 14%, transparent);
+    color: color-mix(in srgb, var(--acc) 70%, var(--fg));
+    font-size: 0.6875rem;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .dx-demo:hover .dx-demo__go {
+    background: var(--acc);
+    color: #fff;
+  }
+
+  .dx-chat__head {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    max-width: 40rem;
+    margin: 0 auto var(--space-6);
+    text-align: center;
+  }
+
+  .dx-chat__head h3 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    background: linear-gradient(120deg, var(--fg) 30%, var(--acc));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .dx-chat__head p {
+    color: var(--fg-muted);
+  }
+
+  .dx-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--acc) 40%, var(--border));
+    background: color-mix(in srgb, var(--acc) 10%, var(--bg-elev));
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, var(--acc) 70%, var(--fg));
+  }
+
+  .dx-frame {
+    padding: 1.5px;
+    border-radius: 18px;
+    background: conic-gradient(from var(--ang, 0deg), var(--acc), transparent 25%, transparent 50%, color-mix(in srgb, var(--acc) 60%, #fff), transparent 75%, var(--acc));
+    box-shadow: 0 50px 120px -60px color-mix(in srgb, var(--acc) 80%, transparent);
+    animation: dx-spin 8s linear infinite;
+  }
+
+  .dx-frame__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 1rem;
+    border-radius: 17px 17px 0 0;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  .dx-frame__bar > span:nth-child(2) {
+    flex: 1;
+  }
+
+  .dx-frame__bar b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .dx-frame__tag {
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--acc) 15%, transparent);
+    color: color-mix(in srgb, var(--acc) 70%, var(--fg));
+  }
+
+  .dx-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dx-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .dx-dots i:nth-child(2) { background: #febc2e; }
+  .dx-dots i:nth-child(3) { background: #28c840; }
+
+  .dx-frame__in {
+    border-radius: 0 0 17px 17px;
+    background: var(--bg-elev);
+    overflow: hidden;
+  }
+
+  /* ── 6. en producción ── */
+  .dx-prod {
+    position: relative;
+    padding-block: var(--section);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .dx-prod::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse 50% 70% at 90% 50%, color-mix(in srgb, var(--acc) 26%, transparent), transparent 70%);
+  }
+
+  .dx-prod__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .dx-prod__txt {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .dx-prod__lista {
+    display: grid;
+    gap: var(--space-4);
+    margin-block: var(--space-3);
+  }
+
+  .dx-prod__lista li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    color: var(--fg-muted);
+  }
+
+  .dx-prod__lista b {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .dx-prod__lista :global(.icono) {
+    margin-top: 2px;
+    color: var(--acc);
+  }
+
+  .dx-code {
+    border-radius: 18px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    overflow: hidden;
+    box-shadow: 0 50px 100px -50px color-mix(in srgb, var(--acc) 70%, transparent);
+  }
+
+  .dx-code .dx-frame__bar {
+    border-radius: 0;
+  }
+
+  .dx-code pre {
+    margin: 0;
+    padding: var(--space-5);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.75;
+    color: var(--fg);
+  }
+
+  .dx-code .c {
+    color: var(--fg-subtle);
+    font-style: italic;
+  }
+
+  .dx-code .s {
+    color: color-mix(in srgb, var(--acc) 45%, #fff);
+  }
+
+  .dx-code__cifras {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border);
+  }
+
+  .dx-code__cifras div {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .dx-code__cifras div + div {
+    border-left: 1px solid var(--border);
+  }
+
+  .dx-code__cifras dt {
+    font-size: 0.68rem;
+    color: var(--fg-subtle);
+  }
+
+  .dx-code__cifras dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* ── 7. configurador ── */
+  .dx-arma__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .dx-arma__grupos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .dx-arma__g {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .dx-arma__g legend {
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .dx-op {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    cursor: pointer;
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dx-op:hover {
+    border-color: var(--border-strong);
+    transform: translateX(3px);
+  }
+
+  .dx-op input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dx-op > :global(.icono:not(.dx-op__box .icono)) {
+    color: var(--fg-subtle);
+  }
+
+  .dx-op__box {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 6px;
+    border: 1.5px solid var(--border-strong);
+    color: transparent;
+    transition: all 0.2s ease;
+  }
+
+  .dx-op:has(input:checked) {
+    border-color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 9%, var(--bg-elev));
+  }
+
+  .dx-op:has(input:checked) .dx-op__box {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+
+  .dx-op:has(input:focus-visible) {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  .dx-op--extra {
+    grid-column: 1 / -1;
+    border-style: dashed;
+  }
+
+  .dx-res {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--acc) 35%, var(--border));
+    background:
+      radial-gradient(ellipse 90% 60% at 100% 0%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%),
+      var(--bg-elev);
+  }
+
+  .dx-res__k {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .dx-res__n {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    color: var(--fg-muted);
+  }
+
+  .dx-res__n b {
+    font-size: 3.5rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: var(--fg);
+  }
+
+  .dx-res__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .dx-res__chips :global(span) {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acc) 14%, transparent);
+    color: color-mix(in srgb, var(--acc) 65%, var(--fg));
+    font-size: var(--fs-xs);
+    animation: dx-msg 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .dx-res__vacio,
+  .dx-res__extra {
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+  }
+
+  .dx-res__extra {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .dx-res__extra[hidden],
+  .dx-res__vacio[hidden] {
+    display: none;
+  }
+
+  .dx-res__extra :global(.icono) {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--acc);
+  }
+
+  .dx-res__btn {
+    justify-content: center;
+    margin-top: var(--space-2);
+  }
+
+  /* ── 8. cómo funciona ── */
+  .dx-pasos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .dx-pasos::before {
+    content: "";
+    position: absolute;
+    left: 1.4rem;
+    right: 1.4rem;
+    top: calc(1.4rem - 1px);
+    height: 2px;
+    background: linear-gradient(90deg, var(--acc), color-mix(in srgb, var(--acc) 10%, transparent));
+  }
+
+  .dx-pasos li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .dx-pasos__n {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    margin-bottom: var(--space-3);
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--acc);
+    color: var(--acc);
+    font-weight: 600;
+  }
+
+  .dx-pasos p {
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+  }
+
+  /* ── preguntas ── */
+  .dx-faq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+    align-items: start;
+  }
+
+  .dx-faq__item {
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .dx-faq__item:hover {
+    border-color: var(--border-strong);
+  }
+
+  .dx-faq__item[open]:not(.is-closing) {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--acc) 70%, transparent);
+  }
+
+  .dx-faq__item summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .dx-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dx-faq__n {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .dx-faq__item[open]:not(.is-closing) .dx-faq__n {
+    color: var(--acc);
+  }
+
+  .dx-faq__plus {
+    position: relative;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .dx-faq__plus::before,
+  .dx-faq__plus::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dx-faq__plus::after {
+    transform: rotate(90deg);
+  }
+
+  .dx-faq__item[open]:not(.is-closing) .dx-faq__plus {
+    transform: rotate(180deg);
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+
+  .dx-faq__item[open]:not(.is-closing) .dx-faq__plus::after {
+    transform: rotate(0deg);
+  }
+
+  .dx-faq__a {
+    overflow: hidden;
+  }
+
+  .dx-faq__a p {
+    padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 1.4rem + var(--space-4));
+    color: var(--fg-muted);
+  }
+
+  /* ── cta ── */
+  .dx-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    margin-bottom: var(--section);
+    padding: var(--space-7) var(--space-6);
+    border-radius: 26px;
+    border: 1px solid color-mix(in srgb, var(--acc) 35%, var(--border));
+    background:
+      radial-gradient(ellipse 60% 140% at 100% 50%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 70%),
+      var(--bg-elev);
+  }
+
+  .dx-cta > div {
+    flex: 1;
+    min-width: 14rem;
+  }
+
+  .dx-cta__ico {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 75%, #fff), var(--acc));
+    box-shadow: 0 18px 40px -16px var(--acc);
+    animation: dx-float 6s ease-in-out infinite;
+  }
+
+  .dx-cta__t {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .dx-cta__s {
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  /* ── animaciones ── */
+  @property --ang {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes dx-spin { to { --ang: 360deg; } }
+  @keyframes dx-fade { from { opacity: 0; } }
+  @keyframes dx-in { from { opacity: 0; transform: translateY(22px); filter: blur(4px); } }
+  @keyframes dx-win-in { from { opacity: 0; transform: perspective(1400px) rotateY(-22deg) rotateX(8deg) translateY(40px); } }
+  @keyframes dx-msg { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+  @keyframes dx-borrar { to { opacity: 0.35; filter: blur(1px); } }
+  @keyframes dx-type { from { max-width: 0; } to { max-width: 16ch; } }
+  @keyframes dx-blink { 50% { opacity: 0; } }
+  @keyframes dx-cinta { to { transform: translateX(-50%); } }
+  @keyframes dx-float { 50% { transform: translateY(-6px) rotate(-4deg); } }
+  @keyframes dx-ping {
+    0% { box-shadow: 0 0 0 0 rgb(35 165 90 / 0.7); }
+    80%, 100% { box-shadow: 0 0 0 8px transparent; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dx-hero__bg,
+    .dx-hero__txt > *,
+    .dx-win,
+    .dx-cinta__in,
+    .dx-frame,
+    .dx-cta__ico,
+    .dx-eyebrow i,
+    .dx-live i,
+    .dx-win__on i,
+    .dx-win__typing {
+      animation: none;
+    }
+  }
+
+  /* ── responsive ── */
+  @media (max-width: 72rem) {
+    .dx-mods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dx-demos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 60rem) {
+    .dx-hero__in,
+    .dx-tuyo,
+    .dx-prod__in,
+    .dx-arma__in {
+      grid-template-columns: 1fr;
+    }
+
+    .dx-win {
+      transform: none;
+      animation-name: dx-msg;
+    }
+
+    .dx-mods,
+    .dx-demos,
+    .dx-pasos,
+    .dx-faq {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dx-pasos::before {
+      display: none;
+    }
+
+    .dx-res {
+      position: static;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .dx-mods,
+    .dx-demos,
+    .dx-pasos,
+    .dx-faq,
+    .dx-arma__grupos {
+      grid-template-columns: 1fr;
+    }
+
+    .dx-win {
+      height: 420px;
+      grid-template-columns: 1fr;
+    }
+
+    .dx-win__side {
+      display: none;
+    }
+
+    .dx-cifras {
+      gap: var(--space-5);
+    }
+
+    .dx-faq__a p {
+      padding-left: var(--space-5);
+    }
+  }
+</style>

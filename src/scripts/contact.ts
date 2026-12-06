@@ -77,6 +77,11 @@ document.querySelectorAll<HTMLFormElement>("form[data-contact]").forEach((form) 
     form.querySelectorAll<HTMLInputElement>('input[name="type"]').forEach((r) => (r.checked = r.value === tipo));
   }
 
+  // /contacto?detalles=… (p. ej. los módulos elegidos en /servicios/discord) rellena el mensaje
+  const detalles = new URLSearchParams(location.search).get("detalles");
+  const mensaje = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+  if (detalles && mensaje && !mensaje.value) mensaje.value = detalles.slice(0, 2000);
+
   // limpia el error de un campo en cuanto se corrige
   form.addEventListener("input", (e) => {
     const target = e.target as HTMLInputElement;
