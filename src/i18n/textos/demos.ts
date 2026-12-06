@@ -343,8 +343,6 @@ export const demos: Record<string, Trad> = {
   Siguiente: { en: "Next", pt: "Próximo" },
 
   // ── bots de Discord ──
-  "← cd ../bots-de-discord": { en: "← cd ../discord-bots", pt: "← cd ../bots-de-discord" },
-  "bot de discord": { en: "discord bot", pt: "bot de discord" },
   "Simula un ataque de spam: el bot borra los mensajes al instante, banea a las cuentas que hacen flood y activa el modo anti-raid.": {
     en: "Simulate a spam attack: the bot deletes the messages instantly, bans the accounts flooding and turns on anti-raid mode.",
     pt: "Simule um ataque de spam: o bot apaga as mensagens na hora, bane as contas que fazem flood e ativa o modo anti-raid.",
