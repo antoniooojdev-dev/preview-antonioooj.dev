@@ -10,12 +10,12 @@ const euros = (n: number) => n.toLocaleString("es-ES", { minimumFractionDigits: 
 const precio = euros(p.precio);
 const precioAntes = p.precioAntes ? euros(p.precioAntes) : "";
 
-type Medio = { tipo: "video" | "img" | "hueco" | "yt"; src?: string; poster?: string; t: string; mod: string };
+type Medio = { tipo: "video" | "img" | "hueco" | "yt"; src?: string; poster?: string; t: string; mod: string; calidades?: { q: string; src: string }[] };
 const yt: Medio[] = p.youtube ? [{ tipo: "yt", src: p.youtube.id, poster: p.youtube.portada, t: p.youtube.t, mod: p.titulo }] : [];
 const medios: Medio[] = [...yt, ...p.modulos.flatMap((m) => [
   // sin vídeo: el hueco «vídeo en grabación» solo si tampoco hay capturas
   ...(m.video
-    ? [{ tipo: "video" as const, src: m.video, poster: m.poster, t: `${m.nombre} en vídeo`, mod: m.nombre }]
+    ? [{ tipo: "video" as const, src: m.video, poster: m.poster, t: `${m.nombre} en vídeo`, mod: m.nombre, calidades: m.calidades }]
     : m.galeria.length ? [] : [{ tipo: "hueco" as const, t: `${m.nombre} · vídeo en grabación`, mod: m.nombre }]),
   ...m.galeria.map((g) => ({ tipo: "img" as const, src: g.src, t: g.t, mod: m.nombre })),
 ])];
@@ -48,7 +48,9 @@ const ordenados: Medio[] = p.promo
       <div class="pf-esc">
         {ordenados.map((m, i) => (
           <figure class:list={["pf-medio", { "is-on": i === 0 }]} data-i={i} data-t={m.t}>
-            {m.tipo === "video" && <video src={m.src} poster={m.poster} muted playsinline preload="metadata"></video>}
+            {m.tipo === "video" && (
+              <video src={m.src} poster={m.poster} muted playsinline preload="metadata" data-reproductor data-calidades={m.calidades ? JSON.stringify(m.calidades) : undefined}></video>
+            )}
             {m.tipo === "img" && <img src={m.src} alt={m.t} loading={i < 2 ? "eager" : "lazy"} />}
             {m.tipo === "yt" && (
               <button type="button" class="pf-yt" data-yt={m.src} aria-label={`Reproducir: ${m.t}`}>
@@ -125,10 +127,14 @@ const ordenados: Medio[] = p.promo
 </section>
 
 <script>
+  import { montarReproductores } from "@/scripts/reproductor";
+
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ── visor: cambia solo cada 5 s (los vídeos, al terminar), se para con el ratón encima ──
   const visor = document.querySelector<HTMLElement>("[data-visor]")!;
+  // los vídeos llevan controles propios (pausa, velocidad, calidad, pantalla completa…)
+  montarReproductores(visor);
   const medios = [...visor.querySelectorAll<HTMLElement>(".pf-medio")];
   const minis = [...visor.querySelectorAll<HTMLButtonElement>(".pf-mini")];
   const titulo = visor.querySelector<HTMLElement>("[data-titulo]")!;
@@ -178,7 +184,11 @@ const ordenados: Medio[] = p.promo
   visor.querySelectorAll<HTMLButtonElement>("[data-paso]").forEach((b) => b.addEventListener("click", () => ir(actual + Number(b.dataset.paso))));
   visor.addEventListener("pointerenter", () => (pausa = true));
   visor.addEventListener("pointerleave", () => { pausa = false; t0 = performance.now() - Number(barra.dataset.p ?? 0) * DUR; });
-  medios.forEach((m) => m.querySelector("video")?.addEventListener("ended", () => ir(actual + 1)));
+  // al acabar un vídeo pasa al siguiente, salvo que lo esté manejando quien mira
+  medios.forEach((m) => {
+    const v = m.querySelector("video");
+    v?.addEventListener("ended", () => !v.dataset.usuario && ir(actual + 1));
+  });
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(visor);
 
   const tick = (now: number) => {
@@ -261,6 +271,10 @@ const ordenados: Medio[] = p.promo
   }
   .pf-medio.is-on { opacity: 1; transform: none; pointer-events: auto; }
   .pf-medio img, .pf-medio video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* con un vídeo delante, sus controles sustituyen al contador y a la barra del visor */
+  .pf-esc:has(.pf-medio.is-on .rp) :is(.pf-cont, .pf-progreso) { display: none; }
+  .pf-esc:has(.rp.is-menu) .pf-flecha--s, .pf-esc:has(.rp.is-grande) .pf-flecha { opacity: 0; pointer-events: none; }
+  .pf-esc:has(.pf-medio.is-on .rp) .pf-flecha { top: 42%; }
 
 
   /* YouTube: portada con play; el iframe se pone encima al pulsar */

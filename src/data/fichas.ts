@@ -9,6 +9,9 @@ export interface FichaModulo {
   funciones: string[];
   /** vídeo del módulo (.webm en public/); vacío = hueco «vídeo en grabación» */
   video: string;
+  /** varias calidades del mismo vídeo para el menú del reproductor (la primera se carga al principio);
+   *  sin esto, el reproductor solo ofrece la de `video` */
+  calidades?: { q: string; src: string }[];
   poster?: string;
   /** imagen fija para el bloque del módulo en lugar de su vídeo (el vídeo sigue en el visor de arriba) */
   imagen?: string;

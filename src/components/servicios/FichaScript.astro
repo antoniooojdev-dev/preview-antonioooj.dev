@@ -2,7 +2,7 @@
 // Ficha de venta de un script FiveM. La usan /servicios/fivem/policia (real),
 // /pruebas-fivem (police, noindex) y /pruebas-bandas (bandas, noindex). Estética
 // de la web: visor de vídeo y capturas + caja de compra, cifras, un bloque por módulo (cada uno
-// con su vídeo; si aún no hay, el hueco «vídeo en grabación»), documentación tipo README y
+// con su vídeo y reproductor propio, src/scripts/reproductor.ts; sin vídeo, su primera captura), documentación tipo README y
 // preguntas. Datos en src/data/<script>.ts (tipos en src/data/fichas.ts). Los módulos se
 // pueden cambiar con el slot «modulos» (lo hace FichaHandling.astro).
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -54,11 +54,10 @@ const n2 = (i: number) => String(i + 1).padStart(2, "0");
                   {m.imagen ? (
                     <img class="pf-mod__img" src={m.imagen} alt={m.nombre} loading="lazy" />
                   ) : m.video ? (
-                    <video class="pf-mod__vid" src={m.video} poster={m.poster} muted loop playsinline preload="none" data-auto></video>
+                    <video class="pf-mod__vid" src={m.video} poster={m.poster} muted loop playsinline preload="none" data-auto data-reproductor data-calidades={m.calidades ? JSON.stringify(m.calidades) : undefined}></video>
                   ) : m.galeria.length ? (
                     <div class="pf-mod__cap">
                       <img src={m.galeria[0].src} alt={m.galeria[0].t} loading="lazy" />
-                      <span class="pf-rec pf-mod__aviso mono" aria-hidden="true"><i></i>Vídeo en grabación</span>
                     </div>
                   ) : (
                     <div class="pf-hueco pf-hueco--mod">
@@ -178,6 +177,8 @@ const n2 = (i: number) => String(i + 1).padStart(2, "0");
 </BaseLayout>
 
 <script>
+  import { montarReproductores } from "@/scripts/reproductor";
+
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const toastEl = document.querySelector<HTMLElement>("[data-toast]")!;
   let toastT = 0;
@@ -221,9 +222,12 @@ const n2 = (i: number) => String(i + 1).padStart(2, "0");
   const ioVid = new IntersectionObserver((ents) =>
     ents.forEach((e) => {
       const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting) v.play().catch(() => {});
+      // si quien mira lo ha pausado o tocado, no se vuelve a poner solo
+      if (e.isIntersecting) !v.dataset.usuario && v.play().catch(() => {});
       else v.pause();
     }), { threshold: 0.4 });
+  // controles propios (pausa, velocidad, calidad, pantalla completa…) en los vídeos de los módulos
+  montarReproductores(document.querySelector("#modulos") ?? document);
   document.querySelectorAll<HTMLVideoElement>("video[data-auto]").forEach((v) => ioVid.observe(v));
 
   // ── índice de la documentación: marca la sección que estás leyendo ──
@@ -575,6 +579,9 @@ const n2 = (i: number) => String(i + 1).padStart(2, "0");
   /* la imagen entera (contain): las capturas que no son 16:9 no pierden la cabecera ni los botones */
   .pf-mod__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 15px; background: #0b0b0b; }
   .pf-mod__vid { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 15px; background: #0b0b0b; }
+  .pf-mod__media :global(.rp) { height: auto; border-radius: 15px; }
+  .pf-mod__media :global(.rp.is-grande) { border-radius: 0; }
+  .pf-mod__media :global(.rp.is-grande .pf-mod__vid) { height: 100%; aspect-ratio: auto; border-radius: 0; }
   .pf-mod__n { margin: 0 0 var(--space-3); font-size: var(--fs-xs); color: var(--fg-subtle); }
   .pf-mod h3 { margin: 0; font-size: clamp(1.6rem, 1rem + 1.6vw, 2.4rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
   .pf-mod__sub { margin: 0.5rem 0 0; color: var(--fg); }

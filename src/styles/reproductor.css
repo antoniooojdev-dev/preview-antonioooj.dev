@@ -1,0 +1,517 @@
+/* Reproductor de vídeo de las fichas FiveM (src/scripts/reproductor.ts). Siempre oscuro, como YouTube. */
+
+.rp {
+  --rp-acento: #fff;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  outline: none;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rp [hidden] {
+  display: none !important;
+}
+
+.rp:focus-visible {
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6);
+}
+
+.rp > video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.rp.is-grande > video {
+  object-fit: contain;
+}
+
+.rp.is-grande:not(.is-activo):not(.is-pausa) {
+  cursor: none;
+}
+
+/* degradado de abajo para que se lean los controles */
+.rp::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 9rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.rp.is-activo::after,
+.rp.is-pausa::after,
+.rp.is-menu::after {
+  opacity: 1;
+}
+
+/* ── botón grande del centro (solo en pausa) ── */
+.rp-centro {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin: -2.125rem 0 0 -2.125rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  background: rgb(10 10 10 / 0.55);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  opacity: 0;
+  scale: 0.85;
+  pointer-events: none;
+  transition: opacity 0.25s ease, scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease;
+}
+
+.rp-centro svg {
+  margin-left: 3px;
+}
+
+.rp.is-pausa .rp-centro {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+
+.rp-centro:hover {
+  background: #fff;
+  color: #000;
+}
+
+/* cargando: anillo que gira */
+.rp.is-cargando .rp-aviso {
+  opacity: 1;
+  animation: none;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  border: 3px solid rgb(255 255 255 / 0.2);
+  border-top-color: #fff;
+  background: none;
+  animation: rp-gira 0.8s linear infinite;
+}
+
+.rp.is-cargando .rp-aviso > * {
+  display: none;
+}
+
+/* aviso que aparece y se desvanece (pausa, +10 s, 1,5×…) */
+.rp-aviso {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem 0 0 -1.75rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.rp-aviso.is-on {
+  animation: rp-aviso 0.7s ease-out both;
+}
+
+.rp-aviso b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── barra de controles ── */
+.rp-ctrl {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  padding: 0 0.75rem 0.4rem;
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+.rp.is-activo .rp-ctrl,
+.rp.is-pausa .rp-ctrl,
+.rp.is-menu .rp-ctrl,
+.rp:focus-within .rp-ctrl {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* línea de tiempo */
+.rp-linea {
+  position: relative;
+  height: 16px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.rp-linea::before,
+.rp-linea > span:not(.rp-linea__bola, .rp-linea__tip) {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 999px;
+  transform-origin: left;
+  transition: height 0.15s ease, margin 0.15s ease;
+}
+
+.rp-linea::before {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.rp-linea__cargado {
+  background: rgb(255 255 255 / 0.35);
+  transform: scaleX(0);
+}
+
+.rp-linea__hover {
+  background: rgb(255 255 255 / 0.4);
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.rp-linea__visto {
+  background: var(--rp-acento);
+  transform: scaleX(0);
+}
+
+.rp-linea:hover::before,
+.rp-linea:hover > span:not(.rp-linea__bola, .rp-linea__tip),
+.rp.is-arrastre .rp-linea > span:not(.rp-linea__bola, .rp-linea__tip),
+.rp.is-arrastre .rp-linea::before {
+  height: 5px;
+  margin-top: -2.5px;
+}
+
+.rp-linea:hover .rp-linea__hover {
+  opacity: 1;
+}
+
+.rp-linea__bola {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: var(--rp-acento);
+  scale: 0;
+  transition: scale 0.15s ease;
+}
+
+.rp-linea:hover .rp-linea__bola,
+.rp-linea:focus-visible .rp-linea__bola,
+.rp.is-arrastre .rp-linea__bola {
+  scale: 1;
+}
+
+.rp-linea:focus-visible {
+  outline: none;
+}
+
+.rp-linea__tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  background: rgb(20 20 20 / 0.9);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.rp-linea:hover .rp-linea__tip,
+.rp.is-arrastre .rp-linea__tip {
+  opacity: 1;
+}
+
+/* fila de botones */
+.rp-fila {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.rp-b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.rp-b:hover,
+.rp-b.is-on {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.rp-b:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.rp-b--ajustes svg {
+  transition: rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rp-b--ajustes.is-on svg {
+  rotate: 30deg;
+}
+
+.rp-hd {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #e11d48;
+  font-size: 0.5rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rp-hd:empty {
+  display: none;
+}
+
+/* volumen: la barra se despliega al pasar por encima */
+.rp-vol {
+  display: flex;
+  align-items: center;
+}
+
+.rp-vol input {
+  --p: 100%;
+  width: 0;
+  height: 4px;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fff var(--p), rgb(255 255 255 / 0.3) var(--p));
+  cursor: pointer;
+  transition: width 0.25s ease, opacity 0.2s ease, margin 0.25s ease;
+}
+
+.rp-vol:hover input,
+.rp-vol:focus-within input {
+  width: 4.5rem;
+  margin: 0 0.6rem 0 0.2rem;
+  opacity: 1;
+}
+
+.rp-vol input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rp-vol input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.rp-tiempo {
+  margin-left: 0.4rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+.rp-hueco {
+  flex: 1;
+}
+
+.rp-velo-chip {
+  margin-right: 0.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── menú de ajustes ── */
+.rp-menu-caja {
+  position: relative;
+}
+
+.rp-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.6rem);
+  z-index: 5;
+  min-width: 15rem;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0.4rem;
+  border-radius: 14px;
+  background: rgb(22 22 22 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.8);
+  animation: rp-menu 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+}
+
+.rp-menu__p {
+  display: grid;
+}
+
+.rp-op {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rp-op:hover,
+.rp-op:focus-visible {
+  background: rgb(255 255 255 / 0.1);
+  outline: none;
+}
+
+.rp-op > span {
+  flex: 1;
+}
+
+.rp-op > b {
+  font-weight: 400;
+  opacity: 0.65;
+}
+
+.rp-op--volver {
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 9px 9px 0 0;
+  font-weight: 600;
+}
+
+.rp-op--radio {
+  padding-left: 2.1rem;
+  position: relative;
+}
+
+.rp-op--radio[aria-checked="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.4rem;
+  margin-top: -0.3rem;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  rotate: -45deg;
+}
+
+.rp-sup {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #e11d48;
+  font-size: 0.5625rem;
+  font-weight: 700;
+}
+
+@media (max-width: 30rem) {
+  .rp-tiempo {
+    font-size: 0.75rem;
+  }
+
+  .rp-b {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .rp-vol input {
+    display: none;
+  }
+}
+
+@keyframes rp-aviso {
+  0% {
+    opacity: 1;
+    scale: 0.8;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+
+@keyframes rp-menu {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes rp-gira {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-aviso.is-on,
+  .rp-menu {
+    animation: none;
+  }
+}

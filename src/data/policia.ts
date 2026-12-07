@@ -117,6 +117,10 @@ export const policia: Ficha = {
         "Comisarías con ruta en el mapa.",
       ],
       video: `${M}/sapd.webm`,
+      calidades: [
+        { q: "720p", src: `${M}/sapd.webm` },
+        { q: "480p", src: `${M}/sapd-480p.webm` },
+      ],
       poster: `${M}/tablet_sapd_promo.webp`,
       imagen: `${M}/tablet_app_sapd.webp`,
       galeria: [

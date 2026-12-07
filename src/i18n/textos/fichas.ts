@@ -543,4 +543,17 @@ export const fichas: Record<string, Trad> = {
     en: "Still not working? Message me on the site chat or on Discord with the console error and we'll look into it.",
     pt: "Continua sem funcionar? Me escreva pelo chat do site ou pelo Discord com o erro do console e a gente vê.",
   },
+
+  // ── reproductor de vídeo (src/scripts/reproductor.ts) ──
+  "Reproductor de vídeo": { en: "Video player", pt: "Player de vídeo" },
+  Calidad: { en: "Quality", pt: "Qualidade" },
+  Normal: { en: "Normal", pt: "Normal" },
+  "Imagen en imagen": { en: "Picture-in-picture", pt: "Picture-in-picture" },
+  "Barra de progreso": { en: "Seek bar", pt: "Barra de progresso" },
+  Volumen: { en: "Volume", pt: "Volume" },
+  Reproducir: { en: "Play", pt: "Reproduzir" },
+  Pausa: { en: "Pause", pt: "Pausar" },
+  "Activar sonido": { en: "Unmute", pt: "Ativar som" },
+  Silenciar: { en: "Mute", pt: "Silenciar" },
+  "Salir de pantalla completa": { en: "Exit full screen", pt: "Sair da tela cheia" },
 };
