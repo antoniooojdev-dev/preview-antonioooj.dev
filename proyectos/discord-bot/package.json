@@ -23,7 +23,8 @@
     "paneles-extra": "node --env-file=.env src/servidor/paneles-extra.js",
     "scripts-web": "node src/servidor/generar-scripts-web.js",
     "scripts-foro": "node --env-file=.env src/servidor/scripts-foro.js",
-    "anuncio-script": "node --env-file=.env src/servidor/anuncio-script.js"
+    "anuncio-script": "node --env-file=.env src/servidor/anuncio-script.js",
+    "refrescar-fichas": "node --env-file=.env src/servidor/refrescar-fichas.js"
   },
   "dependencies": {
     "discord.js": "^14.19.0"

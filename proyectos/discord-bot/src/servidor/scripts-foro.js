@@ -13,7 +13,10 @@ import config from "../config.js";
 import { db, flush } from "../lib/store.js";
 import { createProject, imageFile, LANGS_PROYECTO, LK, projectCard, refreshCard } from "../features/projects.js";
 
-const scripts = JSON.parse(fs.readFileSync(new URL("./scripts-web.json", import.meta.url), "utf8"));
+// --solo <id>[,<id>…]: solo esos scripts (ej. --solo inventario)
+const iSolo = process.argv.indexOf("--solo");
+const solo = iSolo >= 0 ? process.argv[iSolo + 1].split(",") : null;
+const scripts = JSON.parse(fs.readFileSync(new URL("./scripts-web.json", import.meta.url), "utf8")).filter((s) => !solo || solo.includes(s.id));
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 await client.login(process.env.DISCORD_TOKEN);

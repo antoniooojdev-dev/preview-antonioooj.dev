@@ -66,9 +66,10 @@ export const postTypes = {
   aviso: { label: "Aviso", en: "Notice", emoji: "📢" },
 };
 
+// emoji: unicode (opciones de comandos, que no muestran los del servidor) · icono: el del servidor (fichas y etiquetas)
 export const projectStatus = {
-  activo: { label: "Activo", en: "Active", emoji: "🟢" },
-  desarrollo: { label: "En desarrollo", en: "In development", emoji: "🧪" },
+  activo: { label: "Activo", en: "Active", emoji: "🟢", icono: "<:aceptado:1578068275621920920>" },
+  desarrollo: { label: "En desarrollo", en: "In development", emoji: "🧪", icono: "<:en_progreso:1578087064501616703>" },
   pausado: { label: "Pausado", en: "Paused", emoji: "⏸️" },
 };
 
@@ -227,7 +228,7 @@ export const categories = [
         type: "forum",
         access: "escaparate",
         topic: topic + " Se puede comentar dentro de cada post.",
-        tags: ["🟢 Activo", "🧪 En desarrollo", "⏸️ Pausado"],
+        tags: ["<:aceptado:1578068275621920920> Activo", "<:en_progreso:1578087064501616703> En desarrollo", "⏸️ Pausado"],
         moderatedAll: true,
         reaction: "🔥",
         projects: true,
@@ -326,7 +327,7 @@ export const categories = [
         type: "forum",
         access: "escaparate",
         topic: topic + " You can comment inside each post.",
-        tags: ["🟢 Active", "🧪 In development", "⏸️ Paused"],
+        tags: ["<:aceptado:1578068275621920920> Active", "<:en_progreso:1578087064501616703> In development", "⏸️ Paused"],
         moderatedAll: true,
         reaction: "🔥",
         projects: true,

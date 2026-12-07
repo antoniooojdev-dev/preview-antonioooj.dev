@@ -91,7 +91,7 @@ export function projectCard(p, lang = "es") {
   return v2(
     box([
       p.imageRef && gallery(p.imageRef),
-      etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.emoji} **${en ? st.en : st.label}**`),
+      etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.icono ?? st.emoji} **${en ? st.en : st.label}**`),
       h1(nombre(p, lang)),
       (en && p.summaryEn) || p.summary,
       "---",
@@ -148,7 +148,7 @@ function scriptCard(p, { en, cat, st, last, rol }) {
   return v2(
     box([
       p.imageRef && gallery(p.imageRef),
-      etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.emoji} **${en ? st.en : st.label}**`),
+      etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.icono ?? st.emoji} **${en ? st.en : st.label}**`),
       h1(nombre(p, en ? "en" : "es")),
       (en && p.summaryEn) || p.summary,
       claves.length ? claves.map((c) => `- ${c}`).join("\n") : null,

@@ -105,7 +105,7 @@ export default {
       return [
         h3(c.label, c.emoji),
         items.length
-          ? items.map((p) => `- <#${p.threadId}> ${projectStatus[p.status]?.emoji ?? ""} ${p.version ? `\`${p.version}\`` : ""}`).join("\n")
+          ? items.map((p) => `- <#${p.threadId}> ${projectStatus[p.status]?.icono ?? projectStatus[p.status]?.emoji ?? ""} ${p.version ? `\`${p.version}\`` : ""}`).join("\n")
           : "-# *Nada por aquí todavía*",
       ].join("\n");
     });
