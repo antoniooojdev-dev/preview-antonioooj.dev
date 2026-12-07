@@ -1,0 +1,2087 @@
+---
+// /servicios/mantenimiento — página del servicio «Mantenimiento» (sale de [id].astro, que se salta «mantenimiento»).
+// Secciones:
+//   1. portada: titular + monitor de estado en vivo (latido, respuesta y registro que se va escribiendo)
+//   2. cinta con las tareas del plan
+//   3. la diferencia: la misma web con y sin mantenimiento (interruptor)
+//   4. un mes contigo: calendario de 30 días con lo que se hace cada día
+//   5. qué incluye: las 6 partes del plan, con su frecuencia
+//   6. panel: el ejemplo interactivo de siempre (DemoMantenimiento)
+//   7. informe mensual: el resumen que llega cada mes
+//   8. ideal para + cómo empezamos + preguntas frecuentes + cta + otros servicios
+// Los textos van traducidos en src/i18n/textos/mantenimiento.ts.
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Icono from "@/components/servicios/Icono.astro";
+import DemoMantenimiento from "@/components/servicios/DemoMantenimiento.astro";
+import { services, serviceDetails } from "@/data/services";
+
+const service = services.find((s) => s.id === "mantenimiento")!;
+const detail = serviceDetails.mantenimiento;
+const contacto = `/contacto?tipo=${encodeURIComponent(detail.tipo)}`;
+
+// registro del monitor de la portada: se van añadiendo arriba en bucle
+const registro = [
+  { h: "04:00", icono: "cloud", t: "Copia de seguridad completada" },
+  { h: "04:12", icono: "check", t: "Copia restaurada en pruebas: correcta" },
+  { h: "09:30", icono: "refresh", t: "3 actualizaciones aplicadas" },
+  { h: "11:05", icono: "shield", t: "Cortafuegos: 27 intentos bloqueados" },
+  { h: "12:40", icono: "edit", t: "Cambio publicado: nuevo horario" },
+  { h: "16:18", icono: "lock", t: "Certificado SSL renovado" },
+  { h: "18:02", icono: "zap", t: "Caché optimizada: carga en 0,8 s" },
+  { h: "21:47", icono: "pulse", t: "Todo en línea · sin incidencias" },
+];
+
+const cinta = ["Monitorización 24/7", "Copias diarias", "Actualizaciones", "Certificado SSL", "Cortafuegos", "Cambios menores", "Informe mensual", "Soporte prioritario"];
+
+// la diferencia: cada indicador con su estado sin y con mantenimiento
+const diferencia = [
+  { icono: "gauge", k: "Velocidad", off: "41/100 · lenta", on: "96/100 · rápida", offP: 41, onP: 96 },
+  { icono: "lock", k: "Seguridad", off: "SSL caducado", on: "SSL válido · 74 días", offP: 0, onP: 100 },
+  { icono: "refresh", k: "Actualizaciones", off: "14 pendientes", on: "Al día", offP: 12, onP: 100 },
+  { icono: "cloud", k: "Copias", off: "Última: nunca", on: "Última: hoy · 04:00", offP: 0, onP: 100 },
+];
+
+// un mes contigo: tipos de tarea y en qué días caen (noviembre de 30 días)
+const tipos = {
+  copia: { icono: "cloud", t: "Copia de seguridad diaria" },
+  vigila: { icono: "pulse", t: "Vigilancia 24 h sin cortes" },
+  caida: { icono: "alert", t: "Caída de 4 min detectada y resuelta" },
+  updates: { icono: "refresh", t: "Actualizaciones aplicadas y probadas" },
+  seguridad: { icono: "shield", t: "Análisis de seguridad" },
+  cambio1: { icono: "edit", t: "Cambio publicado: precios nuevos" },
+  cambio2: { icono: "edit", t: "Cambio publicado: fotos de la galería" },
+  ssl: { icono: "lock", t: "Certificado SSL renovado" },
+  informe: { icono: "document", t: "Informe del mes enviado" },
+} as const;
+type Tipo = keyof typeof tipos;
+const marca: Partial<Record<Tipo, string>> = { caida: "rojo", updates: "azul", seguridad: "violeta", cambio1: "ambar", cambio2: "ambar", ssl: "verde", informe: "blanco" };
+const DIA_INICIAL = 12;
+const dias = Array.from({ length: 30 }, (_, i) => {
+  const n = i + 1;
+  const t: Tipo[] = ["copia", n === 12 ? "caida" : "vigila"];
+  if ([3, 10, 17, 24].includes(n)) t.push("updates");
+  if ([6, 13, 20, 27].includes(n)) t.push("seguridad");
+  if (n === 8) t.push("cambio1");
+  if (n === 19) t.push("cambio2");
+  if (n === 15) t.push("ssl");
+  if (n === 30) t.push("informe");
+  return { n, t };
+});
+const leyenda: { k: string; t: string }[] = [
+  { k: "azul", t: "Actualizaciones" },
+  { k: "violeta", t: "Seguridad" },
+  { k: "ambar", t: "Cambios que pides" },
+  { k: "verde", t: "Certificado SSL" },
+  { k: "rojo", t: "Incidencia resuelta" },
+  { k: "blanco", t: "Informe" },
+];
+
+// qué incluye, con cada cuánto se hace
+const frecuencia = ["24/7", "cada día", "cada semana", "cada semana", "cada mes", "< 24 h"];
+
+// informe mensual
+const informeCifras = [
+  { v: "99,98 %", k: "en línea" },
+  { v: "30", k: "copias" },
+  { v: "11", k: "actualizaciones" },
+  { v: "2", k: "cambios" },
+];
+const informeHecho = [
+  "Actualizado el núcleo y 3 complementos, probados antes en una copia",
+  "Caída de 4 min el día 12: detectada al momento y resuelta",
+  "Renovado el certificado SSL",
+  "Publicados los precios nuevos y las fotos de la galería",
+];
+
+const faq = [
+  ...detail.faq,
+  { q: "¿Qué cuenta como cambio menor?", a: "Cambiar textos, fotos, precios u horarios, o añadir una sección pequeña. Si algo es más grande, te doy un presupuesto aparte antes de tocar nada." },
+  { q: "¿Necesito darte acceso a mi hosting?", a: "Sí, al hosting o al servidor donde esté la web. Si prefieres, te ayudo a crear un usuario solo para mí que puedes quitar cuando quieras." },
+  { q: "¿Cuánto cuesta?", a: "Es una cuota mensual fija que depende del tamaño de la web y de cuántos cambios necesites. Te la digo después de la auditoría inicial, antes de empezar." },
+];
+
+const otros = services.filter((s) => s.id !== "mantenimiento" && serviceDetails[s.id]);
+---
+
+<BaseLayout title={service.title} description="Mantenimiento web: monitorización 24/7, copias de seguridad diarias, actualizaciones, seguridad, cambios menores y un informe cada mes. Sin permanencia.">
+  <article class="mt" style={`--acc:${detail.color}`}>
+    <!-- 1. portada -->
+    <header class="mt-hero ink">
+      <div class="mt-hero__bg" aria-hidden="true"></div>
+      <div class="container mt-hero__in">
+        <div class="mt-hero__txt">
+          <span class="mt-live mono"><i aria-hidden="true"></i> vigilando ahora mismo</span>
+          <h1 style="view-transition-name: svc-title-mantenimiento">
+            Tu web, <em>siempre en marcha</em>.
+          </h1>
+          <p class="mt-lead">
+            Me encargo de que siga rápida, segura y al día. Tú te centras en tu negocio y cada mes recibes un informe con todo lo que he hecho.
+          </p>
+          <div class="mt-actions">
+            <a href={contacto} class="btn btn-primary btn-barrido">Pedir presupuesto</a>
+            <a href="#panel" class="btn btn-ghost btn-barrido"><Icono nombre="play" size={14} /> Ver el panel</a>
+          </div>
+          <dl class="mt-cifras">
+            <div><dt class="mono">vigilancia</dt><dd>24/7</dd></div>
+            <div><dt class="mono">copias</dt><dd>diarias</dd></div>
+            <div><dt class="mono">respuesta</dt><dd>&lt; 24 h</dd></div>
+            <div><dt class="mono">permanencia</dt><dd>0</dd></div>
+          </dl>
+        </div>
+
+        <!-- monitor de estado -->
+        <div class="mt-mon" data-monitor aria-hidden="true">
+          <div class="mt-mon__top">
+            <span class="mt-mon__ico" style="view-transition-name: svc-ico-mantenimiento"><Icono nombre="shield" size={18} /></span>
+            <span class="mt-mon__site mono">tusitio.es</span>
+            <span class="mt-mon__ok mono"><i></i> Operativa</span>
+          </div>
+
+          <div class="mt-mon__pulso">
+            <svg viewBox="0 0 400 90" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="mt-grad" x1="0" x2="1">
+                  <stop offset="0" stop-color="currentColor" stop-opacity="0" />
+                  <stop offset="0.7" stop-color="currentColor" stop-opacity="0.9" />
+                  <stop offset="1" stop-color="currentColor" />
+                </linearGradient>
+              </defs>
+              <polyline data-pulso points="0,60 400,60" fill="none" stroke="url(#mt-grad)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+            <span class="mt-mon__punto" data-punto></span>
+          </div>
+
+          <div class="mt-mon__stats">
+            <div><span class="mono">respuesta</span><b><span data-ms>184</span> ms</b></div>
+            <div><span class="mono">en línea</span><b>99,98 %</b></div>
+            <div><span class="mono">SSL</span><b>74 días</b></div>
+          </div>
+
+          <div class="mt-mon__dias">
+            {Array.from({ length: 30 }, (_, i) => <i class:list={{ warn: i === 11 }} style={`--i:${i}`} />)}
+          </div>
+
+          <ul role="list" class="mt-mon__log" data-log>
+            {registro.slice(0, 4).reverse().map((r) => (
+              <li><span class="mono">{r.h}</span><Icono nombre={r.icono} size={14} /><span>{r.t}</span></li>
+            ))}
+          </ul>
+          <ul hidden data-log-pool>
+            {registro.map((r) => (
+              <li><span class="mono">{r.h}</span><Icono nombre={r.icono} size={14} /><span>{r.t}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. cinta -->
+    <div class="mt-cinta" aria-hidden="true">
+      <div class="mt-cinta__in">
+        {[0, 1].map(() => cinta.map((t) => <span>{t}<i>✦</i></span>))}
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- 3. la diferencia -->
+      <section class="mt-sec mt-dif" data-dif data-on="false">
+        <div class="mt-dif__txt" data-reveal>
+          <h2 class="mt-kicker mono">// la diferencia</h2>
+          <p class="mt-title">La misma web, <span>con y sin mantenimiento</span>.</p>
+          <p class="mt-p mt-dif__p mt-dif__p--off">
+            Sin nadie que la cuide, una web se va quedando atrás: carga cada vez más lenta, el certificado caduca y el navegador avisa de que no es segura, y un fallo del servidor puede llevarse todo por delante.
+          </p>
+          <p class="mt-p mt-dif__p mt-dif__p--on">
+            Con el plan, alguien la vigila cada día: rápida, con el candado en verde, todo actualizado y una copia de seguridad reciente por si algo sale mal.
+          </p>
+          <button type="button" class="mt-switch" role="switch" aria-checked="false" data-dif-switch>
+            <span class="mt-switch__track"><span class="mt-switch__thumb"></span></span>
+            <span class="mt-switch__t">Mantenimiento</span>
+            <span class="mt-switch__est mono"><span class="off">desactivado</span><span class="on">activado</span></span>
+          </button>
+        </div>
+
+        <div class="mt-nav" data-reveal>
+          <div class="mt-nav__bar">
+            <span class="mt-nav__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mt-nav__url mono">
+              <span class="off"><Icono nombre="alert" size={13} /> No seguro</span>
+              <span class="on"><Icono nombre="lock" size={13} /></span>
+              tusitio.es
+            </span>
+          </div>
+          <div class="mt-nav__web" aria-hidden="true">
+            <div class="mt-nav__hero"><b></b><b></b><i></i></div>
+            <div class="mt-nav__cols"><span></span><span></span><span></span></div>
+            <div class="mt-nav__aviso"><Icono nombre="alert" size={16} /> La conexión con este sitio no es segura</div>
+          </div>
+          <ul role="list" class="mt-nav__ind">
+            {diferencia.map((d) => (
+              <li style={`--off:${d.offP}%; --on:${d.onP}%`}>
+                <span class="mt-nav__ico"><Icono nombre={d.icono} size={16} /></span>
+                <span class="mt-nav__k">{d.k}</span>
+                <span class="mt-nav__v mono"><span class="off">{d.off}</span><span class="on">{d.on}</span></span>
+                <i class="mt-nav__barra" aria-hidden="true"><b></b></i>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. un mes contigo -->
+      <section class="mt-sec mt-mes" data-mes>
+        <div class="mt-head" data-reveal>
+          <h2 class="mt-kicker mono">// un mes contigo</h2>
+          <p class="mt-title">Esto es lo que pasa <span>mientras no miras</span>.</p>
+          <p class="mt-p">Un mes de mantenimiento, día a día. Toca cualquier día para ver qué se hizo.</p>
+        </div>
+        <div class="mt-mes__in">
+          <div class="mt-cal" data-reveal>
+            <p class="mt-cal__mes mono">noviembre</p>
+            <ol role="list" class="mt-cal__dias">
+              {dias.map((d) => (
+                <li>
+                  <button type="button" class:list={["mt-dia", { "is-sel": d.n === DIA_INICIAL, "is-caida": d.t.includes("caida") }]} data-dia={d.n} aria-pressed={d.n === DIA_INICIAL ? "true" : "false"}>
+                    <span class="mt-dia__n">{d.n}</span>
+                    <span class="mt-dia__marcas" aria-hidden="true">
+                      {d.t.filter((t) => marca[t]).map((t) => <i class={`m-${marca[t]}`} />)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <ul role="list" class="mt-cal__ley mono">
+              {leyenda.map((l) => <li><i class={`m-${l.k}`} aria-hidden="true" /> {l.t}</li>)}
+            </ul>
+          </div>
+
+          <div class="mt-dia-panel" data-reveal aria-live="polite">
+            {dias.map((d) => (
+              <div class="mt-dia-panel__d" data-panel={d.n} hidden={d.n !== DIA_INICIAL}>
+                <p class="mt-dia-panel__k mono">día</p>
+                <p class="mt-dia-panel__n">{d.n}</p>
+                <ul role="list">
+                  {d.t.map((t) => (
+                    <li class={marca[t] ? `m-${marca[t]}` : ""}>
+                      <span class="mt-dia-panel__ico"><Icono nombre={tipos[t].icono} size={16} /></span>
+                      {tipos[t].t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p class="mt-dia-panel__pie mono">tú, mientras tanto: a lo tuyo</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. qué incluye -->
+      <section class="mt-sec">
+        <div class="mt-head" data-reveal>
+          <h2 class="mt-kicker mono">// qué incluye</h2>
+          <p class="mt-title">Todo lo técnico, <span>de mi cuenta</span>.</p>
+        </div>
+        <ul role="list" class="mt-inc">
+          {detail.incluye.map((x, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <span class="mt-inc__ico"><Icono nombre={x.icono} size={24} /></span>
+              <div>
+                <strong>{x.t}</strong>
+                <p>{x.d}</p>
+              </div>
+              <span class="mt-inc__f mono">{frecuencia[i]}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 6. panel -->
+      <section class="mt-sec mt-panel" id="panel">
+        <div class="mt-head mt-head--centro" data-reveal>
+          <span class="mt-live mono"><i aria-hidden="true"></i> demo en vivo</span>
+          <h2 class="mt-kicker mono">// el panel</h2>
+          <p class="mt-title">{detail.demo!.titulo}</p>
+          <p class="mt-p">{detail.demo!.texto}</p>
+        </div>
+        <div class="mt-panel__marco" data-reveal>
+          <div class="mt-panel__barra mono">
+            <span class="mt-nav__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>antonioooj.dev / demos / <b>mantenimiento</b></span>
+          </div>
+          <div class="mt-panel__demo"><DemoMantenimiento /></div>
+        </div>
+        <p class="mt-nota mono">Ejemplo de demostración: nada de lo que hagas aquí se guarda ni se envía.</p>
+      </section>
+
+      <!-- 7. informe -->
+      <section class="mt-sec mt-inf">
+        <div class="mt-inf__txt" data-reveal>
+          <h2 class="mt-kicker mono">// informe mensual</h2>
+          <p class="mt-title">Cada mes sabes <span>qué se ha hecho</span>.</p>
+          <p class="mt-p">Un resumen corto y claro, sin tecnicismos: cómo ha ido la web, qué he cambiado y qué te recomiendo para el mes siguiente.</p>
+          <ul role="list" class="mt-checks">
+            <li><Icono nombre="check" size={16} /> Disponibilidad y velocidad del mes</li>
+            <li><Icono nombre="check" size={16} /> Copias, actualizaciones y cambios hechos</li>
+            <li><Icono nombre="check" size={16} /> Incidencias y cómo se resolvieron</li>
+            <li><Icono nombre="check" size={16} /> Recomendaciones para mejorar</li>
+          </ul>
+        </div>
+
+        <div class="mt-doc" data-reveal>
+          <div class="mt-doc__hoja">
+            <div class="mt-doc__cab">
+              <span class="mt-doc__logo" aria-hidden="true"><Icono nombre="shield" size={18} /></span>
+              <div>
+                <p class="mt-doc__t">Informe de mantenimiento</p>
+                <p class="mt-doc__s mono">tusitio.es · noviembre</p>
+              </div>
+              <span class="mt-doc__sello mono">todo correcto</span>
+            </div>
+            <dl class="mt-doc__cifras">
+              {informeCifras.map((c) => <div><dd>{c.v}</dd><dt class="mono">{c.k}</dt></div>)}
+            </dl>
+            <p class="mt-doc__h mono">lo que he hecho</p>
+            <ul role="list" class="mt-doc__lista">
+              {informeHecho.map((h) => <li>{h}</li>)}
+            </ul>
+            <p class="mt-doc__h mono">para el mes que viene</p>
+            <p class="mt-doc__rec">Comprimir las fotos de la galería: la página cargaría casi un segundo más rápido.</p>
+          </div>
+          <div class="mt-doc__hoja mt-doc__hoja--tras" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- 8. ideal para + cómo empezamos -->
+      <section class="mt-sec mt-ini">
+        <div class="mt-ideal" data-reveal>
+          <h2 class="mt-kicker mono">// ideal para</h2>
+          <ul role="list">
+            {detail.idealPara.map((x) => <li><Icono nombre="arrow" size={16} /> {x}</li>)}
+          </ul>
+        </div>
+        <div>
+          <div class="mt-head" data-reveal>
+            <h2 class="mt-kicker mono">// cómo empezamos</h2>
+            <p class="mt-title">De la auditoría <span>al primer informe</span>.</p>
+          </div>
+          <ol role="list" class="mt-pasos">
+            {detail.proceso.map((p, i) => (
+              <li data-reveal style={`--i:${i}`}>
+                <span class="mt-pasos__n mono">{i + 1}</span>
+                <div>
+                  <strong>{p.t}</strong>
+                  <p>{p.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- preguntas -->
+      <section class="mt-sec">
+        <div class="mt-head" data-reveal>
+          <h2 class="mt-kicker mono">// preguntas frecuentes</h2>
+          <p class="mt-title">Lo que <span>me suelen preguntar</span>.</p>
+        </div>
+        <div class="mt-faq" data-faq>
+          {faq.map((f, i) => (
+            <details class="mt-faq__item">
+              <summary>
+                <span class="mt-faq__n mono">{String(i + 1).padStart(2, "0")}</span>
+                <span>{f.q}</span>
+                <span class="mt-faq__plus" aria-hidden="true"></span>
+              </summary>
+              <div class="mt-faq__a"><p>{f.a}</p></div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <aside class="mt-cta" data-reveal>
+        <span class="mt-cta__ico" aria-hidden="true"><Icono nombre="shield" size={30} /></span>
+        <div>
+          <p class="mt-cta__t">¿Hablamos de tu mantenimiento?</p>
+          <p class="mt-cta__s mono">cuota mensual · sin permanencia</p>
+        </div>
+        <a href={contacto} class="btn btn-primary btn-barrido">Cuéntame tu web</a>
+      </aside>
+
+      <nav class="mt-otros" aria-label="Otros servicios">
+        <div class="mt-head" data-reveal>
+          <h2 class="mt-kicker mono">// otros servicios</h2>
+          <p class="mt-title">Quizá también te <span>interese</span>.</p>
+        </div>
+        <ul role="list">
+          {otros.map((s, i) => {
+            const d = serviceDetails[s.id];
+            return (
+              <li data-reveal style={`--i:${i}; --c:${d.color}`}>
+                <a href={`/servicios/${s.id}`} class="mt-otro">
+                  <span class="mt-otro__ico" style={`view-transition-name: svc-ico-${s.id}`}><Icono nombre={d.icono} size={20} /></span>
+                  <span class="mt-otro__txt">
+                    <strong style={`view-transition-name: svc-title-${s.id}; width: fit-content`}>{s.title}</strong>
+                    <span>{s.description}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ── portada: latido, tiempo de respuesta y registro ──
+  const monitor = document.querySelector<HTMLElement>("[data-monitor]");
+  if (monitor) {
+    const linea = monitor.querySelector<SVGPolylineElement>("[data-pulso]")!;
+    const punto = monitor.querySelector<HTMLElement>("[data-punto]")!;
+    const ms = monitor.querySelector<HTMLElement>("[data-ms]")!;
+    const log = monitor.querySelector<HTMLElement>("[data-log]")!;
+    const pool = [...monitor.querySelectorAll<HTMLElement>("[data-log-pool] li")];
+
+    // el latido: una línea base con un pico cada cierto tiempo, que se desplaza a la izquierda
+    const N = 80;
+    const BASE = 60;
+    const puntos: number[] = Array.from({ length: N }, () => BASE);
+    let t = 0;
+    const forma = [0, -6, 4, -38, 26, -10, 0];
+    const siguiente = () => {
+      t++;
+      const fase = t % 22;
+      const v = fase < forma.length ? BASE + forma[fase] : BASE + (Math.random() - 0.5) * 3;
+      puntos.push(v);
+      puntos.shift();
+    };
+    const pintar = () => {
+      linea.setAttribute("points", puntos.map((y, i) => `${((i / (N - 1)) * 400).toFixed(1)},${y.toFixed(1)}`).join(" "));
+      punto.style.setProperty("--y", `${(puntos[N - 1] / 90) * 100}%`);
+    };
+    for (let i = 0; i < N; i++) siguiente();
+    pintar();
+
+    let visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(monitor);
+
+    if (!reducido) {
+      setInterval(() => {
+        if (!visible || document.hidden) return;
+        siguiente();
+        pintar();
+      }, 70);
+
+      setInterval(() => {
+        if (!visible || document.hidden) return;
+        ms.textContent = String(150 + Math.round(Math.random() * 70));
+      }, 1800);
+
+      let k = 4;
+      setInterval(() => {
+        if (!visible || document.hidden) return;
+        const li = pool[k++ % pool.length].cloneNode(true) as HTMLElement;
+        li.classList.add("is-nuevo");
+        log.prepend(li);
+        while (log.children.length > 4) log.lastElementChild!.remove();
+      }, 2600);
+    }
+  }
+
+  // ── la diferencia: interruptor con / sin mantenimiento ──
+  const dif = document.querySelector<HTMLElement>("[data-dif]");
+  if (dif) {
+    const sw = dif.querySelector<HTMLButtonElement>("[data-dif-switch]")!;
+    let tocado = false;
+    const poner = (on: boolean) => {
+      dif.dataset.on = String(on);
+      sw.setAttribute("aria-checked", String(on));
+    };
+    sw.addEventListener("click", () => {
+      tocado = true;
+      poner(dif.dataset.on !== "true");
+    });
+    // la primera vez que se ve, se activa solo para enseñar el cambio
+    if (!reducido) {
+      const io = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          setTimeout(() => !tocado && poner(true), 1600);
+        },
+        { threshold: 0.5 },
+      );
+      io.observe(dif);
+    }
+  }
+
+  // ── un mes contigo: elegir día ──
+  const mes = document.querySelector<HTMLElement>("[data-mes]");
+  if (mes) {
+    const botones = [...mes.querySelectorAll<HTMLButtonElement>("[data-dia]")];
+    const paneles = [...mes.querySelectorAll<HTMLElement>("[data-panel]")];
+    const elegir = (n: string) => {
+      botones.forEach((b) => {
+        const sel = b.dataset.dia === n;
+        b.classList.toggle("is-sel", sel);
+        b.setAttribute("aria-pressed", String(sel));
+      });
+      paneles.forEach((p) => (p.hidden = p.dataset.panel !== n));
+    };
+    const conRaton = matchMedia("(hover: hover)").matches;
+    botones.forEach((b) => {
+      b.addEventListener("click", () => elegir(b.dataset.dia!));
+      if (conRaton) b.addEventListener("pointerenter", () => elegir(b.dataset.dia!));
+    });
+  }
+
+  // ── preguntas frecuentes: abrir y cerrar con animación ──
+  document.querySelectorAll<HTMLDetailsElement>("[data-faq] details").forEach((det) => {
+    const summary = det.querySelector("summary")!;
+    const cuerpo = det.querySelector<HTMLElement>(".mt-faq__a")!;
+    let anim: Animation | null = null;
+    summary.addEventListener("click", (e) => {
+      if (reducido) return;
+      e.preventDefault();
+      anim?.cancel();
+      if (det.open) {
+        det.classList.add("is-closing");
+        anim = cuerpo.animate([{ height: `${cuerpo.offsetHeight}px`, opacity: 1 }, { height: "0px", opacity: 0 }], {
+          duration: 280,
+          easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        });
+        anim.onfinish = () => {
+          det.open = false;
+          det.classList.remove("is-closing");
+        };
+      } else {
+        det.open = true;
+        anim = cuerpo.animate(
+          [
+            { height: "0px", opacity: 0, transform: "translateY(-6px)" },
+            { height: `${cuerpo.scrollHeight}px`, opacity: 1, transform: "none" },
+          ],
+          { duration: 380, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        );
+      }
+    });
+  });
+</script>
+
+<style>
+  .mt {
+    --ok: #22c55e;
+    --mal: #ef4444;
+    --aviso: #f59e0b;
+    overflow-x: clip;
+  }
+
+  .mt-kicker {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    color: var(--fg-subtle);
+  }
+
+  .mt-title {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .mt-title span {
+    color: var(--acc);
+  }
+
+  .mt-p {
+    max-width: 40rem;
+    color: var(--fg-muted);
+    font-size: var(--fs-md);
+  }
+
+  .mt-head {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .mt-head--centro {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .mt-sec {
+    margin-block: var(--section);
+  }
+
+  .mt-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--acc) 40%, var(--border));
+    background: color-mix(in srgb, var(--acc) 10%, var(--bg-elev));
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, var(--acc) 70%, var(--fg));
+  }
+
+  .mt-live i,
+  .mt-mon__ok i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--acc);
+    animation: mt-ping 1.8s ease-out infinite;
+  }
+
+  /* ── 1. portada ── */
+  .mt-hero {
+    position: relative;
+    padding-block: calc(var(--header-h) + var(--space-7)) var(--space-9);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .mt-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 50% 60% at 78% 45%, color-mix(in srgb, var(--acc) 26%, transparent), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 0% 100%, color-mix(in srgb, var(--acc) 12%, transparent), transparent 70%),
+      linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 40px 40px;
+    -webkit-mask-image: linear-gradient(#000 65%, transparent);
+    mask-image: linear-gradient(#000 65%, transparent);
+    animation: mt-fade 1.2s ease both;
+  }
+
+  .mt-hero__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .mt-hero__txt > * {
+    animation: mt-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .mt-hero__txt > :nth-child(2) { animation-delay: 0.08s; }
+  .mt-hero__txt > :nth-child(3) { animation-delay: 0.18s; }
+  .mt-hero__txt > :nth-child(4) { animation-delay: 0.28s; }
+  .mt-hero__txt > :nth-child(5) { animation-delay: 0.38s; }
+
+  .mt-hero h1 {
+    margin-block: var(--space-5);
+    font-size: clamp(2.6rem, 1.2rem + 5vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  .mt-hero h1 em {
+    font-style: normal;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--acc) 50%, #fff), var(--acc) 55%, #6ee7b7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .mt-lead {
+    max-width: 34rem;
+    font-size: var(--fs-lg);
+    color: var(--fg-muted);
+  }
+
+  .mt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .mt-actions .btn-ghost :global(.icono) {
+    color: var(--acc);
+  }
+
+  .mt-cifras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-7);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  .mt-cifras dt {
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  .mt-cifras dd {
+    margin: 0;
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* monitor */
+  .mt-mon {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border-radius: 22px;
+    border: 1px solid color-mix(in srgb, var(--acc) 22%, var(--border));
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--acc) 10%, transparent), transparent 70%),
+      color-mix(in srgb, var(--bg-elev) 85%, transparent);
+    box-shadow:
+      0 50px 120px -60px color-mix(in srgb, var(--acc) 70%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.05);
+    backdrop-filter: blur(8px);
+    animation: mt-in 1s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .mt-mon__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .mt-mon__ico {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 11px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 75%, #fff), var(--acc) 60%, color-mix(in srgb, var(--acc) 70%, #000));
+    box-shadow: 0 10px 24px -12px var(--acc);
+  }
+
+  .mt-mon__site {
+    flex: 1;
+    font-size: var(--fs-sm);
+  }
+
+  .mt-mon__ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acc) 14%, transparent);
+    color: color-mix(in srgb, var(--acc) 75%, #fff);
+    font-size: 0.6875rem;
+  }
+
+  .mt-mon__pulso {
+    position: relative;
+    height: 90px;
+    color: var(--acc);
+    border-radius: 14px;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 100% 22.5px,
+      var(--bg);
+    overflow: hidden;
+  }
+
+  .mt-mon__pulso svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--acc) 60%, transparent));
+  }
+
+  .mt-mon__punto {
+    position: absolute;
+    right: 0;
+    top: var(--y, 66%);
+    width: 8px;
+    height: 8px;
+    margin: -4px -4px 0 0;
+    border-radius: 50%;
+    background: var(--acc);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 25%, transparent), 0 0 14px var(--acc);
+  }
+
+  .mt-mon__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .mt-mon__stats div {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-3);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .mt-mon__stats span.mono {
+    font-size: 0.625rem;
+    color: var(--fg-subtle);
+  }
+
+  .mt-mon__stats b {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-mon__dias {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    gap: 3px;
+    height: 26px;
+  }
+
+  .mt-mon__dias i {
+    border-radius: 3px;
+    background: var(--acc);
+    opacity: 0.85;
+    transform-origin: bottom;
+    animation: mt-sube 0.6s calc(0.6s + var(--i) * 25ms) cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .mt-mon__dias i.warn {
+    background: var(--aviso);
+  }
+
+  .mt-mon__log {
+    display: grid;
+    gap: 2px;
+    min-height: 8.6rem;
+    align-content: start;
+  }
+
+  .mt-mon__log li {
+    display: grid;
+    grid-template-columns: 3rem auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    font-size: var(--fs-xs);
+    color: var(--fg-muted);
+  }
+
+  .mt-mon__log li:first-child {
+    background: color-mix(in srgb, var(--acc) 8%, transparent);
+    color: var(--fg);
+  }
+
+  .mt-mon__log li .mono {
+    color: var(--fg-subtle);
+    font-size: 0.6875rem;
+  }
+
+  .mt-mon__log :global(.icono) {
+    color: var(--acc);
+  }
+
+  .mt-mon__log li.is-nuevo {
+    animation: mt-log 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* ── 2. cinta ── */
+  .mt-cinta {
+    overflow: hidden;
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--border);
+    background: var(--bg-elev);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .mt-cinta__in {
+    display: flex;
+    width: max-content;
+    animation: mt-cinta 50s linear infinite;
+  }
+
+  .mt-cinta span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-right: var(--space-5);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .mt-cinta i {
+    font-style: normal;
+    color: var(--acc);
+  }
+
+  /* ── 3. la diferencia ── */
+  .mt-dif {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .mt-dif__txt {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .mt-dif__p {
+    transition: opacity 0.4s ease;
+  }
+
+  .mt-dif[data-on="false"] .mt-dif__p--on,
+  .mt-dif[data-on="true"] .mt-dif__p--off {
+    display: none;
+  }
+
+  .mt-dif .on,
+  .mt-dif[data-on="true"] .off {
+    display: none;
+  }
+
+  .mt-dif[data-on="true"] .on {
+    display: inline-flex;
+  }
+
+  .mt-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+    padding: 0.55rem 1rem 0.55rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .mt-switch:hover {
+    border-color: color-mix(in srgb, var(--acc) 50%, var(--border));
+  }
+
+  .mt-switch:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 3px;
+  }
+
+  .mt-switch__track {
+    position: relative;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--mal) 30%, var(--bg));
+    transition: background 0.35s ease;
+  }
+
+  .mt-switch__thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(1.5rem - 6px);
+    height: calc(1.5rem - 6px);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .mt-switch__est {
+    font-size: var(--fs-xs);
+    color: var(--mal);
+  }
+
+  .mt-dif[data-on="true"] .mt-switch {
+    box-shadow: 0 12px 30px -16px var(--acc);
+  }
+
+  .mt-dif[data-on="true"] .mt-switch__track {
+    background: var(--acc);
+  }
+
+  .mt-dif[data-on="true"] .mt-switch__thumb {
+    transform: translateX(1.25rem);
+  }
+
+  .mt-dif[data-on="true"] .mt-switch__est {
+    color: var(--acc);
+  }
+
+  /* navegador de ejemplo */
+  .mt-nav {
+    --estado: var(--mal);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    overflow: hidden;
+    box-shadow: 0 40px 90px -50px color-mix(in srgb, var(--estado) 60%, transparent);
+    transition: box-shadow 0.6s ease;
+  }
+
+  .mt-dif[data-on="true"] .mt-nav {
+    --estado: var(--ok);
+  }
+
+  .mt-nav__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mt-nav__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mt-nav__dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .mt-nav__dots i:nth-child(2) { background: #febc2e; }
+  .mt-nav__dots i:nth-child(3) { background: #28c840; }
+
+  .mt-nav__url {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+  }
+
+  .mt-nav__url .off,
+  .mt-nav__url .on {
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .mt-nav__url .off {
+    display: inline-flex;
+    color: var(--mal);
+  }
+
+  .mt-dif[data-on="true"] .mt-nav__url .off {
+    display: none;
+  }
+
+  .mt-nav__url .on {
+    color: var(--ok);
+  }
+
+  .mt-nav__web {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    transition: filter 0.6s ease, opacity 0.6s ease;
+  }
+
+  .mt-dif[data-on="false"] .mt-nav__web {
+    filter: grayscale(0.85) blur(0.6px);
+    opacity: 0.7;
+  }
+
+  .mt-nav__hero {
+    display: grid;
+    gap: 8px;
+    padding: var(--space-5);
+    border-radius: 12px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 22%, var(--bg)), var(--bg));
+  }
+
+  .mt-nav__hero b {
+    height: 12px;
+    width: 60%;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--fg) 30%, transparent);
+  }
+
+  .mt-nav__hero b + b {
+    width: 40%;
+    height: 8px;
+    background: color-mix(in srgb, var(--fg) 15%, transparent);
+  }
+
+  .mt-nav__hero i {
+    width: 5.5rem;
+    height: 22px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: var(--acc);
+  }
+
+  .mt-nav__cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+
+  .mt-nav__cols span {
+    height: 52px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+  }
+
+  .mt-nav__aviso {
+    position: absolute;
+    inset: auto var(--space-5) var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0.6rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--mal) 90%, #000);
+    color: #fff;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    filter: none;
+    transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mt-dif[data-on="true"] .mt-nav__aviso {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .mt-nav__ind {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border-top: 1px solid var(--border);
+    background: var(--border);
+  }
+
+  .mt-nav__ind li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px var(--space-3);
+    align-items: center;
+    padding: var(--space-4);
+    background: var(--bg-elev);
+  }
+
+  .mt-nav__ico {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    color: var(--estado);
+    background: color-mix(in srgb, var(--estado) 12%, transparent);
+    transition: color 0.5s ease, background 0.5s ease;
+  }
+
+  .mt-nav__k {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .mt-nav__v {
+    font-size: var(--fs-xs);
+    color: var(--estado);
+    transition: color 0.5s ease;
+  }
+
+  .mt-nav__barra {
+    grid-column: 1 / -1;
+    height: 4px;
+    margin-top: var(--space-1);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    overflow: hidden;
+  }
+
+  .mt-nav__barra b {
+    display: block;
+    height: 100%;
+    width: var(--off);
+    border-radius: inherit;
+    background: var(--estado);
+    transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1), background 0.5s ease;
+  }
+
+  .mt-dif[data-on="true"] .mt-nav__barra b {
+    width: var(--on);
+  }
+
+  /* ── 4. un mes contigo ── */
+  .mt-mes__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: stretch;
+  }
+
+  .mt-cal {
+    padding: var(--space-5);
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+
+  .mt-cal__mes {
+    margin-bottom: var(--space-4);
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .mt-cal__dias {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .mt-dia {
+    display: grid;
+    align-content: space-between;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0.45rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.25s ease,
+      background 0.25s ease,
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.25s ease;
+  }
+
+  .mt-dia:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    color: var(--fg);
+  }
+
+  .mt-dia:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  .mt-dia.is-sel {
+    border-color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 14%, var(--bg));
+    color: var(--fg);
+    box-shadow: 0 10px 24px -14px var(--acc);
+  }
+
+  .mt-dia.is-caida:not(.is-sel) {
+    border-color: color-mix(in srgb, var(--mal) 45%, var(--border));
+  }
+
+  .mt-dia__n {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-dia__marcas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-height: 6px;
+  }
+
+  .mt-dia__marcas i,
+  .mt-cal__ley i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .m-azul { --m: #3b82f6; }
+  .m-violeta { --m: #a855f7; }
+  .m-ambar { --m: #f59e0b; }
+  .m-verde { --m: #22c55e; }
+  .m-rojo { --m: #ef4444; }
+  .m-blanco { --m: var(--fg); }
+
+  .mt-dia__marcas i,
+  .mt-cal__ley i {
+    background: var(--m);
+  }
+
+  .mt-cal__ley {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-5);
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  .mt-cal__ley li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .mt-cal__ley i {
+    display: inline-block;
+  }
+
+  .mt-dia-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: var(--space-6);
+    border-radius: 22px;
+    border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--border));
+    background:
+      radial-gradient(ellipse 80% 60% at 100% 0%, color-mix(in srgb, var(--acc) 14%, transparent), transparent 70%),
+      var(--bg-elev);
+    overflow: hidden;
+  }
+
+  .mt-dia-panel__d:not([hidden]) {
+    animation: mt-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .mt-dia-panel__k {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .mt-dia-panel__n {
+    margin-bottom: var(--space-4);
+    font-size: clamp(3.5rem, 2rem + 4vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-dia-panel ul {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .mt-dia-panel li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+  }
+
+  .mt-dia-panel__ico {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    color: var(--m, var(--acc));
+    background: color-mix(in srgb, var(--m, var(--acc)) 14%, transparent);
+  }
+
+  .mt-dia-panel__pie {
+    margin-top: var(--space-5);
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  /* ── 5. qué incluye ── */
+  .mt-inc {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-7);
+  }
+
+  .mt-inc li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-4);
+    align-items: start;
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mt-inc__ico {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 14px;
+    color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 12%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--acc) 28%, transparent);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, color 0.3s ease;
+  }
+
+  .mt-inc li:hover .mt-inc__ico {
+    transform: rotate(-6deg) scale(1.08);
+    background: var(--acc);
+    color: #fff;
+  }
+
+  .mt-inc strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: var(--fs-md);
+  }
+
+  .mt-inc p {
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .mt-inc__f {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--acc) 12%, transparent);
+    color: color-mix(in srgb, var(--acc) 70%, var(--fg));
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  /* ── 6. panel ── */
+  .mt-panel__marco {
+    position: relative;
+    padding: 1.5px;
+    border-radius: 20px;
+    background: conic-gradient(from var(--ang, 0deg), var(--acc), transparent 25%, transparent 50%, color-mix(in srgb, var(--acc) 60%, #fff), transparent 75%, var(--acc));
+    box-shadow: 0 50px 120px -60px color-mix(in srgb, var(--acc) 80%, transparent);
+    animation: mt-borde 8s linear infinite;
+  }
+
+  .mt-panel__barra {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 1rem;
+    border-radius: 19px 19px 0 0;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  .mt-panel__barra b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .mt-panel__demo {
+    border-radius: 0 0 19px 19px;
+    background: var(--bg-elev);
+    overflow: hidden;
+  }
+
+  .mt-nota {
+    margin-top: var(--space-4);
+    text-align: center;
+    font-size: 0.6875rem;
+    color: var(--fg-subtle);
+  }
+
+  /* ── 7. informe ── */
+  .mt-inf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  .mt-inf__txt {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .mt-checks {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .mt-checks li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--fg-muted);
+  }
+
+  .mt-checks :global(.icono) {
+    flex-shrink: 0;
+    color: var(--acc);
+  }
+
+  .mt-doc {
+    position: relative;
+    padding: var(--space-4);
+  }
+
+  .mt-doc__hoja {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border-radius: 16px;
+    background: #fafaf9;
+    color: #1c1917;
+    box-shadow:
+      0 40px 80px -40px rgb(0 0 0 / 0.55),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+    transform: rotate(-1.5deg);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mt-doc:hover .mt-doc__hoja:not(.mt-doc__hoja--tras) {
+    transform: rotate(0deg) translateY(-4px);
+  }
+
+  .mt-doc__hoja--tras {
+    position: absolute;
+    inset: var(--space-4);
+    z-index: 0;
+    transform: rotate(3deg) translate(10px, 8px);
+    background: #e7e5e4;
+  }
+
+  .mt-doc__cab {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid #e7e5e4;
+  }
+
+  .mt-doc__cab > div {
+    flex: 1;
+  }
+
+  .mt-doc__logo {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 10px;
+    color: #fff;
+    background: var(--acc);
+  }
+
+  .mt-doc__t {
+    font-weight: 600;
+  }
+
+  .mt-doc__s {
+    font-size: 0.6875rem;
+    color: #78716c;
+  }
+
+  .mt-doc__sello {
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1.5px solid #16a34a;
+    color: #16a34a;
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transform: rotate(-6deg);
+  }
+
+  .mt-doc__cifras {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .mt-doc__cifras div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: var(--space-3);
+    border-radius: 10px;
+    background: #f0efed;
+  }
+
+  .mt-doc__cifras dd {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .mt-doc__cifras dt {
+    font-size: 0.625rem;
+    color: #78716c;
+  }
+
+  .mt-doc__h {
+    margin-top: var(--space-2);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #a8a29e;
+  }
+
+  .mt-doc__lista {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-sm);
+  }
+
+  .mt-doc__lista li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+
+  .mt-doc__lista li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.35em;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 4px;
+    background:
+      no-repeat center / 70% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E"),
+      var(--acc);
+  }
+
+  .mt-doc__rec {
+    padding: var(--space-3);
+    border-left: 3px solid var(--acc);
+    border-radius: 0 8px 8px 0;
+    background: #f0fdf4;
+    font-size: var(--fs-sm);
+  }
+
+  /* ── 8. ideal para + cómo empezamos ── */
+  .mt-ini {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .mt-ideal {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-5));
+    padding: var(--space-5);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background:
+      linear-gradient(160deg, color-mix(in srgb, var(--acc) 9%, transparent), transparent 60%),
+      var(--bg-elev);
+  }
+
+  .mt-ideal .mt-kicker {
+    margin-bottom: var(--space-4);
+  }
+
+  .mt-ideal ul {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .mt-ideal li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-elev);
+    transition: border-color 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mt-ideal li:hover {
+    border-color: color-mix(in srgb, var(--acc) 50%, var(--border));
+    transform: translateX(4px);
+  }
+
+  .mt-ideal :global(.icono) {
+    flex-shrink: 0;
+    color: var(--acc);
+  }
+
+  .mt-pasos {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .mt-pasos::before {
+    content: "";
+    position: absolute;
+    left: calc(1.25rem - 1px);
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 2px;
+    background: linear-gradient(var(--acc), color-mix(in srgb, var(--acc) 10%, transparent));
+  }
+
+  .mt-pasos li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .mt-pasos__n {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--acc);
+    color: var(--acc);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+
+  .mt-pasos li > div {
+    padding: var(--space-4) var(--space-5);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mt-pasos li:hover > div {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    transform: translateX(4px);
+  }
+
+  .mt-pasos strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .mt-pasos p {
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+  }
+
+  /* ── preguntas ── */
+  .mt-faq {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 50rem;
+  }
+
+  .mt-faq__item {
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .mt-faq__item:hover {
+    border-color: var(--border-strong);
+  }
+
+  .mt-faq__item[open]:not(.is-closing) {
+    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
+    box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--acc) 70%, transparent);
+  }
+
+  .mt-faq__item summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mt-faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mt-faq__n {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+    transition: color 0.3s ease;
+  }
+
+  .mt-faq__item[open]:not(.is-closing) .mt-faq__n {
+    color: var(--acc);
+  }
+
+  .mt-faq__plus {
+    position: relative;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .mt-faq__plus::before,
+  .mt-faq__plus::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mt-faq__plus::after {
+    transform: rotate(90deg);
+  }
+
+  .mt-faq__item[open]:not(.is-closing) .mt-faq__plus {
+    transform: rotate(180deg);
+    background: var(--acc);
+    border-color: var(--acc);
+    color: #fff;
+  }
+
+  .mt-faq__item[open]:not(.is-closing) .mt-faq__plus::after {
+    transform: rotate(0deg);
+  }
+
+  .mt-faq__a {
+    overflow: hidden;
+  }
+
+  .mt-faq__a p {
+    padding: 0 var(--space-5) var(--space-5) calc(var(--space-5) + 1.4rem + var(--space-4));
+    color: var(--fg-muted);
+  }
+
+  /* ── cta ── */
+  .mt-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-7) var(--space-6);
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--border));
+    background:
+      radial-gradient(ellipse 60% 120% at 100% 50%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 70%),
+      var(--bg-elev);
+  }
+
+  .mt-cta > div {
+    flex: 1;
+    min-width: 14rem;
+  }
+
+  .mt-cta__ico {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 18px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 75%, #fff), var(--acc) 60%, color-mix(in srgb, var(--acc) 70%, #000));
+    box-shadow: 0 16px 40px -16px var(--acc);
+  }
+
+  .mt-cta__t {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+
+  .mt-cta__s {
+    margin-top: var(--space-1);
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  /* ── otros servicios ── */
+  .mt-otros {
+    margin-top: var(--section);
+  }
+
+  .mt-otros ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .mt-otro {
+    display: grid;
+    gap: var(--space-4);
+    height: 100%;
+    padding: var(--space-5);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    transition: border-color 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  }
+
+  .mt-otro:hover,
+  .mt-otro:focus-visible {
+    border-color: color-mix(in srgb, var(--c) 55%, var(--border));
+    transform: translateY(-4px);
+    box-shadow: 0 26px 50px -30px color-mix(in srgb, var(--c) 80%, transparent);
+  }
+
+  .mt-otro__ico {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 13px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--c) 75%, #fff), var(--c) 60%);
+  }
+
+  .mt-otro__txt {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .mt-otro__txt span {
+    font-size: var(--fs-xs);
+    color: var(--fg-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ── animaciones ── */
+  @property --ang {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes mt-borde {
+    to { --ang: 360deg; }
+  }
+
+  @keyframes mt-in {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+      filter: blur(4px);
+    }
+  }
+
+  @keyframes mt-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes mt-sube {
+    from { transform: scaleY(0); }
+  }
+
+  @keyframes mt-log {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes mt-cinta {
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes mt-ping {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 70%, transparent); }
+    80%, 100% { box-shadow: 0 0 0 8px transparent; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mt-hero__bg,
+    .mt-hero__txt > *,
+    .mt-mon,
+    .mt-mon__dias i,
+    .mt-cinta__in,
+    .mt-panel__marco,
+    .mt-live i,
+    .mt-mon__ok i,
+    .mt-dia-panel__d:not([hidden]) {
+      animation: none;
+    }
+  }
+
+  /* ── responsive ── */
+  @media (max-width: 60rem) {
+    .mt-hero__in,
+    .mt-dif,
+    .mt-mes__in,
+    .mt-inf,
+    .mt-ini {
+      grid-template-columns: 1fr;
+    }
+
+    .mt-ideal {
+      position: static;
+    }
+
+    .mt-inc {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .mt-cal {
+      padding: var(--space-4);
+    }
+
+    .mt-cal__dias {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .mt-nav__ind {
+      grid-template-columns: 1fr;
+    }
+
+    .mt-doc__cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mt-inc li {
+      grid-template-columns: auto 1fr;
+    }
+
+    .mt-inc__f {
+      grid-column: 2;
+      justify-self: start;
+    }
+
+    .mt-faq__a p {
+      padding-left: var(--space-5);
+    }
+  }
+</style>
