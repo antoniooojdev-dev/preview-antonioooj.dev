@@ -1,5 +1,65 @@
 [
   {
+    "id": "inventario",
+    "nombre": "Inventario",
+    "nombreEn": "Inventory",
+    "estado": "disponible",
+    "categoria": "Interfaz",
+    "categoriaEn": "Interface",
+    "recurso": "antoniooojdev_inventory",
+    "resumen": "Interfaz propia para ox_inventory: casillas, accesos rápidos del 1 al 5, ropa, mochila y chaleco puestos, objetos que se lanzan al suelo y un panel para crear objetos.",
+    "resumenEn": "A custom interface for ox_inventory: slots, hotkeys 1 to 5, clothes, backpack and vest you actually wear, items you throw to the ground and a panel to create items.",
+    "claves": [
+      "Casillas con arrastrar y soltar",
+      "Ropa, mochila y chaleco puestos",
+      "Crear objetos sin reiniciar"
+    ],
+    "clavesEn": [
+      "Drag-and-drop slots",
+      "Clothes, backpack and vest you wear",
+      "Create items without restarting"
+    ],
+    "frameworks": [
+      "Qbox"
+    ],
+    "precio": 30,
+    "precioAntes": 45,
+    "version": "2.2.0",
+    "portada": "https://antonioooj.dev/fivem/inventario/media/inventario_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/inventario/"
+  },
+  {
+    "id": "ropa-barberia-tatuajes",
+    "nombre": "Ropa",
+    "nombreEn": "Clothing, barber and tattoos",
+    "estado": "disponible",
+    "categoria": "Comercio",
+    "categoriaEn": "Commerce",
+    "recurso": "antoniooojdev_clothing",
+    "resumen": "Un solo menú para las tiendas de ropa, las barberías y los tatuajes de todo el mapa, con conjuntos que se comparten con un código.",
+    "resumenEn": "One menu for every clothing store, barber shop and tattoo parlour on the map, with outfits you share with a code.",
+    "claves": [
+      "Ropa, pelo, maquillaje y tatuajes",
+      "Conjuntos con código para compartir",
+      "Prendas reservadas por trabajo o banda"
+    ],
+    "clavesEn": [
+      "Clothes, hair, makeup and tattoos",
+      "Outfits with a code to share",
+      "Clothing reserved by job or gang"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": 20,
+    "precioAntes": 30,
+    "version": "1.0.0",
+    "portada": "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/ropa_barberia_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/ropa-barberia-tatuajes/"
+  },
+  {
     "id": "sistema-bandas",
     "nombre": "Sistema de bandas",
     "nombreEn": "Gang system",
@@ -91,35 +151,6 @@
     "version": "2.0.4",
     "portada": "https://antonioooj.dev/fivem/policia/media/tablet_sapd_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/policia/"
-  },
-  {
-    "id": "inventario",
-    "nombre": "Inventario",
-    "nombreEn": "Inventory",
-    "estado": "desarrollo",
-    "categoria": "Comercio",
-    "categoriaEn": "Commerce",
-    "recurso": "antoniooojdev_inventory",
-    "resumen": "Inventario por casillas con accesos rápidos, mochila, chaleco y objetos tirados en el suelo.",
-    "resumenEn": "Slot-based inventory with hotkeys, backpack, vest and items dropped on the ground.",
-    "claves": [
-      "Casillas con arrastrar y soltar",
-      "Accesos rápidos del 1 al 5",
-      "Mochila y chaleco antibalas"
-    ],
-    "clavesEn": [
-      "Drag-and-drop slots",
-      "Hotkeys from 1 to 5",
-      "Backpack and bulletproof vest"
-    ],
-    "frameworks": [
-      "ESX Legacy"
-    ],
-    "precio": null,
-    "precioAntes": null,
-    "version": "",
-    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
-    "link": "https://antonioooj.dev/servicios/fivem/inventario/"
   },
   {
     "id": "panel-admin",

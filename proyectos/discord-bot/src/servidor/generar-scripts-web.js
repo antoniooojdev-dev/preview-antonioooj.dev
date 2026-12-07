@@ -21,7 +21,7 @@ const en = (t) => dict[t]?.en ?? t;
 
 // Ficha de venta de los disponibles: título, precio y versión (sin importar el .ts, que
 // depende de otros sin extensión)
-const fichas = { policia: "policia.ts", "sistema-bandas": "bandas.ts", "menu-handling": "handling.ts" };
+const fichas = { policia: "policia.ts", "sistema-bandas": "bandas.ts", "menu-handling": "handling.ts", inventario: "inventario.ts", "ropa-barberia-tatuajes": "ropa.ts" };
 function ficha(id) {
   if (!fichas[id]) return {};
   const s = fs.readFileSync(path.join(WEB, "src/data", fichas[id]), "utf8");
