@@ -31,7 +31,7 @@ const ordenados: Medio[] = p.promo
 {p.nuevo && (
   <a href="#modulos" class="pf-nuevo">
     <span class="pf-nuevo__tag mono">Nuevo</span>
-    <span class="pf-nuevo__t">Acaba de salir el {p.titulo}{p.descuento && <> · <b>-{p.descuento}% de lanzamiento</b></>}</span>
+    <span class="pf-nuevo__t">{p.nuevoTexto ?? `Acaba de salir el ${p.titulo}`}{p.descuento && <> · <b>-{p.descuento}% de lanzamiento</b></>}</span>
     <span class="pf-nuevo__ir" aria-hidden="true">→</span>
   </a>
 )}

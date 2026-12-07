@@ -44,6 +44,24 @@ export const portadaDe = (s: ScriptFivem) => s.portada ?? (s.estado === "desarro
 
 export const scriptsFivem: ScriptFivem[] = [
   {
+    id: "ropa-barberia-tatuajes",
+    nombre: "Ropa, barbería y tatuajes",
+    recurso: "antoniooojdev_clothing",
+    icono: "shirt",
+    categoria: "Comercio",
+    estado: "disponible",
+    nuevo: true,
+    resumen: "Un solo menú para las tiendas de ropa, las barberías y los tatuajes de todo el mapa, con conjuntos que se comparten con un código.",
+    claves: ["Ropa, pelo, maquillaje y tatuajes", "Conjuntos con código para compartir", "Prendas reservadas por trabajo o banda"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    portada: "/fivem/ropa-barberia-tatuajes/media/ropa_barberia_promo.webp",
+    pila: "/fivem/ropa-barberia-tatuajes/media/ropa_barberia.webp",
+    datos: [
+      { v: "30", l: "tiendas" },
+      { v: "743", l: "tatuajes" },
+    ],
+  },
+  {
     id: "sistema-bandas",
     nombre: "Sistema de bandas",
     recurso: "antoniooojdev_bandas",

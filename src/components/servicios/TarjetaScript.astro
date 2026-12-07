@@ -5,6 +5,7 @@ import Icono from "@/components/servicios/Icono.astro";
 import { portadaDe, type ScriptFivem } from "@/data/scripts-fivem";
 import { policia } from "@/data/policia";
 import { bandas } from "@/data/bandas";
+import { ropa } from "@/data/ropa";
 
 interface Props {
   s: ScriptFivem;
@@ -17,6 +18,7 @@ const { s, compacta = false } = Astro.props;
 const precios: Record<string, { precio: number; antes?: number; descuento?: number }> = {
   policia: { precio: policia.precio, antes: policia.precioAntes, descuento: policia.descuento },
   "sistema-bandas": { precio: bandas.precio, antes: bandas.precioAntes, descuento: bandas.descuento },
+  "ropa-barberia-tatuajes": { precio: ropa.precio, antes: ropa.precioAntes, descuento: ropa.descuento },
 };
 const euros = (n: number) => `${n.toLocaleString("es-ES", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 const dev = s.estado === "desarrollo";
