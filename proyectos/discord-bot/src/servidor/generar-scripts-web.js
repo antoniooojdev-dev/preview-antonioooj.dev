@@ -17,7 +17,9 @@ const { servicios } = await desde("src/i18n/textos/servicios.ts");
 const { fivem } = await desde("src/i18n/textos/fivem.ts");
 const { fichas: textosFichas } = await desde("src/i18n/textos/fichas.ts");
 const dict = { ...fivem, ...textosFichas, ...servicios };
-const en = (t) => dict[t]?.en ?? t;
+// textos cortos que la web no tiene en sus diccionarios
+const extraEn = { "con mochila": "with backpack", tiendas: "shops", tatuajes: "tattoos", propio: "built in" };
+const en = (t) => dict[t]?.en ?? extraEn[t] ?? t;
 
 // Ficha de venta de los disponibles: título, precio y versión (sin importar el .ts, que
 // depende de otros sin extensión)
@@ -25,8 +27,18 @@ const fichas = { policia: "policia.ts", "sistema-bandas": "bandas.ts", "menu-han
 function ficha(id) {
   if (!fichas[id]) return {};
   const s = fs.readFileSync(path.join(WEB, "src/data", fichas[id]), "utf8");
-  const campo = (k) => s.match(new RegExp(`\\n  ${k}:\\s*"?([^",\\n]+)"?,`))?.[1];
+  // entre comillas puede llevar comas («Ropa, barbería y tatuajes»)
+  const campo = (k) => {
+    const m = s.match(new RegExp(`\\n  ${k}:\\s*(?:"([^"\\n]+)"|([^,\\n]+)),`));
+    return m?.[1] ?? m?.[2];
+  };
   return { titulo: campo("titulo"), precio: Number(campo("precio")), precioAntes: Number(campo("precioAntes")), version: campo("version") };
+}
+
+function capturas(s) {
+  const dir = path.join(WEB, "public/fivem", s.id, "media");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => /\.(webp|png|jpe?g)$/i.test(f) && `/fivem/${s.id}/media/${f}` !== s.portada).map((f) => `${SITE}/fivem/${s.id}/media/${f}`);
 }
 
 const lista = scriptsFivem.map((s) => {
@@ -48,6 +60,9 @@ const lista = scriptsFivem.map((s) => {
     precio: f.precio || null,
     precioAntes: f.precioAntes || null,
     version: f.version ?? "",
+    datos: (s.datos ?? []).map((d) => ({ v: d.v, l: d.l, lEn: en(d.l) })),
+    // capturas de su carpeta de la web (las que no son la portada), para anuncios y tienda
+    capturas: capturas(s),
     portada: SITE + portadaDe(s),
     link: `${SITE}/servicios/fivem/${s.id}/`,
   };

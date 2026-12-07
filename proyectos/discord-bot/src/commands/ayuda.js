@@ -2,6 +2,7 @@ import { EmbedBuilder, MessageFlags, PermissionsBitField, SlashCommandBuilder } 
 import config, { de } from "../config.js";
 import { extra, tieneComando } from "../servidores.js";
 import { box, etiqueta, h1, v2Ephemeral } from "../lib/ui.js";
+import { enIngles, esIngles } from "../lib/idioma-cmd.js";
 
 /** ¿Puede este miembro usar el comando? (permisos por defecto del comando) */
 const puede = (interaction, data) => {
@@ -10,7 +11,7 @@ const puede = (interaction, data) => {
 };
 
 export default {
-  data: new SlashCommandBuilder().setName("ayuda").setDescription("Lista de comandos disponibles"),
+  data: enIngles(new SlashCommandBuilder().setName("ayuda").setDescription("Lista de comandos disponibles"), "help", "List of available commands"),
 
   async execute(interaction) {
     const todos = [...interaction.client.commands.values()];
@@ -41,11 +42,18 @@ export default {
     // solo muestra los comandos que el usuario puede usar
     const visible = todos.filter(({ data, soloExtra, soloStaff }) => !soloExtra && !soloStaff && puede(interaction, data));
 
+    const en = esIngles(interaction);
+    const nombre = (d) => (en && d.name_localizations?.["en-US"]) || d.name;
+    const desc = (d) => (en && d.description_localizations?.["en-US"]) || d.description;
     const embed = new EmbedBuilder()
       .setColor(config.colors.primary)
-      .setTitle("📖 COMANDOS")
-      .setDescription(visible.map(({ data }) => `**\`/${data.name}\`** — ${data.description}`).join("\n"))
-      .setFooter({ text: "Además: tickets, auto-roles, automod, niveles, avisos de redes y mensajes programados." });
+      .setTitle(en ? "📖 COMMANDS" : "📖 COMANDOS")
+      .setDescription(visible.map(({ data }) => `**\`/${nombre(data)}\`** — ${desc(data)}`).join("\n"))
+      .setFooter({
+        text: en
+          ? "Also: tickets, self-roles, automod, levels, social feeds and scheduled messages."
+          : "Además: tickets, auto-roles, automod, niveles, avisos de redes y mensajes programados.",
+      });
 
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   },

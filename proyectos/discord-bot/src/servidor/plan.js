@@ -121,7 +121,6 @@ export const roles = [
   { key: "ping_web", name: "🌐 NOVEDADES WEB", label: "Novedades de webs", group: "avisos", emoji: "🌐", desc: "Páginas web nuevas y cambios", en: { label: "Website updates", desc: "New websites and changes" } },
   { key: "ping_apps", name: "🧩 NOVEDADES APPS", label: "Novedades de apps web", group: "avisos", emoji: "🧩", desc: "Aplicaciones web nuevas y cambios", en: { label: "Web app updates", desc: "New web apps and changes" } },
   { key: "ping_bots", name: "🤖 NOVEDADES BOTS", label: "Novedades de bots", group: "avisos", emoji: "🤖", desc: "Bots de Discord nuevos y cambios", en: { label: "Bot updates", desc: "New Discord bots and changes" } },
-  { key: "ping_videos", name: "🎬 VÍDEOS Y DIRECTOS", label: "Vídeos y directos", group: "avisos", emoji: "🎬", desc: "Vídeos nuevos y directos", en: { label: "Videos and streams", desc: "New videos and live streams" } },
   { key: "ping_eventos", name: "📅 EVENTOS Y SORTEOS", label: "Eventos y sorteos", group: "avisos", emoji: "📅", desc: "Eventos, sorteos y encuestas", en: { label: "Events and giveaways", desc: "Events, giveaways and polls" } },
 
   sep("sep_intereses", "INTERESES"),
@@ -260,7 +259,6 @@ export const categories = [
     access: "lectura",
     channels: [
       { key: "instagram", name: "📸・instagram", topic: "Instagram de antonioooj.dev: webs, scripts y diseño en imágenes." },
-      { key: "tiktok", name: "🎵・tiktok", topic: "TikTok de antonioooj.dev: clips cortos de webs, scripts y bots." },
       { key: "github", name: "💻・github", topic: "GitHub de antonioooj.dev: repositorios nuevos y versiones publicadas." },
     ],
   },
@@ -271,7 +269,8 @@ export const categories = [
     name: "SERVICIOS",
     access: "lectura",
     channels: [
-      { key: "servicios", name: "💼・servicios", topic: "Webs, apps, scripts de FiveM y bots a medida." },
+      { key: "servicios", name: "💼・servicios", topic: "Webs, apps, scripts de FiveM, bots y mantenimiento: qué hago, precios y cómo pedirlo." },
+      { key: "tienda", name: "🛒・tienda", topic: "Los scripts de FiveM a la venta: precio, versión y botón para comprarlos en la web." },
       { key: "abrir_ticket", name: "🎫・soporte", topic: "Abre un ticket privado con el equipo." },
     ],
   },
@@ -358,7 +357,6 @@ export const categories = [
     access: "lectura",
     channels: [
       { key: "en_instagram", name: "📸・instagram", topic: "antonioooj.dev on Instagram: websites, scripts and design in pictures." },
-      { key: "en_tiktok", name: "🎵・tiktok", topic: "antonioooj.dev on TikTok: short clips of websites, scripts and bots." },
       { key: "en_github", name: "💻・github", topic: "antonioooj.dev on GitHub: new repositories and releases." },
     ],
   },
@@ -368,7 +366,8 @@ export const categories = [
     lang: "en",
     access: "lectura",
     channels: [
-      { key: "en_servicios", name: "💼・services", topic: "Custom websites, web apps, FiveM scripts and bots." },
+      { key: "en_servicios", name: "💼・services", topic: "Websites, web apps, FiveM scripts, bots and maintenance: what I do, prices and how to order." },
+      { key: "en_tienda", name: "🛒・store", topic: "The FiveM scripts for sale: price, version and a button to buy them on the website." },
       { key: "en_abrir_ticket", name: "🎫・support", topic: "Open a private ticket with the team." },
     ],
   },
@@ -397,15 +396,14 @@ export const socials = {
     { label: "Web", emoji: "🌐", url: SITE },
     { label: "YouTube", emoji: "🎬", url: "https://www.youtube.com/@antonioooj_dev" },
     { label: "Instagram", emoji: "📸", url: "https://instagram.com/antonioooj.dev" },
-    { label: "GitHub", emoji: "💻", url: "https://github.com/antonioooj" },
-    { label: "LinkedIn", emoji: "💼", url: "https://www.linkedin.com/in/antonioooj" },
+    { label: "GitHub", emoji: "💻", url: "https://github.com/antoniooojdev-dev" },
   ],
   feeds: [
     {
       key: "github",
       name: "GitHub",
       emoji: "💻",
-      url: "https://github.com/antonioooj.atom",
+      url: "https://github.com/antoniooojdev-dev.atom",
       channel: "github",
       // solo lo importante (repos nuevos y releases): el canal es novedades, sin pushes
       include: /(created a repository|released|published)/i,
@@ -417,15 +415,13 @@ export const socials = {
       // canal @antonioooj_dev (se puede cambiar con YOUTUBE_FEED en .env)
       url: process.env.YOUTUBE_FEED || "https://www.youtube.com/feeds/videos.xml?channel_id=UCHjQUn1elIj-QlJkvYov_yA",
       channel: "novedades",
-      ping: "ping_videos",
       video: true, // enlace suelto para que Discord muestre el reproductor
       backfill: 5, // al estrenar el canal, publica los 5 últimos vídeos (sin mencionar)
     },
     { key: "instagram", name: "Instagram", emoji: "📸", url: process.env.INSTAGRAM_FEED || "", channel: "instagram" },
-    { key: "tiktok", name: "TikTok", emoji: "🎵", url: process.env.TIKTOK_FEED || "", channel: "tiktok", ping: "ping_videos", video: true },
   ],
   // Directos de Twitch: TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET y TWITCH_USER en .env
-  twitch: { channel: "novedades", ping: "ping_videos" },
+  twitch: { channel: "novedades" },
 };
 
 // ── Tipos de ticket ──────────────────────────────────────────

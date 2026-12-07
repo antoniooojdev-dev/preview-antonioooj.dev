@@ -25,12 +25,37 @@
     "precio": 30,
     "precioAntes": 45,
     "version": "2.2.0",
+    "datos": [
+      {
+        "v": "1-5",
+        "l": "accesos rápidos",
+        "lEn": "hotkeys"
+      },
+      {
+        "v": "+10 kg",
+        "l": "con mochila",
+        "lEn": "with backpack"
+      }
+    ],
+    "capturas": [
+      "https://antonioooj.dev/fivem/inventario/media/accesos_rapidos.webp",
+      "https://antonioooj.dev/fivem/inventario/media/admin_items.webp",
+      "https://antonioooj.dev/fivem/inventario/media/admin_items_ficha.webp",
+      "https://antonioooj.dev/fivem/inventario/media/casillas.webp",
+      "https://antonioooj.dev/fivem/inventario/media/crear_objeto.webp",
+      "https://antonioooj.dev/fivem/inventario/media/documentos.webp",
+      "https://antonioooj.dev/fivem/inventario/media/inventario_juego.webp",
+      "https://antonioooj.dev/fivem/inventario/media/suelo.webp",
+      "https://antonioooj.dev/fivem/inventario/media/vehiculo.webp",
+      "https://antonioooj.dev/fivem/inventario/media/vestimenta.webp",
+      "https://antonioooj.dev/fivem/inventario/media/vestimenta_juego.webp"
+    ],
     "portada": "https://antonioooj.dev/fivem/inventario/media/inventario_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/inventario/"
   },
   {
     "id": "ropa-barberia-tatuajes",
-    "nombre": "Ropa",
+    "nombre": "Ropa, barbería y tatuajes",
     "nombreEn": "Clothing, barber and tattoos",
     "estado": "disponible",
     "categoria": "Comercio",
@@ -56,6 +81,25 @@
     "precio": 20,
     "precioAntes": 30,
     "version": "1.0.0",
+    "datos": [
+      {
+        "v": "30",
+        "l": "tiendas",
+        "lEn": "shops"
+      },
+      {
+        "v": "743",
+        "l": "tatuajes",
+        "lEn": "tattoos"
+      }
+    ],
+    "capturas": [
+      "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/barberia.webp",
+      "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/conjuntos.webp",
+      "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/ropa_barberia.webp",
+      "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/tatuajes.webp",
+      "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/tienda_ropa.webp"
+    ],
     "portada": "https://antonioooj.dev/fivem/ropa-barberia-tatuajes/media/ropa_barberia_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/ropa-barberia-tatuajes/"
   },
@@ -87,6 +131,38 @@
     "precio": 40,
     "precioAntes": 60,
     "version": "1.0.0",
+    "datos": [
+      {
+        "v": "5",
+        "l": "módulos",
+        "lEn": "modules"
+      },
+      {
+        "v": "9",
+        "l": "apartados",
+        "lEn": "sections"
+      }
+    ],
+    "capturas": [
+      "https://antonioooj.dev/fivem/sistema-bandas/media/almacen.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/atraco.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/chat.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/colocar.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/crew.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/graffiti.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/hackeo.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/inicio.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/items.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/llamada.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/llegada.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/mision.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/portada.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/tablet_bandas.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/taquilla.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/territorios.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/tiroteo.webp",
+      "https://antonioooj.dev/fivem/sistema-bandas/media/vehiculos.webp"
+    ],
     "portada": "https://antonioooj.dev/fivem/sistema-bandas/media/tablet_bandas_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/sistema-bandas/"
   },
@@ -118,6 +194,24 @@
     "precio": 15,
     "precioAntes": 25,
     "version": "2.0.0",
+    "datos": [
+      {
+        "v": "63",
+        "l": "valores",
+        "lEn": "values"
+      },
+      {
+        "v": "0",
+        "l": "reinicios",
+        "lEn": "restarts"
+      }
+    ],
+    "capturas": [
+      "https://antonioooj.dev/fivem/menu-handling/media/admincar-03.webp",
+      "https://antonioooj.dev/fivem/menu-handling/media/menu_handling.webp",
+      "https://antonioooj.dev/fivem/menu-handling/media/menu_handling_avanzado_calle.webp",
+      "https://antonioooj.dev/fivem/menu-handling/media/menu_handling_zentorno.webp"
+    ],
     "portada": "https://antonioooj.dev/fivem/menu-handling/media/menu_handling_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/menu-handling/"
   },
@@ -149,6 +243,27 @@
     "precio": 40,
     "precioAntes": 60,
     "version": "2.0.4",
+    "datos": [
+      {
+        "v": "MDT",
+        "l": "propio",
+        "lEn": "built in"
+      }
+    ],
+    "capturas": [
+      "https://antonioooj.dev/fivem/policia/media/fivem_calle_control.webp",
+      "https://antonioooj.dev/fivem/policia/media/fivem_recepcion_comisaria.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-defcon.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-fines.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-home.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-licenses.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-notifs.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-poster.webp",
+      "https://antonioooj.dev/fivem/policia/media/sapd-stations.webp",
+      "https://antonioooj.dev/fivem/policia/media/tablet_app_sapd.webp",
+      "https://antonioooj.dev/fivem/policia/media/tablet_sapd.webp",
+      "https://antonioooj.dev/fivem/policia/media/tablet_sapd_radio.webp"
+    ],
     "portada": "https://antonioooj.dev/fivem/policia/media/tablet_sapd_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/policia/"
   },
@@ -178,6 +293,14 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "datos": [
+      {
+        "v": "0",
+        "l": "comandos que memorizar",
+        "lEn": "commands to memorise"
+      }
+    ],
+    "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/panel-admin/"
   },
@@ -209,6 +332,14 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "datos": [
+      {
+        "v": "3",
+        "l": "scripts en uno",
+        "lEn": "scripts in one"
+      }
+    ],
+    "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/pack-hud/"
   },
@@ -240,6 +371,14 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "datos": [
+      {
+        "v": "2",
+        "l": "scripts en uno",
+        "lEn": "scripts in one"
+      }
+    ],
+    "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/pack-chat/"
   },
@@ -271,6 +410,14 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "datos": [
+      {
+        "v": "100%",
+        "l": "personalizable",
+        "lEn": "customisable"
+      }
+    ],
+    "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/loadingscreen/"
   },
@@ -302,6 +449,14 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "datos": [
+      {
+        "v": "ESC",
+        "l": "con tu diseño",
+        "lEn": "with your design"
+      }
+    ],
+    "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/pausemenu/"
   },
@@ -333,6 +488,14 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "datos": [
+      {
+        "v": "3",
+        "l": "tipos de boleto",
+        "lEn": "ticket types"
+      }
+    ],
+    "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/rascas/"
   }

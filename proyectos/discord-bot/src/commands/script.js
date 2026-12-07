@@ -1,66 +1,84 @@
-// /script [nombre]: ficha de un script de FiveM de la tienda (o el catálogo si no se elige ninguno).
-// Los datos salen de src/servidor/scripts.js.
+// /script [nombre]: ficha de un script de FiveM a la venta (o el catálogo si no se elige ninguno).
+// Los datos salen de la web (src/servidor/scripts-web.json: npm run scripts-web), los mismos que
+// el foro 🎮・scripts-fivem y el canal 🛒・tienda. En inglés en los canales en inglés.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { box, etiqueta, gallery, h1, h3, linkBtn, row, v2 } from "../lib/ui.js";
-import { SITE } from "../servidor/plan.js";
-import { FRAMEWORKS, scripts } from "../servidor/scripts.js";
+import config from "../config.js";
+import { aLaVenta, categoriaDe, cifrasDe, clavesDe, docsDe, enDesarrollo, nombreDe, precioDe, resumenDe } from "../lib/catalogo.js";
+import { enIngles, esIngles } from "../lib/idioma-cmd.js";
+import { box, etiqueta, gallery, h1, linkBtn, row, v2 } from "../lib/ui.js";
+import { emojis as E, SITE } from "../servidor/plan.js";
 
-const euros = (n) => `${n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-const precio = (s) => (s.precioAntes ? `~~${euros(s.precioAntes)}~~  **${euros(s.precio)}**` : `**${euros(s.precio)}**`);
-const n2 = (i) => String(i + 1).padStart(2, "0");
-const ficha = (s) => `${SITE}/servicios/fivem/${s.id}`;
+const tienda = (en) => config.ids.channels?.[en ? "en_tienda" : "tienda"];
 
-function fichaScript(s) {
+function ficha(s, en) {
+  const cifras = cifrasDe(s, en);
   return v2(
     box([
       gallery(s.portada),
-      etiqueta(`${s.emoji} Script de FiveM`, `\`v${s.version}\``),
-      h1(s.nombre),
-      `*${s.lema}*`,
+      etiqueta(`${E.scriptsFivem} ${en ? "FiveM script" : "Script de FiveM"}`, `\`v${s.version}\``, categoriaDe(s, en)),
+      h1(nombreDe(s, en)),
+      resumenDe(s, en),
+      clavesDe(s, en).map((c) => `- ${c}`).join("\n"),
+      cifras && "---",
+      cifras,
       "---",
-      s.resumen,
-      s.claves.map((c, i) => `**\`${n2(i)}\`**  ${c}`).join("\n"),
-      "---",
-      s.cifras.map(([v, l]) => `**${v}** ${l}`).join("  ·  "),
-      "---",
-      [`**PRECIO** · ${precio(s)}  ·  *pago único*`, `**FRAMEWORKS** · ${FRAMEWORKS.join(" · ")}`].join("\n"),
-      `-# Recurso \`${s.recurso}\`  ·  licencia en tu cuenta de Cfx.re`,
+      [
+        `**${en ? "PRICE" : "PRECIO"}** · ${precioDe(s)}  ·  *${en ? "one-time payment" : "pago único"}*`,
+        `**FRAMEWORKS** · ${s.frameworks.join("  ·  ")}`,
+        `**${en ? "RESOURCE" : "RECURSO"}** · \`${s.recurso}\``,
+      ].join("\n"),
     ]),
-    row(linkBtn("Ver ficha", ficha(s), "🛒"), linkBtn("Documentación", `${SITE}/documentacion#${s.id}`, "📖")),
+    row(linkBtn(en ? "Buy on the website" : "Comprar en la web", s.link, "🛒"), linkBtn(en ? "Docs" : "Documentación", docsDe(s), "📘")),
   );
 }
 
-function catalogo() {
+function catalogo(en) {
+  const venta = aLaVenta();
+  const pronto = enDesarrollo();
+  const canal = tienda(en);
   return v2(
     box([
-      h1("Scripts de FiveM"),
-      `Para ${FRAMEWORKS.join(", ")}. **Pago único** y configuración abierta.`,
+      etiqueta(`${E.scriptsFivem} ${en ? "FiveM scripts" : "Scripts de FiveM"}`, `**${venta.length}** ${en ? "for sale" : "a la venta"}`),
+      h1(en ? "Catalogue" : "Catálogo"),
+      en ? "**One-time payment**, own interface and open configuration." : "**Pago único**, interfaz propia y configuración abierta.",
       "---",
-      scripts.map((s) => `${h3(s.nombre, s.emoji)}\n*${s.lema}*\n${precio(s)}  ·  \`v${s.version}\``).join("\n\n"),
+      venta
+        .map((s) => `**${nombreDe(s, en).toLocaleUpperCase(en ? "en-GB" : "es-ES")}**  ·  \`v${s.version}\`\n${precioDe(s)}  ·  ${s.frameworks.join(" · ")}`)
+        .join("\n\n"),
+      pronto.length ? "---" : null,
+      pronto.length ? `🔜 **${en ? "COMING SOON" : "PRÓXIMAMENTE"}** · ${pronto.map((s) => nombreDe(s, en)).join("  ·  ")}` : null,
       "---",
-      "-# `/script` con un nombre muestra su ficha completa",
+      `-# ${en ? "`/script` with a name shows its full sheet" : "`/script` con un nombre muestra su ficha completa"}${canal ? `  ·  ${en ? "all of them in" : "todos en"} <#${canal}>` : ""}`,
     ]),
-    row(linkBtn("Ver todos en la web", `${SITE}/servicios/fivem`, "🛒"), linkBtn("Documentación", `${SITE}/documentacion`, "📖")),
+    row(linkBtn(en ? "See them on the website" : "Ver en la web", `${SITE}/servicios/fivem/`, "🛒"), linkBtn(en ? "Docs" : "Documentación", `${SITE}/documentacion/`, "📘")),
   );
 }
 
 export default {
-  data: new SlashCommandBuilder()
-    .setName("script")
-    .setDescription("Ficha de un script de FiveM de la tienda: qué incluye, precio y enlaces")
-    .addStringOption((o) =>
-      o
-        .setName("nombre")
-        .setDescription("El script (sin elegir ninguno, sale el catálogo)")
-        .setRequired(false)
-        .addChoices(...scripts.map((s) => ({ name: s.nombre, value: s.id }))),
-    ),
+  data: enIngles(
+    new SlashCommandBuilder()
+      .setName("script")
+      .setDescription("Ficha de un script de FiveM a la venta: qué incluye, precio y enlaces")
+      .addStringOption((o) =>
+        enIngles(
+          o
+            .setName("nombre")
+            .setDescription("El script (sin elegir ninguno, sale el catálogo)")
+            .setRequired(false)
+            .addChoices(...aLaVenta().map((s) => ({ name: s.nombre, name_localizations: { "en-US": s.nombreEn, "en-GB": s.nombreEn }, value: s.id }))),
+          "name",
+          "The script (leave it empty for the whole catalogue)",
+        ),
+      ),
+    "script",
+    "A FiveM script for sale: what it includes, price and links",
+  ),
 
   async execute(interaction) {
-    const id = interaction.options.getString("nombre");
-    const s = scripts.find((x) => x.id === id);
+    const en = esIngles(interaction);
+    const s = aLaVenta().find((x) => x.id === interaction.options.getString("nombre"));
     // solo lo ve quien usa el comando
-    await interaction.reply({ ...(s ? fichaScript(s) : catalogo()), allowedMentions: { parse: [] }, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+    await interaction.reply({ ...(s ? ficha(s, en) : catalogo(en)), allowedMentions: { parse: [] }, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
   },
 };

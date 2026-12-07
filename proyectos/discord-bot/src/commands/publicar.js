@@ -19,17 +19,17 @@ import { db } from "../lib/store.js";
 import { fail, ok } from "../lib/embeds.js";
 import { box, etiqueta, gallery, h1, linkBtn, row, v2 } from "../lib/ui.js";
 import { postTypes, projectCategories } from "../servidor/plan.js";
-import { scripts } from "../servidor/scripts.js";
+import { SCRIPTS as scripts } from "../lib/catalogo.js";
 
 const pending = new Map(); // userId → datos del comando
 
 const euros = (n) => `${Number(n).toLocaleString("es-ES", { maximumFractionDigits: 2 })} €`;
 const ts = (ms, style) => `<t:${Math.floor(ms / 1000)}:${style}>`;
 
-/** Script (scripts.js) o proyecto (db.projects) elegido en «nombre»; si no, texto libre */
+/** Script (scripts-web.json) o proyecto (db.projects) elegido en «nombre»; si no, texto libre */
 function sujeto(valor) {
   const s = scripts.find((x) => `script:${x.id}` === valor);
-  if (s) return { nombre: s.nombre, emoji: s.emoji, categoria: "fivem", portada: s.portada, precio: s.precio, version: s.version };
+  if (s) return { nombre: s.nombre, emoji: null, categoria: "fivem", portada: s.portada, precio: s.precio, version: s.version ? `v${s.version}` : null };
   const p = db.projects[valor];
   if (p) return { nombre: p.name, emoji: projectCategories[p.category]?.emoji, categoria: p.category, proyecto: p };
   return { nombre: valor };
@@ -39,7 +39,7 @@ function sujeto(valor) {
 const cuerpo = (t) => (t.split("\n").some((l) => /^\s*[+~*!-]\s/.test(l)) ? formatChanges(t) : t);
 
 /** Tarjeta de un idioma */
-function tarjeta(d, lang) {
+export function tarjeta(d, lang) {
   const en = lang === "en";
   const tipo = postTypes[d.tipo];
   const cat = projectCategories[d.categoria];
@@ -101,7 +101,7 @@ export default {
   autocomplete(interaction) {
     const q = interaction.options.getFocused().toLowerCase();
     const opciones = [
-      ...scripts.map((s) => ({ name: `${s.emoji} ${s.nombre} · script`, value: `script:${s.id}` })),
+      ...scripts.map((s) => ({ name: `🎮 ${s.nombre} · script`, value: `script:${s.id}` })),
       ...allProjects().map((p) => ({ name: `${projectCategories[p.category]?.emoji ?? "📂"} ${p.name} · proyecto`, value: p.threadId })),
     ];
     return interaction.respond(opciones.filter((o) => o.name.toLowerCase().includes(q)).slice(0, 25).map((o) => ({ ...o, name: o.name.slice(0, 100) })));

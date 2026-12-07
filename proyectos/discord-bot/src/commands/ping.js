@@ -1,8 +1,9 @@
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
 import { info } from "../lib/embeds.js";
+import { enIngles } from "../lib/idioma-cmd.js";
 
 export default {
-  data: new SlashCommandBuilder().setName("ping").setDescription("Comprueba la latencia del bot"),
+  data: enIngles(new SlashCommandBuilder().setName("ping").setDescription("Comprueba la latencia del bot"), "ping", "Checks the bot latency"),
 
   async execute(interaction) {
     const sent = Date.now();

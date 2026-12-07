@@ -35,7 +35,7 @@ const config = {
   },
 
   channels: {
-    welcome: ch("general"), // mensaje de bienvenida (sin canal propio: servidor minimalista)
+    welcome: "", // sin mensaje de bienvenida (quitado el 07-12; antes ch("general"))
     // registros: en el servidor de registros (plan.js → registros), no en el principal
     logs: reg("logs"), // verificaciones y lo que no tenga destino propio
     modLogs: reg("modLogs"), // advertencias, limpiar, automod del bot

@@ -33,7 +33,12 @@ try {
   for (const guildId of ids) {
     const s = extra(guildId);
     if (!s) continue;
-    const lista = modules.filter((c) => s.comandos?.includes(c.data.name)).map((c) => c.data.toJSON());
+    // sin los nombres en inglés del servidor principal: cada servidor extra tiene su propio idioma
+    const sinIngles = (o) => {
+      const { name_localizations, description_localizations, ...resto } = o;
+      return { ...resto, ...(resto.options && { options: resto.options.map(sinIngles) }), ...(resto.choices && { choices: resto.choices.map(sinIngles) }) };
+    };
+    const lista = modules.filter((c) => s.comandos?.includes(c.data.name)).map((c) => sinIngles(c.data.toJSON()));
     const hechos = await rest.put(Routes.applicationGuildCommands(CLIENT_ID, guildId), { body: lista }).catch((err) => {
       log.warn(`No se pudieron registrar en ${s.nombre ?? guildId} (¿aún sin el bot?): ${err.message}`);
       return null;
