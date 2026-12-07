@@ -105,8 +105,8 @@ export function projectCard(p, lang = "es") {
         .join("\n"),
       "---",
       en
-        ? `-# **Changes** are posted in this thread, below the sheet${rol ? `  ·  pings with ${rol}` : ""}`
-        : `-# Los **cambios** se publican en este post, debajo de la ficha${rol ? `  ·  avisos con ${rol}` : ""}`,
+        ? `-# **Changes** are posted in this thread, below the sheet`
+        : `-# Los **cambios** se publican en este post, debajo de la ficha`,
     ]),
     row(buttons),
   );
@@ -139,11 +139,11 @@ function scriptCard(p, { en, cat, st, last, rol }) {
   ].filter(Boolean);
   const pie = enVenta
     ? en
-      ? `-# **Updates** to the script are posted in this thread${rol ? `  ·  pings with ${rol}` : ""}`
-      : `-# Las **actualizaciones** del script se publican en este post${rol ? `  ·  avisos con ${rol}` : ""}`
+      ? `-# **Updates** to the script are posted in this thread`
+      : `-# Las **actualizaciones** del script se publican en este post`
     : en
-      ? `-# We'll announce it here when it's out${rol ? `  ·  pings with ${rol}` : ""}`
-      : `-# Avisaremos aquí cuando salga${rol ? `  ·  avisos con ${rol}` : ""}`;
+      ? `-# We'll announce it here when it's out`
+      : `-# Avisaremos aquí cuando salga`;
 
   return v2(
     box([
