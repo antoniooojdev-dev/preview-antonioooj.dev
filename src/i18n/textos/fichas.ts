@@ -547,6 +547,7 @@ export const fichas: Record<string, Trad> = {
   // ── reproductor de vídeo (src/scripts/reproductor.ts) ──
   "Reproductor de vídeo": { en: "Video player", pt: "Player de vídeo" },
   Calidad: { en: "Quality", pt: "Qualidade" },
+  Velocidad: { en: "Speed", pt: "Velocidade" },
   Normal: { en: "Normal", pt: "Normal" },
   "Imagen en imagen": { en: "Picture-in-picture", pt: "Picture-in-picture" },
   "Barra de progreso": { en: "Seek bar", pt: "Barra de progresso" },
