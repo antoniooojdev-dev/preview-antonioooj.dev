@@ -1,12 +1,13 @@
 // Página /documentacion (enlace en el pie, en «Legal»): la guía común de instalación y la
 // documentación de cada script de la tienda. La de cada script sale de su ficha (docs de
-// policia.ts, bandas.ts, handling.ts, ropa.ts), así que se cambia en un solo sitio.
+// policia.ts, bandas.ts, handling.ts, ropa.ts, inventario.ts), así que se cambia en un solo sitio.
 // Para añadir un script: que esté «disponible» en scripts-fivem.ts y meterlo en `fichasDocs`.
 import type { DocSeccion, Ficha } from "./fichas";
 import { policia } from "./policia";
 import { bandas } from "./bandas";
 import { handling } from "./handling";
 import { ropa } from "./ropa";
+import { inventario } from "./inventario";
 
 /** id del catálogo (scripts-fivem.ts) → su ficha */
 export const fichasDocs: Record<string, Ficha> = {
@@ -14,6 +15,7 @@ export const fichasDocs: Record<string, Ficha> = {
   "sistema-bandas": bandas,
   "menu-handling": handling,
   "ropa-barberia-tatuajes": ropa,
+  inventario,
 };
 
 export const guiaGeneral: DocSeccion[] = [

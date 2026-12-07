@@ -44,6 +44,24 @@ export const portadaDe = (s: ScriptFivem) => s.portada ?? (s.estado === "desarro
 
 export const scriptsFivem: ScriptFivem[] = [
   {
+    id: "inventario",
+    nombre: "Inventario",
+    recurso: "antoniooojdev_inventory",
+    icono: "bag",
+    categoria: "Interfaz",
+    estado: "disponible",
+    nuevo: true,
+    resumen: "Interfaz propia para ox_inventory: casillas, accesos rápidos del 1 al 5, ropa, mochila y chaleco puestos, objetos que se lanzan al suelo y un panel para crear objetos.",
+    claves: ["Casillas con arrastrar y soltar", "Ropa, mochila y chaleco puestos", "Crear objetos sin reiniciar"],
+    frameworks: ["Qbox"],
+    portada: "/fivem/inventario/media/inventario_promo.webp",
+    pila: "/fivem/inventario/media/casillas.webp",
+    datos: [
+      { v: "1-5", l: "accesos rápidos" },
+      { v: "+10 kg", l: "con mochila" },
+    ],
+  },
+  {
     id: "ropa-barberia-tatuajes",
     nombre: "Ropa, barbería y tatuajes",
     recurso: "antoniooojdev_clothing",
@@ -109,18 +127,6 @@ export const scriptsFivem: ScriptFivem[] = [
     portada: "/fivem/policia/media/tablet_sapd_promo.webp",
     pila: "/fivem/policia/media/tablet_sapd.webp",
     datos: [{ v: "MDT", l: "propio" }],
-  },
-  {
-    id: "inventario",
-    nombre: "Inventario",
-    recurso: "antoniooojdev_inventory",
-    icono: "bag",
-    categoria: "Comercio",
-    estado: "desarrollo",
-    resumen: "Inventario por casillas con accesos rápidos, mochila, chaleco y objetos tirados en el suelo.",
-    claves: ["Casillas con arrastrar y soltar", "Accesos rápidos del 1 al 5", "Mochila y chaleco antibalas"],
-    frameworks: ["ESX Legacy"],
-    datos: [{ v: "1-5", l: "accesos rápidos" }],
   },
   {
     id: "panel-admin",

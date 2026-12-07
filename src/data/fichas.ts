@@ -1,5 +1,6 @@
 // Tipos de las fichas de venta de scripts FiveM (FichaScript.astro).
-// Datos de cada una: src/data/policia.ts, src/data/bandas.ts, src/data/handling.ts, src/data/ropa.ts.
+// Datos de cada una: src/data/policia.ts, src/data/bandas.ts, src/data/handling.ts, src/data/ropa.ts,
+// src/data/inventario.ts.
 
 export interface FichaModulo {
   id: string;
