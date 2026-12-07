@@ -550,7 +550,7 @@ const GUIAS_FORO = {
       intro: "Un sitio para **dudas de código**: webs, JavaScript, Python, PHP, FiveM/Lua y bases de datos.",
       pasos: [
         "**Un post por duda**, con un título claro · *«Error al guardar el inventario en Qbox»*",
-        "Pega el **código** entre \`\`\` y el **error completo** (F8, consola del servidor o del navegador)",
+        "Pega el **código** en un bloque de código y el **error completo** (F8, consola del servidor o del navegador)",
         "Cuenta **qué esperabas**, **qué pasa** y **qué has probado** ya",
         "Ponle su **etiqueta** (Web, JavaScript, Python, PHP, FiveM / Lua, Bases de datos)",
         "Cuando se resuelva, márcalo con **Resuelto** para que sirva a otros",
@@ -562,7 +562,7 @@ const GUIAS_FORO = {
       intro: "A place for **code questions**: websites, JavaScript, Python, PHP, FiveM/Lua and databases.",
       pasos: [
         "**One post per question**, with a clear title · *“Error saving the inventory on Qbox”*",
-        "Paste the **code** between \`\`\` and the **full error** (F8, server or browser console)",
+        "Paste the **code** in a code block and the **full error** (F8, server or browser console)",
         "Tell us **what you expected**, **what happens** and **what you already tried**",
         "Add its **tag** (Web, JavaScript, Python, PHP, FiveM / Lua, Databases)",
         "Once it's solved, tag it **Solved** so it helps others",
