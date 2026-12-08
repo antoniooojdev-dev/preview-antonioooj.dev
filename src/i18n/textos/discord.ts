@@ -162,10 +162,18 @@ export const discord: Record<string, Trad> = {
   // ── módulos (cabecera) ──
   "Activa solo": { en: "Turn on only", pt: "Ative só" },
   "lo que necesitas": { en: "what you need", pt: "o que você precisa" },
-  "Todos ya existen y funcionan en producción. Elegimos cuáles se encienden en tu servidor.": {
-    en: "They all already exist and run in production. We choose which ones are switched on for your server.",
-    pt: "Todos já existem e funcionam em produção. Escolhemos quais são ativados no seu servidor.",
+  "Todos ya existen y funcionan en producción. Elige uno y míralo funcionando en un servidor de verdad.": {
+    en: "They all already exist and run in production. Pick one and watch it working on a real server.",
+    pt: "Todos já existem e funcionam em produção. Escolha um e veja funcionando em um servidor de verdade.",
   },
+  // pantalla con el clip de cada módulo
+  "en bucle": { en: "looping", pt: "em loop" },
+  "en grabación": { en: "recording", pt: "gravando" },
+  "Clip en grabación": { en: "Clip being recorded", pt: "Clipe em gravação" },
+  "Muy pronto podrás verlo funcionando aquí.": { en: "Very soon you'll be able to watch it working here.", pt: "Muito em breve você poderá vê-lo funcionando aqui." },
+  "Vídeo del módulo": { en: "Module video", pt: "Vídeo do módulo" },
+  "▶ vídeo": { en: "▶ video", pt: "▶ vídeo" },
+  pronto: { en: "soon", pt: "em breve" },
 
   // ── demos ──
   "No te lo cuento:": { en: "I won't tell you:", pt: "Não vou te contar:" },

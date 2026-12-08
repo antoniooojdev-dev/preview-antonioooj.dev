@@ -6,7 +6,7 @@
 //   1. portada: titular + ventana de Discord con un chat que se va escribiendo solo
 //   2. cinta con los módulos
 //   3. «un bot, tu servidor»: vista previa que cambia de nombre y color
-//   4. módulos: catálogo con filtro por categoría
+//   4. módulos en vídeo: lista con filtro por categoría + pantalla con el clip en bucle del elegido
 //   5. demos: las 5 demos propias + el chat de prueba (DemoDiscord)
 //   6. AJ Bot en producción: cifras, lo que hace en mi servidor y su configuración por servidor
 //   7. precio: primer mes (puesta en marcha con 5 comandos a elegir) y mantenimiento mensual
@@ -16,6 +16,8 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Icono from "@/components/servicios/Icono.astro";
 import DemoDiscord from "@/components/servicios/DemoDiscord.astro";
 import { services, serviceDetails, discordDemos } from "@/data/services";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
 const service = services.find((s) => s.id === "discord")!;
 const detail = serviceDetails.discord;
@@ -34,7 +36,7 @@ const modulos: { id: string; icono: string; t: string; d: string; cat: Cat; cmd?
   { id: "advertencias", icono: "alert", t: "Advertencias", cat: "Moderación", cmd: "/advertir", d: "Historial por miembro y sanción escalonada: aislamiento a las 3 y expulsión a las 5." },
   { id: "limpiar", icono: "trash", t: "Limpieza de mensajes", cat: "Moderación", cmd: "/limpiar", d: "Borrado masivo de mensajes, también solo los de un usuario." },
   { id: "registros", icono: "document", t: "Registros", cat: "Moderación", d: "Entradas y salidas, mensajes borrados, tickets, sanciones y automod, cada cosa en su canal." },
-  { id: "niveles", icono: "trophy", t: "Niveles", cat: "Comunidad", cmd: "/nivel", d: "Experiencia por participar, subida de nivel anunciada, roles de recompensa y ranking del servidor." },
+  { id: "niveles", icono: "trophy", t: "Niveles", cat: "Comunidad", d: "Experiencia por participar, subida de nivel anunciada, roles de recompensa y ranking del servidor." },
   { id: "sorteos", icono: "spark", t: "Sorteos", cat: "Comunidad", cmd: "/sorteo", d: "Con botón para participar y ganadores elegidos con aleatoriedad criptográfica." },
   { id: "encuestas", icono: "chart", t: "Encuestas", cat: "Comunidad", cmd: "/encuesta", d: "Hasta 10 opciones con botones y barras de resultados en vivo." },
   { id: "roles", icono: "layers", t: "Roles por menú", cat: "Comunidad", d: "Cada miembro elige sus avisos e intereses en menús desplegables." },
@@ -47,6 +49,17 @@ const modulos: { id: string; icono: string; t: string; d: string; cat: Cat; cmd?
   { id: "tareas", icono: "check", t: "Tareas y roadmap", cat: "Proyectos", cmd: "/tarea", d: "Cada tarea es un post del foro con su ficha y su estado: pendiente, en progreso o completada." },
   { id: "proyectos", icono: "folder", t: "Proyectos y novedades", cat: "Proyectos", cmd: "/novedad", d: "Ficha de cada proyecto con su historial de cambios, publicada en español y en inglés." },
 ];
+
+// Clip de cada módulo: public/videos/discord/<id>.webm (o .mp4). Basta con dejar el archivo ahí y
+// publicar: si existe se reproduce en bucle y sin sonido; si no, la pantalla dice que está en grabación.
+// Para pasar una grabación a WebM ligero: node tools/fivem-video.mjs grabacion.mp4 public/videos/discord <id>
+const RAIZ_VIDEOS = join(process.cwd(), "public", "videos", "discord");
+const videoDe = (id: string) => {
+  for (const ext of ["webm", "mp4"]) if (existsSync(join(RAIZ_VIDEOS, `${id}.${ext}`))) return `/videos/discord/${id}.${ext}`;
+  return "";
+};
+const conVideo = modulos.map((m) => ({ ...m, video: videoDe(m.id) }));
+const primero = conVideo.find((m) => m.video) ?? conVideo[0];
 
 // Precio del servicio (el mismo que el panel /bot de AJ Bot da por hecho: 5 comandos incluidos)
 const INCLUIDOS = 5;
@@ -241,7 +254,7 @@ const cinta = modulos.map((m) => m.t);
         <div class="dx-head" data-reveal>
           <h2 class="dx-kicker mono">// módulos</h2>
           <p class="dx-title">Activa solo <span>lo que necesitas</span>.</p>
-          <p class="dx-p">Todos ya existen y funcionan en producción. Elegimos cuáles se encienden en tu servidor.</p>
+          <p class="dx-p">Todos ya existen y funcionan en producción. Elige uno y míralo funcionando en un servidor de verdad.</p>
         </div>
         <div class="dx-filtros" role="tablist" aria-label="Categorías" data-filtros>
           <button type="button" role="tab" aria-selected="true" data-cat="*">Todos <b>{modulos.length}</b></button>
@@ -251,19 +264,82 @@ const cinta = modulos.map((m) => m.t);
             </button>
           ))}
         </div>
-        <ul role="list" class="dx-mods" data-mods data-spotlight>
-          {modulos.map((m, i) => (
-            <li class="dx-mod" data-cat={m.cat} data-reveal style={`--i:${i % 4}`}>
-              <span class="dx-mod__ico"><Icono nombre={m.icono} size={20} /></span>
-              <strong>{m.t}</strong>
-              <p>{m.d}</p>
+        <div class="dx-vid" data-vid>
+          <!-- pantalla: el clip del módulo elegido -->
+          <div class="dx-vid__lado" data-reveal>
+            <div class="dx-vid__marco ink">
+              <div class="dx-vid__bar mono">
+                <span class="dx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="dx-vid__ruta"># <b data-vid-canal>{primero.id}</b></span>
+                <span class="dx-vid__tag" data-vid-tag data-on={primero.video ? "1" : "0"}>
+                  <i aria-hidden="true"></i>
+                  <span data-vid-tag-txt>{primero.video ? "en bucle" : "en grabación"}</span>
+                </span>
+              </div>
+              <div class="dx-vid__lienzo" data-vid-lienzo data-on={primero.video ? "1" : "0"}>
+                <video
+                  class="dx-vid__video"
+                  data-vid-video
+                  src={primero.video || undefined}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  aria-label="Vídeo del módulo"
+                ></video>
+                <div class="dx-vid__falta" data-vid-falta>
+                  <span class="dx-vid__falta-ico" data-vid-ico aria-hidden="true"><Icono nombre={primero.icono} size={30} /></span>
+                  <strong>Clip en grabación</strong>
+                  <span class="dx-vid__falta-sub">Muy pronto podrás verlo funcionando aquí.</span>
+                  <span class="dx-vid__input mono" aria-hidden="true">
+                    <span class="dx-vid__mas">+</span>
+                    <code data-vid-escribe>{primero.cmd ?? ""}</code><i class="dx-vid__caret"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="dx-vid__info" aria-live="polite">
+              <span class="dx-mod__ico" data-vid-ico2 aria-hidden="true"><Icono nombre={primero.icono} size={20} /></span>
+              <div>
+                <strong data-vid-t>{primero.t}</strong>
+                <p data-vid-d>{primero.d}</p>
+              </div>
               <span class="dx-mod__pie">
-                {m.cmd ? <code>{m.cmd}</code> : <span class="dx-mod__auto mono">⚡ automático</span>}
-                <span class="dx-mod__cat mono">{m.cat}</span>
+                <code data-vid-cmd hidden={!primero.cmd}>{primero.cmd ?? ""}</code>
+                <span class="dx-mod__auto mono" data-vid-auto hidden={!!primero.cmd}>⚡ automático</span>
+                <span class="dx-mod__cat mono" data-vid-cat>{primero.cat}</span>
               </span>
-            </li>
-          ))}
-        </ul>
+            </div>
+          </div>
+
+          <!-- lista de módulos -->
+          <ul role="list" class="dx-vlist" data-mods data-spotlight>
+            {conVideo.map((m) => (
+              <li data-cat={m.cat}>
+                <button
+                  type="button"
+                  class="dx-vitem"
+                  aria-pressed={m.id === primero.id ? "true" : "false"}
+                  data-id={m.id}
+                  data-video={m.video}
+                  data-cmd={m.cmd ?? ""}
+                  data-t={m.t}
+                  data-d={m.d}
+                  data-cat={m.cat}
+                >
+                  <span class="dx-vitem__ico"><Icono nombre={m.icono} size={18} /></span>
+                  <span class="dx-vitem__txt">
+                    <strong>{m.t}</strong>
+                    {m.cmd ? <code>{m.cmd}</code> : <span class="dx-vitem__auto mono">⚡ automático</span>}
+                  </span>
+                  <span class="dx-vitem__estado mono" data-on={m.video ? "1" : "0"}>
+                    {m.video ? <>▶ vídeo</> : <>pronto</>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <!-- 5. demos -->
@@ -508,7 +584,7 @@ const cinta = modulos.map((m) => m.t);
     }
     // la barra de escribir va cambiando de comando
     if (typing && !reducido) {
-      const cmds = ["/sorteo", "/encuesta", "/nivel", "/ticket", "/recordatorio 2h"];
+      const cmds = ["/sorteo", "/encuesta", "/advertir", "/limpiar 20", "/recordatorio 2h"];
       let c = 0;
       setInterval(() => {
         c = (c + 1) % cmds.length;
@@ -548,12 +624,93 @@ const cinta = modulos.map((m) => m.t);
     if (!b) return;
     filtros.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
     const cat = b.dataset.cat!;
-    mods.forEach((li, i) => {
+    let n = 0;
+    mods.forEach((li) => {
       const ver = cat === "*" || li.dataset.cat === cat;
       li.hidden = !ver;
-      if (ver && !reducido) li.animate([{ opacity: 0, transform: "translateY(10px) scale(0.98)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: (i % 6) * 30, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+      if (ver && !reducido) li.animate([{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 340, delay: n++ * 25, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
     });
+    // si el módulo elegido se ha quedado fuera del filtro, pasa al primero que se vea
+    const actual = document.querySelector<HTMLElement>('.dx-vitem[aria-pressed="true"]');
+    if (actual?.closest("li")?.hidden) {
+      const otro = [...mods].find((li) => !li.hidden)?.querySelector<HTMLButtonElement>(".dx-vitem");
+      if (otro) elegir(otro);
+    }
   });
+
+  // ── módulos en vídeo: al elegir uno, su clip suena en bucle (sin sonido) en la pantalla ──
+  const vid = document.querySelector<HTMLElement>("[data-vid]");
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => vid?.querySelector<T>(s) as T;
+  const video = $<HTMLVideoElement>("[data-vid-video]");
+  const lienzo = $("[data-vid-lienzo]");
+  let enPantalla = false;
+  let escribir = 0;
+
+  // el comando se va escribiendo en la caja de chat del marcador de «en grabación»
+  const teclear = (txt: string) => {
+    const caja = $("[data-vid-escribe]");
+    clearInterval(escribir);
+    if (reducido || !txt) return void (caja.textContent = txt);
+    let i = 0;
+    caja.textContent = "";
+    escribir = window.setInterval(() => {
+      caja.textContent = txt.slice(0, ++i);
+      if (i >= txt.length) clearInterval(escribir);
+    }, 70);
+  };
+
+  const reproducir = () => {
+    if (!video?.getAttribute("src")) return;
+    if (reducido) return void (video.controls = true);
+    if (enPantalla) video.play().catch(() => (video.controls = true));
+    else video.pause();
+  };
+
+  function elegir(b: HTMLButtonElement) {
+    if (!vid) return;
+    vid.querySelectorAll(".dx-vitem").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    const d = b.dataset;
+    const hay = !!d.video;
+    $("[data-vid-canal]").textContent = d.id!;
+    $("[data-vid-t]").textContent = d.t!;
+    $("[data-vid-d]").textContent = d.d!;
+    $("[data-vid-cat]").textContent = d.cat!;
+    const cmd = $("[data-vid-cmd]");
+    cmd.textContent = d.cmd!;
+    cmd.hidden = !d.cmd;
+    $("[data-vid-auto]").hidden = !!d.cmd;
+    const ico = b.querySelector(".dx-vitem__ico")!.innerHTML;
+    $("[data-vid-ico]").innerHTML = ico.replace(/width="\d+"/, 'width="30"').replace(/height="\d+"/, 'height="30"');
+    $("[data-vid-ico2]").innerHTML = ico.replace(/width="\d+"/, 'width="20"').replace(/height="\d+"/, 'height="20"');
+    $("[data-vid-tag]").dataset.on = hay ? "1" : "0";
+    $("[data-vid-tag-txt]").textContent = hay ? "en bucle" : "en grabación";
+    lienzo.dataset.on = hay ? "1" : "0";
+    if (hay) {
+      video.src = d.video!;
+      reproducir();
+    } else {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      teclear(d.cmd!);
+    }
+    if (matchMedia("(max-width: 60rem)").matches && lienzo.getBoundingClientRect().top < 0)
+      $(".dx-vid__marco").scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "center" });
+    if (!reducido) lienzo.animate([{ opacity: 0.35, filter: "blur(6px)" }, { opacity: 1, filter: "none" }], { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+  }
+
+  if (vid) {
+    vid.querySelector("[data-mods]")!.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".dx-vitem");
+      if (b && b.getAttribute("aria-pressed") !== "true") elegir(b);
+    });
+    // solo se reproduce mientras la pantalla está a la vista
+    new IntersectionObserver(([e]) => {
+      enPantalla = e.isIntersecting;
+      reproducir();
+    }).observe(lienzo);
+    if (!video.getAttribute("src")) teclear($("[data-vid-escribe]").textContent ?? "");
+  }
 
   // foco de luz que sigue al ratón por las tarjetas
   document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((lista) => {
@@ -1256,39 +1413,198 @@ const cinta = modulos.map((m) => m.t);
     color: #fff;
   }
 
-  .dx-mods {
+  /* pantalla (izquierda, se queda fija al bajar) + lista de módulos (derecha) */
+  .dx-vid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
   }
 
-  .dx-mod {
-    --mx: 50%;
-    --my: 0%;
+  .dx-vid__lado {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-4));
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .dx-vid__marco {
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--acc) 30%, var(--border));
+    background: var(--dc-bg3);
+    box-shadow: 0 40px 80px -50px color-mix(in srgb, var(--acc) 80%, transparent);
+  }
+
+  .dx-vid__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    background: var(--dc-bg2);
+    color: var(--dc-mut);
+    font-size: 0.75rem;
+  }
+
+  .dx-vid__ruta b {
+    color: var(--dc-fg);
+    font-weight: 500;
+  }
+
+  .dx-vid__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .dx-vid__tag i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+  }
+
+  .dx-vid__tag[data-on="1"] {
+    color: #57f287;
+  }
+
+  .dx-vid__tag[data-on="1"] i {
+    background: #23a55a;
+    animation: dx-ping 1.6s infinite;
+  }
+
+  .dx-vid__lienzo {
     position: relative;
     display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    border-radius: 18px;
-    border: 1px solid var(--border);
-    background:
-      radial-gradient(380px circle at var(--mx) var(--my), color-mix(in srgb, var(--acc) 11%, transparent), transparent 45%),
-      var(--bg-elev);
-    transition:
-      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.3s ease,
-      box-shadow 0.35s ease;
+    aspect-ratio: 16 / 9;
+    background: var(--dc-bg);
   }
 
-  .dx-mod[hidden] {
+  .dx-vid__lienzo > * {
+    grid-area: 1 / 1;
+  }
+
+  .dx-vid__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--dc-bg);
+  }
+
+  .dx-vid__lienzo[data-on="0"] .dx-vid__video,
+  .dx-vid__lienzo[data-on="1"] .dx-vid__falta {
     display: none;
   }
 
-  .dx-mod:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--acc) 45%, var(--border));
-    box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--acc) 70%, transparent);
+  /* sin clip todavía: icono del módulo, aviso y el comando escribiéndose en la caja del chat */
+  .dx-vid__falta {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    text-align: center;
+    color: var(--dc-fg);
+    background:
+      radial-gradient(ellipse 55% 60% at 50% 40%, color-mix(in srgb, var(--acc) 26%, transparent), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.07) 1px, transparent 0) 0 0 / 22px 22px,
+      var(--dc-bg);
+  }
+
+  .dx-vid__falta-ico {
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    margin-bottom: var(--space-2);
+    border-radius: 20px;
+    color: #fff;
+    background: var(--acc);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--acc) 18%, transparent), 0 20px 40px -16px var(--acc);
+  }
+
+  .dx-vid__falta strong {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .dx-vid__falta-sub {
+    color: var(--dc-mut);
+    font-size: var(--fs-sm);
+  }
+
+  .dx-vid__input {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: min(22rem, 100%);
+    min-height: 2.6rem;
+    margin-top: var(--space-4);
+    padding: 0 0.9rem;
+    border-radius: 10px;
+    background: #383a40;
+    color: var(--dc-fg);
+    font-size: 0.85rem;
+    text-align: left;
+  }
+
+  .dx-vid__mas {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--dc-mut);
+    color: #383a40;
+    font-weight: 700;
+  }
+
+  .dx-vid__input code {
+    font: inherit;
+    color: #c9cdfb;
+  }
+
+  .dx-vid__caret {
+    width: 2px;
+    height: 1.1em;
+    margin-left: -0.45rem;
+    background: var(--dc-fg);
+    animation: dx-caret 1s steps(1) infinite;
+  }
+
+  @keyframes dx-caret {
+    50% { opacity: 0; }
+  }
+
+  .dx-vid__info {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-5);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+
+  .dx-vid__info strong {
+    font-size: var(--fs-md);
+  }
+
+  .dx-vid__info p {
+    margin-top: 0.2rem;
+    color: var(--fg-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .dx-vid__info .dx-mod__pie {
+    grid-column: 1 / -1;
+    margin-top: 0;
   }
 
   .dx-mod__ico {
@@ -1296,23 +1612,103 @@ const cinta = modulos.map((m) => m.t);
     place-items: center;
     width: 2.6rem;
     height: 2.6rem;
-    margin-bottom: var(--space-2);
     border-radius: 12px;
-    color: var(--acc);
-    background: color-mix(in srgb, var(--acc) 12%, var(--bg));
-    border: 1px solid color-mix(in srgb, var(--acc) 28%, transparent);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, color 0.3s ease;
+    color: #fff;
+    background: var(--acc);
   }
 
-  .dx-mod:hover .dx-mod__ico {
-    transform: rotate(-6deg) scale(1.08);
+  /* lista */
+  .dx-vlist {
+    display: grid;
+    gap: 6px;
+  }
+
+  .dx-vlist > li[hidden] {
+    display: none;
+  }
+
+  .dx-vitem {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--acc) 10%, transparent), transparent 50%),
+      var(--bg-elev);
+    color: var(--fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .dx-vitem:hover {
+    transform: translateX(4px);
+    border-color: color-mix(in srgb, var(--acc) 40%, var(--border));
+  }
+
+  .dx-vitem[aria-pressed="true"] {
+    border-color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 12%, var(--bg-elev));
+    box-shadow: inset 3px 0 0 var(--acc);
+  }
+
+  .dx-vitem__ico {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 10px;
+    color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 12%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--acc) 26%, transparent);
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  .dx-vitem[aria-pressed="true"] .dx-vitem__ico {
     background: var(--acc);
     color: #fff;
   }
 
-  .dx-mod p {
-    color: var(--fg-muted);
+  .dx-vitem__txt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    min-width: 0;
+  }
+
+  .dx-vitem__txt strong {
     font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .dx-vitem__txt code,
+  .dx-vitem__auto {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--fg-subtle);
+  }
+
+  .dx-vitem__estado {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    color: var(--fg-subtle);
+    background: var(--bg-code);
+    white-space: nowrap;
+  }
+
+  .dx-vitem__estado[data-on="1"] {
+    color: #fff;
+    background: var(--acc);
   }
 
   .dx-mod__pie {
@@ -2113,13 +2509,13 @@ const cinta = modulos.map((m) => m.t);
 
   /* ── responsive ── */
   @media (max-width: 72rem) {
-    .dx-mods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .dx-demos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   @media (max-width: 60rem) {
     .dx-hero__in,
     .dx-tuyo,
+    .dx-vid,
     .dx-prod__in,
     .dx-precios {
       grid-template-columns: minmax(0, 1fr);
@@ -2134,7 +2530,6 @@ const cinta = modulos.map((m) => m.t);
       animation-name: dx-msg;
     }
 
-    .dx-mods,
     .dx-demos,
     .dx-pasos,
     .dx-faq {
@@ -2145,13 +2540,22 @@ const cinta = modulos.map((m) => m.t);
       display: none;
     }
 
+    /* en móvil la pantalla va arriba, sin quedarse fija, y la lista en dos columnas */
+    .dx-vid__lado {
+      position: static;
+    }
+
+    .dx-vlist {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .dx-res {
       position: static;
     }
   }
 
   @media (max-width: 40rem) {
-    .dx-mods,
+    .dx-vlist,
     .dx-demos,
     .dx-pasos,
     .dx-faq,
