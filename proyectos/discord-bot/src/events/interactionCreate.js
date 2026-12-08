@@ -9,6 +9,7 @@ import * as projects from "../features/projects.js";
 import * as idioma from "../features/idioma.js";
 import * as tareas from "../features/tareas.js";
 import * as clientes from "../features/clientes.js";
+import * as enlaces from "../features/enlaces.js";
 import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { onModal as publicarModal } from "../commands/publicar.js";
@@ -38,6 +39,7 @@ const handlers = {
     roles: selfroles.onSelect,
     idioma: idioma.onSelect,
     bot: clientes.onSelect,
+    enlace: enlaces.onSelect,
   },
   modal: {
     ticket: tickets.onModal,
