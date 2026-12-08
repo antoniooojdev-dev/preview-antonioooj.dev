@@ -1,0 +1,278 @@
+---
+// Página legal del bot de Discord (condiciones o privacidad). Contenido en src/data/bot-legal.ts;
+// se escribe en español y src/scripts/i18n.ts la cambia de idioma con src/i18n/textos/bot.ts.
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/data/site";
+import { comunes, type DocLegal } from "@/data/bot-legal";
+
+interface Props {
+  doc: DocLegal;
+}
+const { doc } = Astro.props;
+const n = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<BaseLayout title={doc.titulo.es} description={doc.descripcion.es}>
+  <section class="page">
+    <div class="container bl">
+      <header class="bl-head">
+        <span class="eyebrow mono">{doc.eyebrow}</span>
+        <h1>{doc.titulo.es}</h1>
+        <p class="bl-lead">{doc.lead.es}</p>
+        <p class="bl-fecha mono"><span>{comunes.actualizada.es}</span> <span>{comunes.fecha.es}</span></p>
+      </header>
+
+      <div class="bl-cuerpo">
+        <nav class="bl-indice" aria-label={comunes.indice.es}>
+          <span class="mono bl-indice__t">{comunes.indice.es}</span>
+          <ol role="list">
+            {doc.secciones.map((s, i) => (
+              <li><a href={`#${s.id}`}><span class="mono">{n(i)}</span>{s.t.es}</a></li>
+            ))}
+          </ol>
+        </nav>
+
+        <div class="bl-secciones">
+          {doc.secciones.map((s, i) => (
+            <section id={s.id} class="bl-sec">
+              <h2><span class="mono">{n(i)}</span>{s.t.es}</h2>
+              {s.b.map((b) =>
+                "p" in b ? (
+                  <p>{b.p.es}</p>
+                ) : "ul" in b ? (
+                  <ul>{b.ul.map((x) => <li>{x.es}</li>)}</ul>
+                ) : "tarjetas" in b ? (
+                  <div class="bl-tarjetas">
+                    {b.tarjetas.map((c) => (
+                      <div><strong>{c.t.es}</strong><p>{c.d.es}</p></div>
+                    ))}
+                  </div>
+                ) : "correo" in b ? (
+                  <a class="bl-correo" href={`mailto:${site.email}`}>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="m4 7 8 6 8-6"></path></svg>
+                    {site.email}
+                  </a>
+                ) : (
+                  <a class="bl-enlace" href={b.enlace.href}><span>{b.enlace.t.es}</span><span aria-hidden="true">→</span></a>
+                )
+              )}
+            </section>
+          ))}
+
+          <aside class="bl-otros">
+            <span class="mono bl-indice__t">{comunes.verTambien.es}</span>
+            <div>
+              {doc.otros.map((o) => <a class="bl-enlace" href={o.href}><span>{o.t.es}</span><span aria-hidden="true">→</span></a>)}
+            </div>
+            <p class="bl-aviso">{comunes.aviso.es}</p>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--space-8) var(--section);
+  }
+
+  .bl {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .bl-head {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 48rem;
+  }
+
+  .eyebrow {
+    font-size: var(--fs-sm);
+    color: var(--fg-subtle);
+  }
+
+  h1 {
+    font-size: var(--fs-xl);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .bl-lead {
+    font-size: var(--fs-base);
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+
+  .bl-fecha {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  .bl-cuerpo {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .bl-indice {
+    position: sticky;
+    top: calc(var(--header-h, 4rem) + var(--space-4));
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .bl-indice__t {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .bl-indice ol {
+    display: grid;
+    gap: 2px;
+  }
+
+  .bl-indice a {
+    display: flex;
+    gap: var(--space-3);
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+    text-decoration: none;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .bl-indice a span {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+    padding-top: 0.1rem;
+  }
+
+  .bl-indice a:hover {
+    background: var(--bg-code);
+    color: var(--fg);
+  }
+
+  .bl-secciones {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .bl-sec,
+  .bl-otros {
+    display: grid;
+    gap: var(--space-3);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--bg-elev);
+    scroll-margin-top: calc(var(--header-h, 4rem) + var(--space-4));
+  }
+
+  .bl-sec h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+  }
+
+  .bl-sec h2 span {
+    font-size: var(--fs-sm);
+    color: var(--fg-subtle);
+  }
+
+  .bl-sec p,
+  .bl-sec li {
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+
+  .bl-sec ul {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .bl-sec li::marker {
+    color: var(--fg-subtle);
+  }
+
+  .bl-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .bl-tarjetas > div {
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+  }
+
+  .bl-tarjetas strong {
+    color: var(--fg);
+  }
+
+  .bl-tarjetas p {
+    font-size: var(--fs-sm);
+  }
+
+  .bl-correo,
+  .bl-enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: fit-content;
+    max-width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .bl-correo {
+    font-family: var(--font-mono);
+  }
+
+  .bl-correo:hover,
+  .bl-enlace:hover {
+    border-color: var(--fg);
+  }
+
+  .bl-otros > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .bl-aviso {
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
+  }
+
+  @media (max-width: 56rem) {
+    .bl-cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bl-indice {
+      display: none;
+    }
+  }
+</style>
