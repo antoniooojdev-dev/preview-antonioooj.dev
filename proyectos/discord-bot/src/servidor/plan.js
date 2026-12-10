@@ -43,7 +43,7 @@ export const projectCategories = {
 
 export const updateTypes = {
   lanzamiento: { label: "Lanzamiento", en: "Launch", emoji: "🚀" },
-  funcion: { label: "Nueva función", en: "New feature", emoji: "✨" },
+  funcion: { label: "Nueva función", en: "New feature", emoji: "✨", icono: "<:aceptado:1578068275621920920>" },
   mejora: { label: "Mejora", en: "Improvement", emoji: "🛠️" },
   correccion: { label: "Corrección", en: "Fix", emoji: "🐛" },
 };

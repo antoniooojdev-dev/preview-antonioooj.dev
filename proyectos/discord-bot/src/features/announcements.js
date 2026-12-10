@@ -24,7 +24,7 @@ export const DESTINOS = {
 export const ESTILOS = {
   marca: { label: "⚪ Marca (blanco)", color: config.colors.primary, prefix: "" },
   importante: { label: "🔴 Importante", color: config.colors.danger, prefix: "🚨 " },
-  novedad: { label: "🟢 Novedad", color: config.colors.success, prefix: "✨ " },
+  novedad: { label: "🟢 Novedad", color: config.colors.success, prefix: "<:aceptado:1578068275621920920> " },
   aviso: { label: "🟡 Aviso", color: config.colors.warning, prefix: "⚠️ " },
 };
 

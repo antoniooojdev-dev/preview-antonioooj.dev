@@ -29,7 +29,7 @@ export const LK = {
 };
 export const LANGS_PROYECTO = Object.keys(LK);
 
-/** «+ algo» ✨ · «~ algo» 🛠️ · «- algo» 🐛 · resto • */
+/** «+ algo» :aceptado: · «~ algo» 🛠️ · «- algo» 🐛 · resto • */
 export function formatChanges(raw) {
   return raw
     .split("\n")
@@ -38,7 +38,7 @@ export function formatChanges(raw) {
     .map((l) => {
       const m = l.match(/^([+~*!-])\s*(.*)$/);
       if (!m) return `- ${l}`;
-      const icon = { "+": "✨", "~": "🛠️", "*": "🛠️", "-": "🐛", "!": "⚠️" }[m[1]];
+      const icon = { "+": "<:aceptado:1578068275621920920>", "~": "🛠️", "*": "🛠️", "-": "🐛", "!": "⚠️" }[m[1]];
       return `- ${icon} ${m[2]}`;
     })
     .join("\n");
@@ -176,7 +176,7 @@ export function updateCard({ p, u, body, imageRef, link, author, threadUrl, ping
   author ??= u.author;
   const texto =
     enNovedades && cuerpo.length > 1400 ? `${cuerpo.slice(0, 1400)}\n- *${en ? "…and more in the project thread" : "…y más en el post del proyecto"}*` : cuerpo;
-  const meta = [`${kind.emoji} **${en ? kind.en : kind.label}**`, u.version && `\`${u.version}\``, ts(u.at, "D"), author && `${en ? "by" : "por"} **${author}**`];
+  const meta = [`${kind.icono ?? kind.emoji} **${en ? kind.en : kind.label}**`, u.version && `\`${u.version}\``, ts(u.at, "D"), author && `${en ? "by" : "por"} **${author}**`];
   const botones = [
     enNovedades && linkBtn(en ? "View project" : "Ver proyecto", threadUrl, "📂"),
     link && linkBtn(enNovedades ? (en ? "Link" : "Enlace") : en ? "See changes" : "Ver cambios", link, "🔗"),
@@ -185,7 +185,7 @@ export function updateCard({ p, u, body, imageRef, link, author, threadUrl, ping
     box([
       imageRef && gallery(imageRef),
       enNovedades ? etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `**${nombre(p, lang)}**`, ping && `<@&${ping}>`) : etiqueta(en ? "Update" : "Novedad", `**${nombre(p, lang)}**`),
-      enNovedades ? h1(titulo) : h2(titulo, kind.emoji),
+      enNovedades ? h1(titulo) : h2(titulo, kind.icono ?? kind.emoji),
       "---",
       texto,
       "---",
