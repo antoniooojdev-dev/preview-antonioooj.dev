@@ -121,6 +121,29 @@ export const fivem: Record<string, Trad> = {
   "Premio gordo anunciado a todo el servidor": { en: "Jackpot announced to the whole server", pt: "Prêmio máximo anunciado para todo o servidor", fr: "Gros lot annoncé à tout le serveur" },
   "Registro de premios para el staff": { en: "Prize log for the staff", pt: "Registro de prêmios para a staff", fr: "Journal des gains pour le staff" },
 
+  // ── Housing ──
+  Housing: { en: "Housing", pt: "Housing", fr: "Housing" },
+  "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, las cierran con llave y las decoran.": {
+    en: "Houses inside the game's own interiors: staff create them from a panel and players buy them, lock them and decorate them.",
+    pt: "Casas nos interiores do próprio jogo: a staff cria pelo painel e os jogadores compram, trancam com chave e decoram.",
+    fr: "Des maisons dans les intérieurs du jeu : le staff les crée depuis un panel et les joueurs les achètent, les ferment à clé et les décorent.",
+  },
+  "Interiores IPL y MLO del juego": { en: "The game's IPL and MLO interiors", pt: "Interiores IPL e MLO do jogo", fr: "Intérieurs IPL et MLO du jeu" },
+  "Llaves con permisos, almacén y garaje": { en: "Keys with permissions, storage and garage", pt: "Chaves com permissões, depósito e garagem", fr: "Clés avec permissions, coffre et garage" },
+  "Decoración con más de 700 muebles": { en: "Decoration with over 700 furniture items", pt: "Decoração com mais de 700 móveis", fr: "Décoration avec plus de 700 meubles" },
+  "muebles para decorar": { en: "furniture items to decorate", pt: "móveis para decorar", fr: "meubles pour décorer" },
+  "Sistema de viviendas para Qbox: el staff crea las casas desde un panel en minutos y los jugadores las compran, reparten las llaves y las decoran a su gusto.": {
+    en: "A housing system for Qbox: staff create houses from a panel in minutes and players buy them, hand out the keys and decorate them their way.",
+    pt: "Um sistema de casas para Qbox: a staff cria as casas pelo painel em minutos e os jogadores compram, distribuem as chaves e decoram do seu jeito.",
+    fr: "Un système de logements pour Qbox : le staff crée les maisons depuis un panel en quelques minutes et les joueurs les achètent, distribuent les clés et les décorent à leur goût.",
+  },
+  "Panel del staff para crear casas paso a paso": { en: "Staff panel to create houses step by step", pt: "Painel da staff para criar casas passo a passo", fr: "Panel du staff pour créer les maisons étape par étape" },
+  "Interiores IPL y MLO del juego, con vista previa": { en: "The game's IPL and MLO interiors, with a preview", pt: "Interiores IPL e MLO do jogo, com pré-visualização", fr: "Intérieurs IPL et MLO du jeu, avec aperçu" },
+  "Llaves con permisos para compartir la casa": { en: "Keys with permissions to share the house", pt: "Chaves com permissões para compartilhar a casa", fr: "Clés avec permissions pour partager la maison" },
+  "Almacén, armario y garaje con plazas de verdad": { en: "Storage, wardrobe and a garage with real parking spots", pt: "Depósito, guarda-roupa e garagem com vagas de verdade", fr: "Coffre, garde-robe et garage avec de vraies places" },
+  "Decoración con más de 700 muebles con foto": { en: "Decoration with over 700 furniture items, each with a photo", pt: "Decoração com mais de 700 móveis com foto", fr: "Décoration avec plus de 700 meubles, chacun avec sa photo" },
+  "Muebles colocados con flechas y rotación libre": { en: "Furniture placed with arrows and free rotation", pt: "Móveis posicionados com setas e rotação livre", fr: "Meubles placés avec des flèches et une rotation libre" },
+
   // ── fichas de los packs (títulos partidos y comunes) ──
   "Cómo está": { en: "How", pt: "Como é", fr: "Comment" },
   hecho: { en: "it's built", pt: "feito", fr: "c'est fait" },

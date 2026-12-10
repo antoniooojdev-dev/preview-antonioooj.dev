@@ -200,4 +200,16 @@ export const scriptsFivem: ScriptFivem[] = [
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
     datos: [{ v: "3", l: "tipos de boleto" }],
   },
+  {
+    id: "housing",
+    nombre: "Housing",
+    recurso: "antoniooojdev_housing",
+    icono: "house",
+    categoria: "Comercio",
+    estado: "desarrollo",
+    resumen: "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, las cierran con llave y las decoran.",
+    claves: ["Interiores IPL y MLO del juego", "Llaves con permisos, almacén y garaje", "Decoración con más de 700 muebles"],
+    frameworks: ["Qbox"],
+    datos: [{ v: "765", l: "muebles para decorar" }],
+  },
 ];
