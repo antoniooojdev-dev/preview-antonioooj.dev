@@ -498,5 +498,42 @@
     "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/rascas/"
+  },
+  {
+    "id": "housing",
+    "nombre": "Housing",
+    "nombreEn": "Housing",
+    "estado": "desarrollo",
+    "categoria": "Comercio",
+    "categoriaEn": "Commerce",
+    "recurso": "antoniooojdev_housing",
+    "resumen": "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, las cierran con llave y las decoran.",
+    "resumenEn": "Houses inside the game's own interiors: staff create them from a panel and players buy them, lock them and decorate them.",
+    "claves": [
+      "Interiores IPL y MLO del juego",
+      "Llaves con permisos, almacén y garaje",
+      "Decoración con más de 700 muebles"
+    ],
+    "clavesEn": [
+      "The game's IPL and MLO interiors",
+      "Keys with permissions, storage and garage",
+      "Decoration with over 700 furniture items"
+    ],
+    "frameworks": [
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "datos": [
+      {
+        "v": "765",
+        "l": "muebles para decorar",
+        "lEn": "furniture items to decorate"
+      }
+    ],
+    "capturas": [],
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/housing/"
   }
 ]
