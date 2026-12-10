@@ -48,14 +48,14 @@ const NEUTRO = [
   /^[a-z]+[_\d][a-z0-9_]*$|^[a-z]+-[a-z]+$/, // identificadores (antoniooojdev_police, baller5, aj-lang)
 ];
 const MARCAS = new Set(
-  "AntonioooJ, AntonioooJ.dev, ESX, ESX Legacy, QBCore, Qbox, FiveM, Discord, Tebex, GitHub, YouTube, Instagram, TikTok, LinkedIn, X, MDT, SAPD, LSPD, HUD, NUI, JavaScript, TypeScript, HTML, CSS, PHP, Python, FastAPI, Astro, React, Vue, Node.js, MySQL, MariaDB, oxmysql, ox_lib, ox_target, ox_inventory, qb-target, Lua, Three.js, GSAP, Tailwind, Tauri, Rust, Linux, Windows, Google Cloud, Cloudflare, Stripe, PayPal, Bizum, Email, WhatsApp, Telegram, ES, EN, PT"
+  "AntonioooJ, AntonioooJ.dev, ESX, ESX Legacy, QBCore, Qbox, FiveM, Discord, Tebex, GitHub, YouTube, Instagram, TikTok, LinkedIn, X, MDT, SAPD, LSPD, HUD, NUI, JavaScript, TypeScript, HTML, CSS, PHP, Python, FastAPI, Astro, React, Vue, Node.js, MySQL, MariaDB, oxmysql, ox_lib, ox_target, ox_inventory, qb-target, Lua, Three.js, GSAP, Tailwind, Tauri, Rust, Linux, Windows, Google Cloud, Cloudflare, Stripe, PayPal, Bizum, Email, WhatsApp, Telegram, ES, EN, PT, FR"
     .split(", "),
 );
 // textos que se escriben igual en los tres idiomas (nombres propios, términos técnicos, unidades)
 const IGUALES = new Set([
   "Admin", "Chat", "Chats", "Tickets", "GIF", "Esc", "BOT", "REC", "Resource Monitor", "API REST", "FiveM API",
   "HTML5", "CSS3", "Laravel", "SQLite", "Git", "Docker", "Vercel", "Figma", "Global Privacy Control",
-  "Admincar", "Agendo", "AntonioooJ Dev", "Español", "English", "Brasa & Olivo", "Clínica Alba",
+  "Admincar", "Agendo", "AntonioooJ Dev", "Español", "English", "Français", "Brasa & Olivo", "Clínica Alba",
   "Forja Training Club", "Navaja & Peine", "FisioCentro", "Node.js · JavaScript · discord.js",
   "HTML · CSS · JavaScript · FiveM API", "ESX Legacy + oxmysql", "200 OK", "Chat · AntonioooJ", "🌐 tusitio.es",
   // etiquetas técnicas en minúscula (rutas de demo, claves, canales de Discord, columnas)

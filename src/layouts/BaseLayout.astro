@@ -100,7 +100,7 @@ const jsonLd = {
         var l = null;
         try { l = localStorage.getItem("aj-lang"); } catch (e) {}
         if (!l) l = (navigator.language || "es").slice(0, 2);
-        if (l === "en" || l === "pt") {
+        if (l === "en" || l === "pt" || l === "fr") {
           document.documentElement.lang = l;
           document.documentElement.classList.add("i18n-wait");
           setTimeout(function () { document.documentElement.classList.remove("i18n-wait"); }, 1500);

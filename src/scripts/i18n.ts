@@ -1,4 +1,4 @@
-// Cambio de idioma de la web (español, inglés y portugués) en el navegador.
+// Cambio de idioma de la web (español, inglés, portugués y francés) en el navegador.
 //  - Recorre los textos de la página y cambia los que estén en src/i18n/dict.ts.
 //  - Guarda el texto original de cada nodo para poder volver al español sin recargar.
 //  - Vigila la página (MutationObserver): lo que otros scripts escriban después en español
@@ -8,7 +8,7 @@
 //  - [data-i18n-words]: titulares partidos palabra a palabra; se rehacen con la traducción.
 // La elección se guarda en localStorage («aj-lang»); la primera vez se usa la del navegador.
 
-import { IDIOMAS, t, tieneTraduccion, original as originalDe, norm, type Idioma } from "@/i18n/dict";
+import { IDIOMAS, TRADUCCIONES, t, tieneTraduccion, original as originalDe, norm, type Idioma } from "@/i18n/dict";
 
 const CLAVE = "aj-lang";
 const ATRIBUTOS = ["aria-label", "title", "placeholder", "alt"] as const;
@@ -28,10 +28,10 @@ function buscarOriginal(texto: string): string | undefined {
 export function idiomaPorDefecto(): Idioma {
   try {
     const g = localStorage.getItem(CLAVE);
-    if (g === "es" || g === "en" || g === "pt") return g;
+    if (g && IDIOMAS.some((i) => i.id === g)) return g as Idioma;
   } catch {}
   const nav = (navigator.language || "es").slice(0, 2);
-  return nav === "en" || nav === "pt" ? nav : "es";
+  return IDIOMAS.find((i) => i.id === nav)?.id ?? "es";
 }
 
 let actual: Idioma = idiomaPorDefecto();
@@ -146,7 +146,7 @@ const vigia = new MutationObserver((cambios) => {
 
 function aplicar() {
   document.documentElement.lang = actual;
-  if (document.title !== t(tituloOriginal, "en") && document.title !== t(tituloOriginal, "pt")) tituloOriginal = document.title;
+  if (!TRADUCCIONES.some((i) => document.title === t(tituloOriginal, i))) tituloOriginal = document.title;
   document.title = t(tituloOriginal, actual);
   recorrer(document.body);
   vigia.takeRecords();

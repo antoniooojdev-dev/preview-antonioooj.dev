@@ -237,7 +237,7 @@ const opiniones = [
 
   // fechas en el idioma de la web (src/scripts/i18n.ts pone <html lang>); se calcula en cada
   // uso para que siga al idioma si se cambia con la demo abierta
-  const LOCALES: Record<string, string> = { en: "en-GB", pt: "pt-BR" };
+  const LOCALES: Record<string, string> = { en: "en-GB", pt: "pt-BR", fr: "fr-FR" };
   const locale = () => LOCALES[document.documentElement.lang] ?? "es-ES";
   const fmtFecha = { format: (d: Date) => new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" }).format(d) };
   const fmtHora = { format: (d: Date) => new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).format(d) };

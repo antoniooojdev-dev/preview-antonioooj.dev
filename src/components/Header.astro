@@ -86,7 +86,7 @@ import { IDIOMAS } from "@/i18n/dict";
   }
 
   pintarIdioma();
-  // el botón (ES/EN/PT) cambia mientras la cortina tapa la página
+  // el botón (ES/EN/PT/FR) cambia mientras la cortina tapa la página
   window.addEventListener("aj:idioma", pintarIdioma);
   langBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -361,7 +361,7 @@ import { IDIOMAS } from "@/i18n/dict";
     }
   }
 
-  /* en el móvil, el texto ES/EN/PT nítido como los iconos */
+  /* en el móvil, el texto ES/EN/PT/FR nítido como los iconos */
   @media (hover: none) {
     .lang__btn {
       color: var(--fg);
