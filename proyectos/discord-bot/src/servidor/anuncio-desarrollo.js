@@ -36,7 +36,7 @@ const TEXTOS = {
       "+ **Decoración** con más de **700 muebles**, cada uno con su foto",
       "+ Muebles colocados con **flechas y rotación libre**, y se pagan al confirmar",
       "",
-      "Lo verás pronto en la web y en la tienda.",
+      "<:soon:1580709854123794432> Lo verás pronto en la web y en la tienda.",
     ].join("\n"),
     textoEn: [
       "I'm developing a **housing system** for **Qbox**:",
@@ -46,7 +46,7 @@ const TEXTOS = {
       "+ **Decoration** with over **700 furniture items**, each with its own photo",
       "+ Furniture placed with **arrows and free rotation**, paid when you confirm",
       "",
-      "It'll be on the website and the store soon.",
+      "<:soon:1580709854123794432> It'll be on the website and the store soon.",
     ].join("\n"),
   },
 };
