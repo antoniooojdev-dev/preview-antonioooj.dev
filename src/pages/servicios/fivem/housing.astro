@@ -1,19 +1,8 @@
 ---
-// Housing (casas en interiores IPL y MLO, Qbox): aún en desarrollo («próximamente»)
-import ScriptProximamente from "@/components/servicios/ScriptProximamente.astro";
+// Housing (antoniooojdev_housing): ficha completa con el diseño A (FichaScript.astro + CabeceraFicha.astro),
+// aún sin botón de compra (housing.proximamente) hasta que esté en Tebex. Datos en src/data/housing.ts.
+import FichaScript from "@/components/servicios/FichaScript.astro";
+import { housing } from "@/data/housing";
 ---
 
-<ScriptProximamente
-  titulo="Housing"
-  icono="house"
-  color="#10b981"
-  lead="Sistema de viviendas para Qbox: el staff crea las casas desde un panel en minutos y los jugadores las compran, reparten las llaves y las decoran a su gusto."
-  tendra={[
-    "Panel del staff para crear casas paso a paso",
-    "Interiores IPL y MLO del juego, con vista previa",
-    "Llaves con permisos para compartir la casa",
-    "Almacén, armario y garaje con plazas de verdad",
-    "Decoración con más de 700 muebles con foto",
-    "Muebles colocados con flechas y rotación libre",
-  ]}
-/>
+<FichaScript ficha={housing} />

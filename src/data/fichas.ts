@@ -1,6 +1,6 @@
 // Tipos de las fichas de venta de scripts FiveM (FichaScript.astro).
 // Datos de cada una: src/data/policia.ts, src/data/bandas.ts, src/data/handling.ts, src/data/ropa.ts,
-// src/data/inventario.ts.
+// src/data/inventario.ts, src/data/housing.ts.
 
 export interface FichaModulo {
   id: string;
@@ -45,6 +45,8 @@ export interface Ficha {
   nuevo?: boolean;
   /** texto del aviso «Nuevo» (sin él: «Acaba de salir el <título>») */
   nuevoTexto?: string;
+  /** aún no está en la tienda: sin «Comprar ahora», con el aviso «Próximamente en la tienda» */
+  proximamente?: boolean;
   version: string;
   frameworks: string[];
   /** puntos fuertes (para tarjetas o la tienda) */

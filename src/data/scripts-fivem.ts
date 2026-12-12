@@ -207,9 +207,14 @@ export const scriptsFivem: ScriptFivem[] = [
     icono: "house",
     categoria: "Comercio",
     estado: "desarrollo",
-    resumen: "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, las cierran con llave y las decoran.",
-    claves: ["Interiores IPL y MLO del juego", "Llaves con permisos, almacén y garaje", "Decoración con más de 700 muebles"],
-    frameworks: ["Qbox"],
-    datos: [{ v: "765", l: "muebles para decorar" }],
+    resumen: "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, reparten llaves, las decoran y atienden el timbre desde el móvil.",
+    claves: ["Interiores IPL y MLO del juego", "Llaves con permisos, almacén y garaje", "5.375 muebles y app «Mi casa»"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    portada: "/fivem/housing/media/housing_promo.webp",
+    pila: "/fivem/housing/media/panel_resumen.webp",
+    datos: [
+      { v: "5.375", l: "muebles para decorar" },
+      { v: "28", l: "interiores" },
+    ],
   },
 ];

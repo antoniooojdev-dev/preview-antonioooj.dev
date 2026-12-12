@@ -108,11 +108,18 @@ const ordenados: Medio[] = p.promo
           {precioAntes && <s class="pf-precio__antes" aria-label={`Antes ${precioAntes}`}>{precioAntes}</s>}
           {p.descuento && <span class="pf-precio__dto mono">-{p.descuento}%</span>}
         </div>
-        <span>{p.descuento ? "Oferta de lanzamiento · pago único" : "Pago único"} · licencia en tu cuenta de Cfx.re</span>
+        <span>{p.proximamente ? "Precio de lanzamiento · pago único" : p.descuento ? "Oferta de lanzamiento · pago único" : "Pago único"} · licencia en tu cuenta de Cfx.re</span>
       </div>
-      <button type="button" class="btn btn-primary pf-comprar" data-comprar>
-        Comprar ahora
-      </button>
+      {p.proximamente ? (
+        <div class="pf-pronto" role="status">
+          <span class="pf-pronto__t"><i aria-hidden="true" /> Próximamente en la tienda</span>
+          <small>Aún no se puede comprar. Escríbeme por el chat si lo quieres en cuanto salga.</small>
+        </div>
+      ) : (
+        <button type="button" class="btn btn-primary pf-comprar" data-comprar>
+          Comprar ahora
+        </button>
+      )}
       <div class="pf-sec">
         <a href="#documentacion" class="btn btn-ghost">Documentación</a>
         <a href="#modulos" class="btn btn-ghost">Ver módulos</a>
@@ -461,6 +468,16 @@ const ordenados: Medio[] = p.promo
     .pf-precio__antes::after { animation: none; transform: rotate(-8deg); }
     .pf-nuevo__tag::after, .pf-badge::after { display: none; }
   }
+  /* aún no está en la tienda (ficha.proximamente) */
+  .pf-pronto {
+    display: grid; gap: 4px; justify-items: center; text-align: center;
+    padding: var(--space-3) var(--space-4); border: 1px dashed var(--border-strong, var(--fg-subtle));
+    border-radius: var(--radius-md, 12px); background: color-mix(in srgb, var(--fg) 3%, transparent);
+  }
+  .pf-pronto__t { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--fg); }
+  .pf-pronto__t i { width: 7px; height: 7px; border-radius: 50%; background: var(--fg); animation: pf-pronto 1.6s ease-in-out infinite; }
+  .pf-pronto small { font-size: var(--fs-xs); color: var(--fg-subtle); }
+  @keyframes pf-pronto { 50% { opacity: 0.25; } }
   .pf-comprar { width: 100%; justify-content: center; position: relative; overflow: hidden; }
   .pf-comprar::after {
     content: ""; position: absolute; inset: 0; transform: translateX(-120%);
@@ -483,6 +500,6 @@ const ordenados: Medio[] = p.promo
     .pf-flecha { opacity: 1; width: 36px; height: 36px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pf-marco, .pf-hueco__ruido, .pf-hueco::after, .pf-comprar::after, .pf-fw__todos::before { animation: none; }
+    .pf-marco, .pf-hueco__ruido, .pf-hueco::after, .pf-comprar::after, .pf-fw__todos::before, .pf-pronto__t i { animation: none; }
   }
 </style>
