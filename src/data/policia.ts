@@ -191,7 +191,7 @@ export const policia: Ficha = {
           ["F9 · /radarpolicial", "Encender y apagar el radar del coche", "Agentes"],
           ["F5 · /radarbloquear", "Congelar o soltar la lectura del radar", "Agentes"],
           ["/radarlimite 20-250", "Cambiar el límite del radar", "Agentes"],
-          ["/prisionpos", "Guardar la posición de la prisión", "Staff"],
+          ["/showstaffalerts", "Ver los avisos de la central sin ser policía (tu script de admin se pone en Config.StaffAlerts)", "Staff"],
         ],
       },
     },

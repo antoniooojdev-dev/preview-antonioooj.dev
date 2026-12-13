@@ -273,6 +273,11 @@ export const fichas: Record<string, Trad> = {
   "Congelar o soltar la lectura del radar": { en: "Freeze or release the radar reading", pt: "Congelar ou soltar a leitura do radar", fr: "Figer ou libérer la lecture du radar" },
   "Cambiar el límite del radar": { en: "Change the radar limit", pt: "Mudar o limite do radar", fr: "Changer la limite du radar" },
   "Colocar el agente de recepción donde estás": { en: "Place the reception officer where you are", pt: "Posicionar o agente de recepção onde você está", fr: "Placer l'agent d'accueil là où vous êtes" },
+  "Ver los avisos de la central sin ser policía (tu script de admin se pone en Config.StaffAlerts)": {
+    en: "See dispatch alerts without being police (set your admin script in Config.StaffAlerts)",
+    pt: "Ver os avisos da central sem ser policial (o seu script de admin se coloca em Config.StaffAlerts)",
+    fr: "Voir les alertes du dispatch sans être policier (votre script d'admin se règle dans Config.StaffAlerts)",
+  },
   "Guardar la posición de la prisión": { en: "Save the prison position", pt: "Salvar a posição da prisão", fr: "Enregistrer la position de la prison" },
   "Cada acción pide un rango mínimo. Se cambian en Config.Permissions.": { en: "Each action requires a minimum rank. Change them in Config.Permissions.", pt: "Cada ação pede um cargo mínimo. Eles se mudam em Config.Permissions.", fr: "Chaque action requiert un rang minimum. Changez-les dans Config.Permissions." },
   "Cadete (0)": { en: "Cadet (0)", pt: "Cadete (0)", fr: "Cadet (0)" },
