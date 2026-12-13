@@ -158,16 +158,18 @@ export const policia: Ficha = {
         "Arranca el servidor: las 30 tablas se crean solas y se ajustan a la codificación de tu base de datos.",
         "Si el trabajo police tiene los 5 rangos de serie, se cambian solos por los 17 del SAPD.",
         "El objeto tablet se registra solo. Dáselo a un agente y ábrelo estando de servicio.",
+        "Elige el idioma en locales/config.lua: LOCALE = 'es', 'en', 'pt' o 'fr'.",
       ],
       codigo: { lang: "cfg", txt: "ensure oxmysql\nensure es_extended   # o qb-core / qbx_core\nensure antoniooojdev_police" },
     },
     {
       id: "configuracion",
       t: "Configuración",
-      intro: "Todo lo que se puede cambiar está en la carpeta shared, sin cifrar y comentado en español.",
+      intro: "Todo lo que se puede cambiar está en la carpeta shared, sin cifrar y comentado en inglés. El idioma se elige en locales/config.lua.",
       tabla: {
         cols: ["Archivo", "Qué se cambia"],
         filas: [
+          ["locales/config.lua", "Idioma del script: LOCALE = 'es' (español), 'en' (inglés), 'pt' (portugués) o 'fr' (francés)"],
           ["shared/config.lua", "Trabajo, divisiones, permisos, radio, avisos, objetos, tráfico y licencias"],
           ["shared/config_extras.lua", "Cámaras, pruebas, prisión, armería y radar"],
           ["shared/config_reception.lua", "Agente de recepción: modelo, nombre, saludo y puntos"],
@@ -189,7 +191,6 @@ export const policia: Ficha = {
           ["F9 · /radarpolicial", "Encender y apagar el radar del coche", "Agentes"],
           ["F5 · /radarbloquear", "Congelar o soltar la lectura del radar", "Agentes"],
           ["/radarlimite 20-250", "Cambiar el límite del radar", "Agentes"],
-          ["/colocarrecepcion", "Colocar el agente de recepción donde estás", "Staff"],
           ["/prisionpos", "Guardar la posición de la prisión", "Staff"],
         ],
       },
@@ -225,6 +226,7 @@ export const policia: Ficha = {
   faq: [
     { q: "¿Funciona con mi framework?", a: "Sí: está disponible para ESX Legacy, QBCore y Qbox." },
     { q: "¿Cómo lo recibo?", a: "Al comprar, el recurso aparece en tu cuenta de Cfx.re (portal.cfx.re › Assets). Lo descargas de ahí y lo instalas en tu servidor." },
+    { q: "¿En qué idiomas está? ¿Cómo lo pongo en inglés o francés?", a: "Viene en español, inglés, portugués y francés. Abre el archivo locales/config.lua, cambia LOCALE = 'es' por 'en', 'pt' o 'fr' y reinicia el recurso. Las frases traducidas están en locales/en.json, pt.json y fr.json, y puedes cambiar cualquiera." },
     { q: "¿Puedo cambiar textos, rangos y precios?", a: "Sí. La configuración está abierta y comentada, y rangos, divisiones, código penal y comisarías se cambian desde la propia tablet." },
     { q: "¿Viene con mapeado? ¿Es solo para Mission Row?", a: "No trae mapeado ni está atado a Mission Row: se adapta a cualquier comisaría de tu servidor, sea del juego base o un MLO. Colocas recepción, armería, vestuario y celdas desde la tablet, sin tocar código." },
     { q: "¿Y si algo no funciona?", a: "Escríbeme por el chat de la web o por Discord con el error de la consola y lo miramos." },

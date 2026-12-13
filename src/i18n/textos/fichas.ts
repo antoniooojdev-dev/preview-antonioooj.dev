@@ -240,6 +240,31 @@ export const fichas: Record<string, Trad> = {
   "Agente de recepción: modelo, nombre, saludo y puntos": { en: "Reception officer: model, name, greeting and points", pt: "Agente de recepção: modelo, nome, saudação e pontos", fr: "Agent d'accueil : modèle, nom, salutation et points" },
   "Comisarías, garajes y flota": { en: "Stations, garages and fleet", pt: "Delegacias, garagens e frota", fr: "Commissariats, garages et flotte" },
   "Niveles DEFCON y comisarías de la app SAPD": { en: "DEFCON levels and stations for the SAPD app", pt: "Níveis DEFCON e delegacias do app SAPD", fr: "Niveaux DEFCON et commissariats pour l'app SAPD" },
+  "Elige el idioma en locales/config.lua: LOCALE = 'es', 'en', 'pt' o 'fr'.": {
+    en: "Choose the language in locales/config.lua: LOCALE = 'es', 'en', 'pt' or 'fr'.",
+    pt: "Escolha o idioma em locales/config.lua: LOCALE = 'es', 'en', 'pt' ou 'fr'.",
+    fr: "Choisissez la langue dans locales/config.lua : LOCALE = 'es', 'en', 'pt' ou 'fr'.",
+  },
+  "Todo lo que se puede cambiar está en la carpeta shared, sin cifrar y comentado en inglés. El idioma se elige en locales/config.lua.": {
+    en: "Everything you can change is in the shared folder, unencrypted and commented in English. The language is chosen in locales/config.lua.",
+    pt: "Tudo o que pode ser mudado está na pasta shared, sem criptografia e comentado em inglês. O idioma se escolhe em locales/config.lua.",
+    fr: "Tout ce que vous pouvez changer est dans le dossier shared, non chiffré et commenté en anglais. La langue se choisit dans locales/config.lua.",
+  },
+  "Idioma del script: LOCALE = 'es' (español), 'en' (inglés), 'pt' (portugués) o 'fr' (francés)": {
+    en: "Script language: LOCALE = 'es' (Spanish), 'en' (English), 'pt' (Portuguese) or 'fr' (French)",
+    pt: "Idioma do script: LOCALE = 'es' (espanhol), 'en' (inglês), 'pt' (português) ou 'fr' (francês)",
+    fr: "Langue du script : LOCALE = 'es' (espagnol), 'en' (anglais), 'pt' (portugais) ou 'fr' (français)",
+  },
+  "¿En qué idiomas está? ¿Cómo lo pongo en inglés o francés?": {
+    en: "Which languages does it come in? How do I set it to English or French?",
+    pt: "Em que idiomas está? Como coloco em inglês ou francês?",
+    fr: "En quelles langues est-il ? Comment le mettre en anglais ou en français ?",
+  },
+  "Viene en español, inglés, portugués y francés. Abre el archivo locales/config.lua, cambia LOCALE = 'es' por 'en', 'pt' o 'fr' y reinicia el recurso. Las frases traducidas están en locales/en.json, pt.json y fr.json, y puedes cambiar cualquiera.": {
+    en: "It comes in Spanish, English, Portuguese and French. Open the file locales/config.lua, change LOCALE = 'es' to 'en', 'pt' or 'fr' and restart the resource. The translated sentences are in locales/en.json, pt.json and fr.json, and you can change any of them.",
+    pt: "Vem em espanhol, inglês, português e francês. Abra o arquivo locales/config.lua, troque LOCALE = 'es' por 'en', 'pt' ou 'fr' e reinicie o recurso. As frases traduzidas estão em locales/en.json, pt.json e fr.json, e você pode mudar qualquer uma.",
+    fr: "Il est disponible en espagnol, anglais, portugais et français. Ouvrez le fichier locales/config.lua, remplacez LOCALE = 'es' par 'en', 'pt' ou 'fr' et redémarrez la ressource. Les phrases traduites se trouvent dans locales/en.json, pt.json et fr.json, et vous pouvez toutes les modifier.",
+  },
   "Mapa de la central e imágenes del inventario": { en: "Dispatch map and inventory images", pt: "Mapa da central e imagens do inventário", fr: "Carte du dispatch et images de l'inventaire" },
   "Menú policial de calle": { en: "Police street menu", pt: "Menu policial de rua", fr: "Menu de police dans la rue" },
   Agentes: { en: "Officers", pt: "Agentes", fr: "Agents" },
