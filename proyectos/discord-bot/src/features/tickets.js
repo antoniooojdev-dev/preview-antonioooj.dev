@@ -478,6 +478,11 @@ export const ESTADOS = {
   rechazado: { emoji: "❌", label: "Rechazado" },
   sancion: { emoji: "⚠️", label: "Sanción" },
   pendiente: { emoji: "⏳", label: "Pendiente" },
+  // /resolucion-denuncia (SAPD)
+  procedente: { emoji: "✅", label: "Procedente" },
+  improcedente: { emoji: "❌", label: "Improcedente" },
+  investigacion: { emoji: "🔎", label: "En investigación" },
+  archivada: { emoji: "🗄️", label: "Archivada" },
 };
 
 /** «✅ Aceptado» (+ motivo en otra línea si se pide) */
@@ -521,10 +526,10 @@ function resolucionMensaje(ticket, guild) {
 }
 
 /** Guarda la resolución del ticket y la publica en el canal, mencionando al usuario */
-export async function resolucion(interaction, estado, texto) {
+export async function resolucion(interaction, estado, texto, { permitido = false } = {}) {
   const ticket = db.tickets[interaction.channelId];
   if (!ticket) return interaction.reply({ embeds: [fail("Este comando solo funciona **dentro de un ticket**.")], flags: MessageFlags.Ephemeral });
-  if (!isSupport(interaction.member, ticket)) {
+  if (!permitido && !isSupport(interaction.member, ticket)) {
     return interaction.reply({ embeds: [fail("Solo el equipo puede escribir la resolución de un ticket.")], flags: MessageFlags.Ephemeral });
   }
   const limpio = String(texto ?? "").trim().slice(0, 1000);

@@ -42,10 +42,96 @@ export const servidores = {
     // dorado y oscuro (el mismo dorado que antoniooojdev_police_revolucion): barra de los recuadros
     // y de los avisos; los botones verdes pasan a grises oscuros
     tema: { color: 0xfad97f, botones: "oscuros" },
-    modulos: ["verificacion", "tickets"],
+    modulos: ["verificacion", "tickets", "sapd"],
     // /limpiar, /advertir y /advertencias solo los ven quienes tienen permisos de moderación;
     // /resolucion solo funciona dentro de un ticket y para el equipo o los encargados de ese tipo
-    comandos: ["creditos"],
+    comandos: [
+      "creditos",
+      // SAPD (features/sapd.js)
+      "citación",
+      "citación-iaa",
+      "gestionar-rango",
+      "registrar-sanción",
+      "códigos-radiales",
+      "retirar-multa",
+      "ausencia",
+      "resolucion-denuncia",
+      "códigos-9",
+      "comunicados",
+    ],
+    // SAPD: comandos policiales (features/sapd.js). Rangos, escalas y divisiones = roles de Discord,
+    // buscados por ID en `roles` ({ "Oficial I": "id" }) o, si no está, por su nombre.
+    sapd: {
+      // de menor a mayor (los del script de policía)
+      rangos: [
+        "Cadete", "Oficial I", "Oficial II", "Oficial III", "Oficial III+", "Sargento I", "Sargento II",
+        "Detective I", "Detective II", "Detective III", "Teniente I", "Teniente II", "Capitán I", "Capitán II",
+        "Comandante", "Jefe Adjunto SAPD", "Jefe de SAPD",
+      ],
+      roles: {},
+      escalas: [
+        { id: "basica", nombre: "Escala Básica", desde: "Cadete", hasta: "Oficial III+" },
+        { id: "supervision", nombre: "Escala de Supervisión", desde: "Sargento I", hasta: "Detective III" },
+        { id: "ejecutiva", nombre: "Escala Ejecutiva", desde: "Teniente I", hasta: "Capitán II" },
+        { id: "superior", nombre: "Escala Superior", desde: "Comandante", hasta: "Jefe de SAPD" },
+      ],
+      divisiones: [
+        { id: "patrol", nombre: "Patrulla" },
+        { id: "traffic", nombre: "Tráfico" },
+        { id: "detective", nombre: "Investigación" },
+        { id: "swat", nombre: "SOB" },
+        { id: "air", nombre: "Unidad aérea" },
+        { id: "k9", nombre: "Unidad canina" },
+        { id: "negotiation", nombre: "Negociaciones" },
+        { id: "pr", nombre: "Relaciones públicas" },
+        { id: "internal", nombre: "Asuntos internos" },
+        { id: "academy", nombre: "Academia" },
+      ],
+      // rango mínimo · "agente" = cualquier rango · "division:<id>" · varias con «|»
+      // (Jefe, SubJefe, Owner y Admin pueden siempre)
+      permisos: {
+        citacion: "Sargento I",
+        citacionIaa: "division:internal",
+        rango: "Teniente I",
+        sancion: "Sargento I",
+        multa: "Sargento I",
+        codigo9: "Sargento I",
+        radio: "agente",
+        ausencia: "agente",
+        comunicado: "agente",
+        comunicadoEscala: "Teniente I",
+        comunicadoDivision: "Teniente I",
+        denuncia: "division:internal|Teniente I",
+      },
+      // canal de cada registro; vacío = el canal donde se usa el comando
+      canales: {
+        citaciones: "",
+        citacionesIaa: "",
+        rangos: "",
+        sanciones: "",
+        multas: "",
+        ausencias: "",
+        codigos9: "",
+        comunicados: "",
+      },
+      // tipos de ticket que son denuncias (/resolucion-denuncia)
+      ticketsDenuncia: ["denuncia_agente", "denuncia_suceso"],
+      // /códigos-radiales: [grupo, [[código, significado]]] (los del F7 del script de policía)
+      codigosRadiales: [
+        ["Estado", [
+          ["10-8", "Esperando asignación"], ["CÓD-2", "Unidad disponible"], ["10-6", "Parada de tráfico / ocupado"],
+          ["10-20", "Ubicación"], ["10-22", "Presentarse en comisaría"], ["10-98", "Incidencia finalizada"], ["10-10", "Salir de servicio"],
+        ]],
+        ["Vehículos", [
+          ["254-V", "Persecución en vehículo"], ["487-V", "Robo de vehículo"], ["VEH 488", "Vehículo implicado en un robo menor"],
+          ["VEH 487", "Vehículo implicado en un robo mayor"], ["VEH ALT", "Vehículo implicado en un altercado"],
+        ]],
+        ["Apoyo y emergencias", [
+          ["6-ADAM", "Refuerzos"], ["QRR-B", "Refuerzos necesarios sin urgencia"], ["QRR-C", "Agente caído, refuerzos ya"],
+          ["QRR", "Agente en peligro real"], ["CAMBIO JURISDICCIÓN", "Paso a otra jurisdicción"],
+        ]],
+      ],
+    },
     // TEMPORAL (pruebas 2026-11-29): permite /advertir sobre uno mismo (sin sanción automática). Quitar al acabar.
     pruebas: { autoAdvertir: true },
     // normas del recuadro de 【📕】reglas (título, texto). Editables: npm run paneles-extra para aplicarlas
@@ -205,6 +291,31 @@ export const servidores = {
         fields: [
           { id: "donde", label: "¿Dónde ocurre?", style: "short", max: 100 },
           { id: "detalle", label: "Qué hacías y qué ha pasado", style: "paragraph", max: 1500 },
+          { id: "pruebas", label: "Clip o capturas", style: "short", max: 300, required: false },
+        ],
+      },
+      // denuncias (SAPD): se resuelven con /resolucion-denuncia
+      denuncia_agente: {
+        label: "Denuncia a un agente",
+        emoji: "🚨",
+        desc: "Conducta de un agente de la SAPD (Asuntos internos)",
+        roles: [],
+        fields: [
+          { id: "agente", label: "Agente denunciado (nombre o placa)", style: "short", max: 100 },
+          { id: "cuando", label: "¿Cuándo y dónde ocurrió?", style: "short", max: 150 },
+          { id: "hechos", label: "¿Qué pasó?", style: "paragraph", max: 1500 },
+          { id: "pruebas", label: "Clip o capturas", style: "short", max: 300, required: false },
+        ],
+      },
+      denuncia_suceso: {
+        label: "Denuncia de un suceso",
+        emoji: "📝",
+        desc: "Robos, agresiones u otros delitos en el rol",
+        roles: [],
+        fields: [
+          { id: "suceso", label: "¿Qué ha pasado?", style: "paragraph", max: 1500 },
+          { id: "cuando", label: "¿Cuándo y dónde?", style: "short", max: 150 },
+          { id: "implicados", label: "Implicados (si los conoces)", style: "short", max: 200, required: false },
           { id: "pruebas", label: "Clip o capturas", style: "short", max: 300, required: false },
         ],
       },

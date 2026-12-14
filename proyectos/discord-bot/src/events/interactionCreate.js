@@ -10,6 +10,7 @@ import * as idioma from "../features/idioma.js";
 import * as tareas from "../features/tareas.js";
 import * as clientes from "../features/clientes.js";
 import * as enlaces from "../features/enlaces.js";
+import * as sapd from "../features/sapd.js";
 import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { onModal as publicarModal } from "../commands/publicar.js";
@@ -18,7 +19,7 @@ import { log } from "../lib/logger.js";
 import { extra, tieneComando, tieneModulo } from "../servidores.js";
 
 // En un servidor extra (src/servidores.js) cada función necesita su módulo activado
-const MODULO = { verify: "verificacion", ticket: "tickets" };
+const MODULO = { verify: "verificacion", ticket: "tickets", sapd: "sapd" };
 // botones de funciones que van con un comando: funcionan si ese servidor tiene el comando
 const DE_COMANDO = { poll: "encuesta", giveaway: "sorteo" };
 
@@ -49,6 +50,7 @@ const handlers = {
     publicar: publicarModal,
     tarea: tareas.onModal,
     bot: clientes.onModal,
+    sapd: sapd.onModal,
   },
 };
 

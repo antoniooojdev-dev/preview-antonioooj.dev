@@ -1,0 +1,87 @@
+// /gestionar-rango · asciende o desciende a un agente un rango: le quita el rol del rango actual y
+// le pone el siguiente (o el anterior). Nadie mueve a alguien de su rango o superior ni le sube a
+// su rango o más (salvo los mandos: Jefe, SubJefe, Owner, Admin). Tarjeta en el canal de rangos.
+
+import { MessageFlags, SlashCommandBuilder } from "discord.js";
+import { cfg, datos, escalaDeRango, esMando, hecho, publicar, rangoDe, rolDe, sinPermiso, tarjeta } from "../features/sapd.js";
+import { fail } from "../lib/embeds.js";
+import { save } from "../lib/store.js";
+
+const no = (interaction, texto) => interaction.reply({ embeds: [fail(texto)], flags: MessageFlags.Ephemeral });
+
+export default {
+  soloExtra: true,
+  data: new SlashCommandBuilder()
+    .setName("gestionar-rango")
+    .setDescription("Ascender o descender a un agente")
+    .addStringOption((o) =>
+      o
+        .setName("accion")
+        .setDescription("Qué hacer")
+        .setRequired(true)
+        .addChoices({ name: "⬆️ Ascender", value: "ascender" }, { name: "⬇️ Descender", value: "descender" }),
+    )
+    .addUserOption((o) => o.setName("agente").setDescription("Agente").setRequired(true))
+    .addStringOption((o) => o.setName("motivo").setDescription("Motivo (sale en el registro)").setMaxLength(500)),
+
+  async execute(interaction) {
+    if (await sinPermiso(interaction, "rango")) return;
+    const accion = interaction.options.getString("accion", true);
+    const agente = interaction.options.getMember("agente");
+    const motivo = interaction.options.getString("motivo") ?? "Sin motivo indicado";
+    if (!agente) return no(interaction, "Ese usuario no está en el servidor.");
+    if (agente.id === interaction.user.id && !esMando(interaction.member)) return no(interaction, "No puedes cambiar tu propio rango.");
+
+    const { guild } = interaction;
+    const rangos = cfg(guild.id).rangos;
+    const actual = rangoDe(agente);
+    const nuevo = accion === "ascender" ? actual + 1 : actual - 1;
+    if (accion === "descender" && actual < 0) return no(interaction, `<@${agente.id}> no tiene ningún rango.`);
+    if (nuevo < 0) return no(interaction, `<@${agente.id}> ya es **${rangos[0]}**, el rango más bajo. Para quitarle el rango, hazlo a mano.`);
+    if (nuevo >= rangos.length) return no(interaction, `<@${agente.id}> ya tiene el rango más alto.`);
+
+    if (!esMando(interaction.member)) {
+      const mio = rangoDe(interaction.member);
+      if (actual >= mio) return no(interaction, "Solo puedes gestionar a agentes de un rango inferior al tuyo.");
+      if (nuevo >= mio) return no(interaction, "No puedes ascender a nadie a tu rango ni por encima.");
+    }
+
+    const rolNuevo = rolDe(guild, rangos[nuevo]);
+    const rolActual = actual >= 0 ? rolDe(guild, rangos[actual]) : null;
+    if (!rolNuevo) return no(interaction, `No existe el rol **${rangos[nuevo]}** en el servidor.`);
+    for (const r of [rolNuevo, rolActual].filter(Boolean)) {
+      if (!r.editable) return no(interaction, `No puedo dar ni quitar el rol **${r.name}**: el rol del bot tiene que estar por encima de los rangos.`);
+    }
+
+    // escala: si cambia, se cambia también su rol (si existe)
+    const escAntes = actual >= 0 ? escalaDeRango(guild.id, actual) : null;
+    const escDespues = escalaDeRango(guild.id, nuevo);
+    const motivoAudit = `/gestionar-rango por ${interaction.user.tag}`;
+    await agente.roles.add(rolNuevo, motivoAudit);
+    if (rolActual) await agente.roles.remove(rolActual, motivoAudit);
+    if (escAntes?.id !== escDespues?.id) {
+      const a = escAntes && rolDe(guild, escAntes.nombre);
+      const b = escDespues && rolDe(guild, escDespues.nombre);
+      if (a?.editable) await agente.roles.remove(a, motivoAudit).catch(() => {});
+      if (b?.editable) await agente.roles.add(b, motivoAudit).catch(() => {});
+    }
+
+    const sube = accion === "ascender";
+    const payload = tarjeta({
+      guild,
+      tipo: sube ? "Ascenso" : "Descenso",
+      titulo: sube ? "Ascenso" : "Descenso",
+      subtitulo: escAntes?.id !== escDespues?.id && escDespues ? `Pasa a la ${escDespues.nombre}` : null,
+      campos: [
+        ["Agente", `<@${agente.id}>`],
+        ["Rango", `${actual >= 0 ? rangos[actual] : "Sin rango"}  ${sube ? "⬆️" : "⬇️"}  **${rangos[nuevo]}**`],
+        ["Motivo", motivo],
+      ],
+      por: interaction.user.id,
+    });
+    const msg = await publicar(interaction, "rangos", payload, { usuarios: [agente.id], dm: agente.user });
+    datos(guild.id).rangos.push({ agente: agente.id, de: actual, a: nuevo, motivo, por: interaction.user.id, at: Date.now() });
+    save();
+    return hecho(interaction, `<@${agente.id}> ahora es **${rangos[nuevo]}**.`, msg);
+  },
+};
