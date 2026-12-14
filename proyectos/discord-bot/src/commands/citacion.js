@@ -30,6 +30,7 @@ export async function citar(interaction, { iaa = false } = {}) {
     subtitulo: iaa ? "Presentarse es obligatorio. La conversación es confidencial." : "Presentarse en la fecha y el lugar indicados es obligatorio.",
     campos: [
       ["Agente citado", `<@${agente.id}>`],
+      ["Citado por", `<@${interaction.user.id}>`],
       ["Fecha y hora", fecha],
       ["Lugar", lugar],
       ["Motivo", motivo],

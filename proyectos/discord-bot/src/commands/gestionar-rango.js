@@ -75,6 +75,7 @@ export default {
       subtitulo: escAntes?.id !== escDespues?.id && escDespues ? `Pasa a la ${escDespues.nombre}` : null,
       campos: [
         ["Agente", `<@${agente.id}>`],
+        [sube ? "Ascendido por" : "Descendido por", `<@${interaction.user.id}>`],
         // rango anterior en gris → nuevo en verde (asciende) o rojo (desciende)
         ["Rango", ansi([actual >= 0 ? rangos[actual] : "Sin rango", "gris"], [sube ? "  ▲  " : "  ▼  ", sube ? "verde" : "rojo", true], [rangos[nuevo], sube ? "verde" : "rojo", true])],
         ["Motivo", motivo],

@@ -42,7 +42,7 @@ export default {
       tipo: "Sanción",
       numero,
       titulo: TIPOS[tipo],
-      campos: [["Agente", `<@${agente.id}>`], ["Tipo", TIPOS[tipo]], hasta && ["Hasta", fechaLarga(hasta)], ["Motivo", motivo]],
+      campos: [["Agente", `<@${agente.id}>`], ["Sancionado por", `<@${interaction.user.id}>`], ["Tipo", TIPOS[tipo]], hasta && ["Hasta", fechaLarga(hasta)], ["Motivo", motivo]],
       por: interaction.user.id,
       at: Date.now(),
       color: colorDe(interaction.guildId, "sancion"),

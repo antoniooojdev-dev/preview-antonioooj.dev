@@ -59,7 +59,6 @@ const ejemplo = (o) => tarjeta({ guild, por: BOT, pie: "EJEMPLO", ...o });
 // en los ejemplos, las menciones son a la cuenta del dueño del servidor (sin avisarle: allowed_mentions vacío)
 const YO = (await rest.get(Routes.guild(G))).owner_id;
 const M = `<@${YO}>`;
-const PRIVADO = `📨 Enviado por privado a ${M} · pendiente de confirmar lectura`;
 const LEIDO = `✅ Lectura confirmada por ${M} · ${"<t:" + Math.floor(Date.now() / 1000) + ":f>"}`;
 const DIA = 86400000;
 const canales = [
@@ -75,7 +74,7 @@ const canales = [
       tipo: "Citación", numero: 1, titulo: "Citación",
       subtitulo: "Presentarse en la fecha y el lugar indicados es obligatorio.",
       lectura: LEIDO,
-      campos: [["Agente citado", M], ["Fecha y hora", "16/12 a las 21:00"], ["Lugar", "Comisaría de Vespucci, despacho del capitán"], ["Motivo", "Revisión del informe de la persecución del 14/12."]],
+      campos: [["Agente citado", M], ["Citado por", `<@${BOT}>`], ["Fecha y hora", "16/12 a las 21:00"], ["Lugar", "Comisaría de Vespucci, despacho del capitán"], ["Motivo", "Revisión del informe de la persecución del 14/12."]],
     }),
   ]],
   [K.citacionesIaa, "citacionIaa", [
@@ -89,8 +88,7 @@ const canales = [
     ejemplo({
       tipo: "Citación de Asuntos internos", numero: 1, titulo: "Citación · Asuntos internos",
       subtitulo: "Presentarse es obligatorio. La conversación es confidencial.",
-      lectura: PRIVADO,
-      campos: [["Agente citado", M], ["Fecha y hora", "17/12 a las 20:30"], ["Lugar", "Oficina de Asuntos internos"], ["Motivo", "Denuncia #0003 por trato inadecuado a un detenido."]],
+      campos: [["Agente citado", M], ["Citado por", `<@${BOT}>`], ["Fecha y hora", "17/12 a las 20:30"], ["Lugar", "Oficina de Asuntos internos"], ["Motivo", "Denuncia #0003 por trato inadecuado a un detenido."]],
     }),
   ]],
   [K.rangos, "rangos", [
@@ -104,7 +102,7 @@ const canales = [
     ejemplo({
       tipo: "Ascenso", titulo: "Ascenso",
       lectura: LEIDO,
-      campos: [["Agente", M], ["Rango", ansi(["Oficial III+", "gris"], ["  ▲  ", "verde", true], ["Sargento I", "verde", true])], ["Motivo", "Buen desempeño en patrulla y en la formación de cadetes."]],
+      campos: [["Agente", M], ["Ascendido por", `<@${BOT}>`], ["Rango", ansi(["Oficial III+", "gris"], ["  ▲  ", "verde", true], ["Sargento I", "verde", true])], ["Motivo", "Buen desempeño en patrulla y en la formación de cadetes."]],
       subtitulo: "Pasa a la Escala de Supervisión",
     }),
   ]],
@@ -117,8 +115,8 @@ const canales = [
       pasa: "Sale aquí con su número y, si dura unos días, la fecha límite. Al agente le llega por privado con **Confirmar lectura**.",
     }),
     ejemplo({
-      tipo: "Sanción", numero: 1, titulo: "Suspensión de empleo", lectura: PRIVADO,
-      campos: [["Agente", M], ["Tipo", "Suspensión de empleo"], ["Hasta", fechaLarga(Date.now() + 3 * DIA)], ["Motivo", "Uso del vehículo patrulla fuera de servicio."]],
+      tipo: "Sanción", numero: 1, titulo: "Suspensión de empleo",
+      campos: [["Agente", M], ["Sancionado por", `<@${BOT}>`], ["Tipo", "Suspensión de empleo"], ["Hasta", fechaLarga(Date.now() + 3 * DIA)], ["Motivo", "Uso del vehículo patrulla fuera de servicio."]],
     }),
   ]],
   [K.multas, "multa", [
@@ -131,7 +129,7 @@ const canales = [
     }),
     ejemplo({
       tipo: "Multa retirada", numero: 1, titulo: "Multa retirada", subtitulo: "La multa queda anulada y no tiene que pagarse.",
-      campos: [["Ciudadano", "Carlos Méndez"], ["Multa", "Exceso de velocidad en Vinewood Blvd"], ["Importe", "$1.500"], ["Motivo", "El radar estaba mal calibrado ese día."]],
+      campos: [["Ciudadano", "Carlos Méndez"], ["Retirada por", `<@${BOT}>`], ["Multa", "Exceso de velocidad en Vinewood Blvd"], ["Importe", "$1.500"], ["Motivo", "El radar estaba mal calibrado ese día."]],
     }),
   ]],
   [K.ausencias, "ausencia", [
@@ -153,30 +151,31 @@ const canales = [
       titulo: "Códigos 9",
       comando: "/códigos-9 registrar | lista | modificar | retirar",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["registrar", "abre un formulario: implicado, su CitizenID, motivo y detalles"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y cambia lo que haga falta"], ["retirar", "elige el número y di por qué"]],
+      opciones: [["registrar", "casillas: implicado, citizenid, motivo y detalles (opcional); luego te sale la lista"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y rellena solo las casillas que cambien"], ["retirar", "elige el número y di por qué"]],
       pasa: "Cada código 9 tiene aquí su tarjeta (en verde), que se actualiza sola al modificarlo; al retirarlo pasa a rojo. La lista sale en amarillo.",
     }),
     ejemplo({
-      tipo: "Código 9", numero: 1, titulo: "Código 9",
-      campos: [["Implicado", "Tony Russo"], ["CitizenID", "`KXR48213`"], ["Motivo", "Sospechoso de varios robos a tiendas en Davis."], ["Detalles", "Sultan negro, matrícula 52XKR418. Suele ir acompañado."]],
+      tipo: "Código 9", numero: 1, titulo: "Nuevo código 9 registrado",
+      campos: [["Implicado", "Tony Russo"], ["CitizenID", "`KXR48213`"], ["Registrado por", `<@${BOT}>`], ["Motivo", "Sospechoso de varios robos a tiendas en Davis."], ["Detalles", "Sultan negro, matrícula 52XKR418. Suele ir acompañado."]],
     }),
   ]],
   [K.comunicados, "comunicado", [
     guia({
       titulo: "Comunicados",
-      comando: "/comunicados escala | division  [mencionar]",
+      comando: "/comunicados escala | division  titulo texto [mencionar]",
       quien: "**Escala:** desde Teniente I. **División:** sus miembros, desde Teniente I o los mandos.",
-      opciones: [["escala", c.escalas.map((e) => e.nombre).join(", ")], ["division", c.divisiones.map((d) => d.nombre).join(", ")], ["mencionar", "opcional: avisa a los roles de esa escala o división"]],
-      pasa: "Se abre un formulario (título y texto) y el comunicado sale aquí firmado y en nombre de esa escala o división.",
+      opciones: [["escala", c.escalas.map((e) => e.nombre).join(", ")], ["division", c.divisiones.map((d) => d.nombre).join(", ")], ["titulo", "título del comunicado"], ["texto", "el comunicado; escribe \\n para saltar de línea"], ["mencionar", "opcional: avisa a los roles de esa escala o división"]],
+      pasa: "El comunicado sale aquí firmado, en nombre de esa escala o división y con su color.",
     }),
     v2(
       box(
         [
-          withThumb(avatar, etiqueta("SAPD · Comunicado", "División"), h1("Nuevo horario de la academia"), "-# Desde la **Academia**"),
+          withThumb(avatar, etiqueta("SAPD · Comunicado", "División", `<t:${Math.floor(Date.now() / 1000)}:f>`), h1("Nuevo horario de la academia"), "-# Desde la **Academia**"),
           "===",
           "A partir del lunes, las clases para cadetes serán a las **20:00** en la sala de formación de la comisaría. La asistencia es obligatoria para pasar a Oficial I.",
           "---",
-          `-# Firmado por <@${BOT}>  ·  EJEMPLO`,
+          `-# Firmado por <@${BOT}>`,
+          "-# EJEMPLO",
         ],
         color,
       ),

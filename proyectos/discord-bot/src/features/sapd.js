@@ -148,23 +148,30 @@ export const campo = (i, titulo, valor) => `**\`${String(i).padStart(2, "0")}\` 
  * Tarjeta del registro: cabecera con logo, campos numerados y pie con autor y fecha.
  * @param {{ guild, tipo, numero?, titulo, subtitulo?, campos: [titulo, valor][], por, at?, pie?, color? }} o
  */
-export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, por, at = Date.now(), pie, color, lectura }) {
+export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, at = Date.now(), pie, color, lectura }) {
   const g = de(guild.id);
-  const cabecera = [etiqueta("SAPD", numero ? `${tipo} **#${pad(numero)}**` : tipo), h1(titulo), subtitulo && `-# ${subtitulo}`];
   const url = logo(guild);
+  // cabecera siempre de 3 líneas (etiqueta con la fecha, título y subtítulo) para que el hueco
+  // hasta la barra sea igual en todas las tarjetas. Quién lo hace va en los campos.
+  const pieLineas = [pie && `-# ${pie}`, lectura && `-# ${lectura}`].filter(Boolean);
   return v2(
     box(
       [
-        url ? withThumb(url, ...cabecera) : cabecera,
+        cabeceraSapd(url, etiqueta("SAPD", numero ? `${tipo} **#${pad(numero)}**` : tipo, discordTime(at, "f")), titulo, subtitulo),
         "===",
         campos.filter(Boolean).map(([t, v], i) => campo(i + 1, t, v)).join("\n\n"),
-        "---",
-        `-# Por <@${por}> · ${discordTime(at, "f")}${pie ? `  ·  ${pie}` : ""}`,
-        lectura && `-# ${lectura}`,
+        pieLineas.length && "---",
+        ...pieLineas,
       ],
       color ?? g.tema.color,
     ),
   );
+}
+
+/** Cabecera común de la SAPD: etiqueta, título y subtítulo (por defecto el nombre del cuerpo), con el logo */
+export function cabeceraSapd(url, linea, titulo, subtitulo) {
+  const lineas = [linea, h1(titulo), `-# ${subtitulo || "San Andreas Police Department"}`];
+  return url ? withThumb(url, ...lineas) : lineas;
 }
 
 /** Publica en el canal del registro mencionando solo a `usuarios` */
@@ -178,17 +185,17 @@ export async function publicar(interaction, clave, payload, { usuarios = [] } = 
 // usuario por privado con un botón. Al pulsarlo, el botón pasa a «Lectura confirmada» y la tarjeta
 // del canal lo indica. El botón funciona por privado: customId sapd:leido:<guildId>:<clave>.
 
-/** Línea de estado de la lectura en la tarjeta del canal */
+/** Línea de estado de la lectura en la tarjeta del canal (nada mientras está pendiente) */
 const lecturaCanal = (a) =>
   a.leido
     ? `✅ Lectura confirmada por <@${a.usuario}> · ${discordTime(a.leido, "f")}`
     : a.dm
-      ? `📨 Enviado por privado a <@${a.usuario}> · pendiente de confirmar lectura`
+      ? null
       : `⚠️ No se ha podido avisar por privado a <@${a.usuario}> (tiene los mensajes directos cerrados)`;
 
 /** Mensaje privado: la tarjeta + botón de confirmar lectura */
 function avisoPrivado(guild, clave, a) {
-  const p = tarjeta({ guild, ...a.card, lectura: a.leido ? `✅ Lectura confirmada · ${discordTime(a.leido, "f")}` : `Servidor: **${guild.name}**` });
+  const p = tarjeta({ guild, ...a.card, lectura: a.leido ? `✅ Lectura confirmada · ${discordTime(a.leido, "f")}` : null });
   return {
     ...p,
     components: [
@@ -196,7 +203,7 @@ function avisoPrivado(guild, clave, a) {
       row(
         btn(`sapd:leido:${guild.id}:${clave}`, a.leido ? "Lectura confirmada" : "Confirmar lectura", {
           emoji: a.leido ? "✅" : "📖",
-          style: a.leido ? ButtonStyle.Secondary : ButtonStyle.Primary,
+          style: ButtonStyle.Success, // verde (también ya confirmada, desactivado)
           disabled: !!a.leido,
         }),
       ),

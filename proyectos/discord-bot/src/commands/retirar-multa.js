@@ -32,6 +32,7 @@ export default {
       subtitulo: "La multa queda anulada y no tiene que pagarse.",
       campos: [
         ["Ciudadano", usuario ? `${ciudadano} · <@${usuario.id}>` : ciudadano],
+        ["Retirada por", `<@${interaction.user.id}>`],
         referencia && ["Multa", referencia],
         importe !== null && ["Importe", `$${importe.toLocaleString("es-ES")}`],
         ["Motivo", motivo],
