@@ -121,11 +121,13 @@ export const servidores = {
         citacion: 0x3b82f6, // azul
         citacionIaa: 0xf472b6, // rosa (Asuntos internos)
         ascenso: 0x22c55e, // verde
-        descenso: 0xf97316, // naranja
+        descenso: 0xef4444, // rojo
         sancion: 0xef4444, // rojo
         multa: 0x14b8a6, // turquesa
         ausencia: 0x94a3b8, // gris azulado
-        codigo9: 0xfacc15, // amarillo
+        codigo9: 0x22c55e, // verde: registrado (y modificado)
+        codigo9Retirado: 0xef4444, // rojo: retirado
+        codigo9Lista: 0xfacc15, // amarillo: /códigos-9 lista
         radio: 0x38bdf8, // celeste
         denuncia: 0xa78bfa, // violeta
         comunicado: 0xfad97f, // dorado

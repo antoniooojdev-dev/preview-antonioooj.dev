@@ -145,7 +145,7 @@ const canales = [
       comando: "/códigos-9 registrar | lista | modificar | retirar",
       quien: "Desde **Sargento I**, y los mandos.",
       opciones: [["registrar", "abre un formulario: implicado, motivo y detalles"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y cambia lo que haga falta"], ["retirar", "elige el número y di por qué"]],
-      pasa: "Cada código 9 tiene aquí su tarjeta, que se actualiza sola al modificarlo o retirarlo (en gris).",
+      pasa: "Cada código 9 tiene aquí su tarjeta (en verde), que se actualiza sola al modificarlo; al retirarlo pasa a rojo. La lista sale en amarillo.",
     }),
     ejemplo({
       tipo: "Código 9", numero: 1, titulo: "Código 9",

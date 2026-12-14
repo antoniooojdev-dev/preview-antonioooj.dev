@@ -28,7 +28,7 @@ function tarjetaCodigo(guild, c) {
     ],
     por: c.por,
     at: c.at,
-    color: c.retirado ? 0x6b7280 : colorDe(guild.id, "codigo9"),
+    color: colorDe(guild.id, c.retirado ? "codigo9Retirado" : "codigo9"),
   });
 }
 
@@ -125,7 +125,7 @@ export default {
               filas.length ? filas.join("\n\n") : "No hay ningún código 9 activo.",
               lista.length > 30 && `-# Y ${lista.length - 30} más.`,
             ],
-            colorDe(interaction.guildId, "codigo9"),
+            colorDe(interaction.guildId, "codigo9Lista"),
           ),
         ),
       );
