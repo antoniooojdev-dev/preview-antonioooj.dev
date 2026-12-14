@@ -103,16 +103,17 @@ export const servidores = {
         comunicadoDivision: "Teniente I",
         denuncia: "division:internal|Teniente I",
       },
-      // canal de cada registro; vacío = el canal donde se usa el comando
+      // canal de cada registro (categoría REVOLUCIÓN SHOW); vacío = el canal donde se usa el comando
       canales: {
-        citaciones: "",
-        citacionesIaa: "",
-        rangos: "",
-        sanciones: "",
-        multas: "",
-        ausencias: "",
-        codigos9: "",
-        comunicados: "",
+        citaciones: "1582074368165421116",
+        citacionesIaa: "1582074369511792721",
+        rangos: "1582074370950561888", // gestion-rangos
+        sanciones: "1582074372720427081",
+        multas: "1582074374633169047", // multas-retiradas
+        ausencias: "1582074376235389039",
+        codigos9: "1582074377812451488",
+        comunicados: "1582071511270031380",
+        // solo guía y hoja fija: códigos-radiales 1582074379288846466 · denuncias 1582074380849127586
       },
       // tipos de ticket que son denuncias (/resolucion-denuncia)
       ticketsDenuncia: ["denuncia_agente", "denuncia_suceso"],

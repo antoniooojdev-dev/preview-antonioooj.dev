@@ -1,0 +1,233 @@
+// Guía + ejemplo de cada comando SAPD en sus canales (categoría REVOLUCIÓN SHOW del servidor
+// 845710322950209587). La primera vez envía; después edita los mismos mensajes (IDs en
+// data/extra.json → <guild>.sapd). Solo REST: no hace falta parar el bot.
+//   node --env-file=.env src/servidor/sapd-ejemplos.js
+
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { REST, Routes } from "discord.js";
+import { de } from "../config.js";
+import { servidores } from "../servidores.js";
+import { cfg, tarjeta } from "../features/sapd.js";
+import { box, etiqueta, h1, h3, v2, withThumb } from "../lib/ui.js";
+import { log } from "../lib/logger.js";
+
+const G = "845710322950209587";
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const FILE = join(RAIZ, "data/extra.json");
+const guardados = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
+const rest = new REST().setToken(process.env.DISCORD_TOKEN);
+
+const c = cfg(G);
+const K = c.canales;
+const RADIO = "1582074379288846466";
+const DENUNCIAS = "1582074380849127586";
+const PANEL_TICKETS = servidores[G].channels.abrir_ticket;
+const color = de(G).tema.color;
+
+// el bot en este servidor: su foto (la de SAPD) para las tarjetas
+const yo = await rest.get(Routes.guildMember(G, (await rest.get(Routes.user("@me"))).id));
+const avatar = yo.avatar
+  ? `https://cdn.discordapp.com/guilds/${G}/users/${yo.user.id}/avatars/${yo.avatar}.png?size=256`
+  : `https://cdn.discordapp.com/avatars/${yo.user.id}/${yo.user.avatar}.png?size=256`;
+const guild = { id: G, members: { me: { displayAvatarURL: () => avatar } } };
+const BOT = yo.user.id;
+
+/** Guía: qué hace el comando, quién lo usa, sus opciones y qué pasa después */
+function guia({ titulo, comando, quien, opciones = [], pasa }) {
+  return v2(
+    box(
+      [
+        withThumb(avatar, etiqueta("SAPD", "Cómo funciona"), h1(titulo), `-# ${comando}`),
+        "===",
+        `**QUIÉN PUEDE USARLO**\n${quien}`,
+        opciones.length && `**OPCIONES**\n${opciones.map(([o, t]) => `\`${o}\`  ·  ${t}`).join("\n")}`,
+        `**QUÉ PASA**\n${pasa}`,
+        "---",
+        "-# Debajo tienes un ejemplo de cómo queda.",
+      ],
+      color,
+    ),
+  );
+}
+
+/** Ejemplo: la tarjeta de verdad, con datos de prueba */
+const ejemplo = (o) => tarjeta({ guild, por: BOT, pie: "EJEMPLO", ...o });
+
+const P = (n) => `**${n}**`;
+const canales = [
+  [K.citaciones, "citacion", [
+    guia({
+      titulo: "Citaciones",
+      comando: "/citación agente fecha motivo [lugar]",
+      quien: "Desde **Sargento I**, y los mandos.",
+      opciones: [["agente", "a quién se cita"], ["fecha", "día y hora, como texto (ej.: 16/12 a las 21:00)"], ["motivo", "por qué se le cita"], ["lugar", "opcional; si no, «Comisaría»"]],
+      pasa: "La citación sale en este canal con su número y al agente le llega una copia por privado.",
+    }),
+    ejemplo({
+      tipo: "Citación", numero: 1, titulo: "Citación",
+      subtitulo: "Presentarse en la fecha y el lugar indicados es obligatorio.",
+      campos: [["Agente citado", `${P("Oficial II · John Miller")} (placa 1042)`], ["Fecha y hora", "16/12 a las 21:00"], ["Lugar", "Comisaría de Vespucci, despacho del capitán"], ["Motivo", "Revisión del informe de la persecución del 14/12."]],
+    }),
+  ]],
+  [K.citacionesIaa, "citacionIaa", [
+    guia({
+      titulo: "Citaciones de Asuntos internos",
+      comando: "/citación-iaa agente fecha motivo [lugar]",
+      quien: "Solo la división **Asuntos internos**, y los mandos.",
+      opciones: [["agente", "agente investigado"], ["fecha", "día y hora"], ["motivo", "qué se investiga"], ["lugar", "opcional"]],
+      pasa: "Igual que una citación, pero de Asuntos internos: tarjeta aquí y copia por privado al agente.",
+    }),
+    ejemplo({
+      tipo: "Citación de Asuntos internos", numero: 1, titulo: "Citación · Asuntos internos",
+      subtitulo: "Presentarse es obligatorio. La conversación es confidencial.",
+      campos: [["Agente citado", `${P("Sargento I · Laura Vega")} (placa 2210)`], ["Fecha y hora", "17/12 a las 20:30"], ["Lugar", "Oficina de Asuntos internos"], ["Motivo", "Denuncia #0003 por trato inadecuado a un detenido."]],
+    }),
+  ]],
+  [K.rangos, "rangos", [
+    guia({
+      titulo: "Gestión de rangos",
+      comando: "/gestionar-rango accion agente [motivo]",
+      quien: "Desde **Teniente I**, y los mandos. Solo a agentes de rango inferior al tuyo y nunca hasta tu rango.",
+      opciones: [["accion", "⬆️ Ascender o ⬇️ Descender (un rango)"], ["agente", "a quién"], ["motivo", "opcional; sale en el registro"]],
+      pasa: `El bot le quita el rol del rango actual y le pone el siguiente o el anterior; si cambia de escala, también el rol de la escala. Orden: ${c.rangos.join(" › ")}.`,
+    }),
+    ejemplo({
+      tipo: "Ascenso", titulo: "Ascenso",
+      campos: [["Agente", `${P("Oficial III+ · Mark Rivera")} (placa 1187)`], ["Rango", "Oficial III+  ⬆️  **Sargento I**"], ["Motivo", "Buen desempeño en patrulla y en la formación de cadetes."]],
+      subtitulo: "Pasa a la Escala de Supervisión",
+    }),
+  ]],
+  [K.sanciones, "sancion", [
+    guia({
+      titulo: "Sanciones",
+      comando: "/registrar-sanción agente tipo motivo [duracion]",
+      quien: "Desde **Sargento I**, y los mandos.",
+      opciones: [["tipo", "Amonestación verbal, Amonestación escrita, Suspensión de empleo, Degradación o Expulsión del cuerpo"], ["motivo", "qué ha pasado"], ["duracion", "opcional (ej.: 3 días)"]],
+      pasa: "Sale aquí con su número y cuántas sanciones lleva el agente; al agente le llega por privado.",
+    }),
+    ejemplo({
+      tipo: "Sanción", numero: 1, titulo: "Suspensión de empleo", subtitulo: "Es su sanción número 2",
+      campos: [["Agente", `${P("Oficial I · Chris Doyle")} (placa 1310)`], ["Tipo", "Suspensión de empleo"], ["Duración", "3 días"], ["Motivo", "Uso del vehículo patrulla fuera de servicio."]],
+    }),
+  ]],
+  [K.multas, "multa", [
+    guia({
+      titulo: "Multas retiradas",
+      comando: "/retirar-multa ciudadano motivo [importe] [referencia] [usuario]",
+      quien: "Desde **Sargento I**, y los mandos.",
+      opciones: [["ciudadano", "nombre en el rol"], ["motivo", "por qué se anula"], ["importe", "opcional, en $"], ["referencia", "opcional: número o concepto"], ["usuario", "opcional: su Discord, para avisarle por privado"]],
+      pasa: "Queda constancia aquí de que esa multa está anulada.",
+    }),
+    ejemplo({
+      tipo: "Multa retirada", numero: 1, titulo: "Multa retirada", subtitulo: "La multa queda anulada y no tiene que pagarse.",
+      campos: [["Ciudadano", "Carlos Méndez"], ["Multa", "Exceso de velocidad en Vinewood Blvd"], ["Importe", "$1.500"], ["Motivo", "El radar estaba mal calibrado ese día."]],
+    }),
+  ]],
+  [K.ausencias, "ausencia", [
+    guia({
+      titulo: "Ausencias",
+      comando: "/ausencia desde hasta motivo",
+      quien: "**Cualquier agente** (con rango).",
+      opciones: [["desde", "fecha de inicio"], ["hasta", "fecha de vuelta"], ["motivo", "por qué"]],
+      pasa: "Tu ausencia sale aquí para que los mandos lo sepan.",
+    }),
+    ejemplo({
+      tipo: "Ausencia", numero: 1, titulo: "Ausencia",
+      campos: [["Agente", `${P("Detective I · Sarah Collins")} (placa 1504)`], ["Periodo", "Del **20/12** al **27/12**"], ["Motivo", "Vacaciones de Navidad."]],
+    }),
+  ]],
+  [K.codigos9, "codigo9", [
+    guia({
+      titulo: "Códigos 9",
+      comando: "/códigos-9 registrar | lista | modificar | retirar",
+      quien: "Desde **Sargento I**, y los mandos.",
+      opciones: [["registrar", "abre un formulario: implicado, motivo y detalles"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y cambia lo que haga falta"], ["retirar", "elige el número y di por qué"]],
+      pasa: "Cada código 9 tiene aquí su tarjeta, que se actualiza sola al modificarlo o retirarlo (en gris).",
+    }),
+    ejemplo({
+      tipo: "Código 9", numero: 1, titulo: "Código 9",
+      campos: [["Implicado", "Tony Russo"], ["Motivo", "Sospechoso de varios robos a tiendas en Davis."], ["Detalles", "Sultan negro, matrícula 52XKR418. Suele ir acompañado."]],
+    }),
+  ]],
+  [K.comunicados, "comunicado", [
+    guia({
+      titulo: "Comunicados",
+      comando: "/comunicados escala | division  [mencionar]",
+      quien: "**Escala:** desde Teniente I. **División:** sus miembros, desde Teniente I o los mandos.",
+      opciones: [["escala", c.escalas.map((e) => e.nombre).join(", ")], ["division", c.divisiones.map((d) => d.nombre).join(", ")], ["mencionar", "opcional: avisa a los roles de esa escala o división"]],
+      pasa: "Se abre un formulario (título y texto) y el comunicado sale aquí firmado y en nombre de esa escala o división.",
+    }),
+    v2(
+      box(
+        [
+          withThumb(avatar, etiqueta("SAPD · Comunicado", "División"), h1("Nuevo horario de la academia"), "-# Desde la **Academia**"),
+          "===",
+          "A partir del lunes, las clases para cadetes serán a las **20:00** en la sala de formación de la comisaría. La asistencia es obligatoria para pasar a Oficial I.",
+          "---",
+          `-# Firmado por <@${BOT}>  ·  EJEMPLO`,
+        ],
+        color,
+      ),
+    ),
+  ]],
+  [RADIO, "radio", [
+    v2(
+      box(
+        [
+          withThumb(avatar, etiqueta("SAPD", "Radio"), h1("Códigos radiales"), "-# También con **/códigos-radiales** (solo lo ves tú), desde cualquier canal."),
+          ...c.codigosRadiales.flatMap(([t, cods]) => ["===", [`**${t.toLocaleUpperCase("es-ES")}**`, ...cods.map(([k, v]) => `\`${k}\`  ·  ${v}`)].join("\n")]),
+        ],
+        color,
+      ),
+    ),
+  ]],
+  [DENUNCIAS, "denuncia", [
+    guia({
+      titulo: "Denuncias",
+      comando: "Ticket «Denuncia a un agente» o «Denuncia de un suceso»  ·  /resolucion-denuncia",
+      quien: `**Denunciar:** cualquiera, desde el panel de tickets de <#${PANEL_TICKETS}>.\n**Resolver:** Asuntos internos, desde Teniente I o los mandos, dentro del ticket.`,
+      opciones: [["estado", "Procedente, Improcedente, En investigación o Archivada"], ["motivo", "motivo y medidas tomadas"]],
+      pasa: "La resolución sale en el ticket con «Confirmar lectura»: quien denunció no puede cerrarlo hasta confirmarla, y sale también en el aviso por privado y en la transcripción.",
+    }),
+    v2(
+      box(
+        [
+          etiqueta("Revolución Los Santos", "Ticket **#0012**  ·  EJEMPLO"),
+          h3("Resolución"),
+          "---",
+          "**`01`  ESTADO**\n✅ **Procedente**",
+          "**`02`  MOTIVO**\nSe confirma el trato inadecuado. El agente queda suspendido 3 días y recibe formación adicional.",
+          "---",
+          `-# Por <@${BOT}>`,
+        ],
+        color,
+      ),
+    ),
+  ]],
+];
+
+const ids = ((guardados[G] ??= {}).sapd ??= {});
+for (const [canal, clave, mensajes] of canales) {
+  if (!canal) {
+    log.warn(`${clave}: falta el canal`);
+    continue;
+  }
+  ids[clave] ??= [];
+  for (const [i, m] of mensajes.entries()) {
+    const body = { ...JSON.parse(JSON.stringify(m)), allowed_mentions: { parse: [] } };
+    if (ids[clave][i]) {
+      try {
+        await rest.patch(Routes.channelMessage(canal, ids[clave][i]), { body });
+        continue;
+      } catch (err) {
+        if (err?.status !== 404) throw err;
+      }
+    }
+    const msg = await rest.post(Routes.channelMessages(canal), { body });
+    ids[clave][i] = msg.id;
+  }
+  log.info(`${clave}: ${mensajes.length} mensaje(s) en ${canal}`);
+}
+writeFileSync(FILE, JSON.stringify(guardados, null, 2));
