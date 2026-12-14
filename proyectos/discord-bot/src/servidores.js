@@ -37,7 +37,7 @@ export const servidores = {
   // Revolución Los Santos · servidor de roleplay (FiveM)
   "845710322950209587": {
     nombre: "Revolución Los Santos",
-    perfil: { nick: "Revolución Los Santos", avatar: "assets/servidores/revolucion/icono.png" },
+    perfil: { nick: "SAPD - Soporte", avatar: "assets/servidores/revolucion/sapd.png" },
     logo: { banner: "assets/servidores/revolucion/banner.jpg" },
     // dorado y oscuro (el mismo dorado que antoniooojdev_police_revolucion): barra de los recuadros
     // y de los avisos; los botones verdes pasan a grises oscuros
