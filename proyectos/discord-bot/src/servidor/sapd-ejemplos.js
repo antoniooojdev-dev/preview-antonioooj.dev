@@ -209,6 +209,19 @@ const canales = [
   ]],
 ];
 
+// color de cada canal: guía y ejemplo con la barra de su tipo
+const CL = c.colores;
+const COLOR = {
+  citacion: [CL.citacion], citacionIaa: [CL.citacionIaa], rangos: [CL.ascenso], sancion: [CL.sancion], multa: [CL.multa],
+  ausencia: [CL.ausencia], codigo9: [CL.codigo9], radio: [CL.radio],
+  comunicado: [CL.comunicado, c.divisiones.find((d) => d.id === "academy").color],
+  denuncia: [CL.denuncia, 0x22c55e],
+};
+const pintar = (body, color) => {
+  if (color !== undefined) for (const x of body.components ?? []) if (x.type === 17) x.accent_color = color;
+  return body;
+};
+
 const ids = ((guardados[G] ??= {}).sapd ??= {});
 for (const [canal, clave, mensajes] of canales) {
   if (!canal) {
@@ -217,7 +230,7 @@ for (const [canal, clave, mensajes] of canales) {
   }
   ids[clave] ??= [];
   for (const [i, m] of mensajes.entries()) {
-    const body = { ...JSON.parse(JSON.stringify(m)), allowed_mentions: { parse: [] } };
+    const body = pintar({ ...JSON.parse(JSON.stringify(m)), allowed_mentions: { parse: [] } }, COLOR[clave]?.[i] ?? COLOR[clave]?.[0]);
     if (ids[clave][i]) {
       try {
         await rest.patch(Routes.channelMessage(canal, ids[clave][i]), { body });

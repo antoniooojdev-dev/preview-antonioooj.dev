@@ -71,8 +71,11 @@ for (const [guildId, s] of Object.entries(servidores)) {
   if (s.modulos.includes("tickets")) {
     // varios paneles (cada uno con sus tipos) o uno con todos
     const paneles = s.panelesTickets ?? [{ clave: "tickets", canal: s.channels.abrir_ticket }];
+    // banner: false → ese panel sale sin el logo del servidor
     for (const p of paneles) {
-      await publicar(guildId, p.clave, p.canal, ticketsPanel(guildId, { banner, tipos: p.tipos, titulo: p.titulo, texto: p.texto }), adjunto);
+      const conLogo = p.banner !== false;
+      const panel = ticketsPanel(guildId, { banner: conLogo ? banner : undefined, tipos: p.tipos, titulo: p.titulo, texto: p.texto });
+      await publicar(guildId, p.clave, p.canal, panel, conLogo ? adjunto : null);
     }
   }
 }

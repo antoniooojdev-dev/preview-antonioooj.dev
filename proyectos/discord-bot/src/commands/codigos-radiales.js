@@ -2,8 +2,7 @@
 // policía), solo para quien lo usa. Lista en servidores.js → sapd.codigosRadiales.
 
 import { SlashCommandBuilder } from "discord.js";
-import { de } from "../config.js";
-import { cfg, logo, sinPermiso } from "../features/sapd.js";
+import { cfg, colorDe, logo, sinPermiso } from "../features/sapd.js";
 import { box, etiqueta, h1, v2Ephemeral, withThumb } from "../lib/ui.js";
 
 export default {
@@ -25,7 +24,7 @@ export default {
               [`**${titulo.toLocaleUpperCase("es-ES")}**`, ...codigos.map(([c, t]) => `\`${c}\`  ·  ${t}`)].join("\n"),
             ]),
           ],
-          de(interaction.guildId).tema.color,
+          colorDe(interaction.guildId, "radio"),
         ),
       ),
     );

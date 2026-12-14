@@ -1,7 +1,7 @@
 // /ausencia · un agente avisa de que estará ausente (desde, hasta y motivo). Tarjeta en el canal de ausencias.
 
 import { SlashCommandBuilder } from "discord.js";
-import { datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 export default {
@@ -31,6 +31,7 @@ export default {
         ["Motivo", motivo],
       ],
       por: interaction.user.id,
+      color: colorDe(interaction.guildId, "ausencia"),
     });
     const msg = await publicar(interaction, "ausencias", payload);
     datos(interaction.guildId).ausencias.push({ numero, agente: interaction.user.id, desde, hasta, motivo, at: Date.now() });

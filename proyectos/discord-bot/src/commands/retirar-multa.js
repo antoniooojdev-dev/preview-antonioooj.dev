@@ -1,7 +1,7 @@
 // /retirar-multa · deja constancia de que se retira (anula) una multa a un ciudadano.
 
 import { SlashCommandBuilder } from "discord.js";
-import { datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 export default {
@@ -37,6 +37,7 @@ export default {
         ["Motivo", motivo],
       ],
       por: interaction.user.id,
+      color: colorDe(interaction.guildId, "multa"),
     });
     const msg = await publicar(interaction, "multas", payload, { usuarios: usuario ? [usuario.id] : [], dm: usuario });
     datos(interaction.guildId).multas.push({ numero, ciudadano, usuario: usuario?.id, importe, referencia, motivo, por: interaction.user.id, at: Date.now() });

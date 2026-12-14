@@ -2,7 +2,7 @@
 // sanciones (con cuántas lleva) y copia por privado.
 
 import { SlashCommandBuilder } from "discord.js";
-import { datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 const TIPOS = {
@@ -47,6 +47,7 @@ export default {
       subtitulo: previas ? `Es su sanción número ${previas + 1}` : "Primera sanción de este agente",
       campos: [["Agente", `<@${agente.id}>`], ["Tipo", TIPOS[tipo]], duracion && ["Duración", duracion], ["Motivo", motivo]],
       por: interaction.user.id,
+      color: colorDe(interaction.guildId, "sancion"),
     });
     const msg = await publicar(interaction, "sanciones", payload, { usuarios: [agente.id], dm: agente });
     d.sanciones.push({ numero, agente: agente.id, tipo, motivo, duracion, por: interaction.user.id, at: Date.now(), msg: msg.url });

@@ -3,7 +3,7 @@
 // su rango o más (salvo los mandos: Jefe, SubJefe, Owner, Admin). Tarjeta en el canal de rangos.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { cfg, datos, escalaDeRango, esMando, hecho, publicar, rangoDe, rolDe, sinPermiso, tarjeta } from "../features/sapd.js";
+import { cfg, colorDe, datos, escalaDeRango, esMando, hecho, publicar, rangoDe, rolDe, sinPermiso, tarjeta } from "../features/sapd.js";
 import { fail } from "../lib/embeds.js";
 import { save } from "../lib/store.js";
 
@@ -78,6 +78,7 @@ export default {
         ["Motivo", motivo],
       ],
       por: interaction.user.id,
+      color: colorDe(guild.id, sube ? "ascenso" : "descenso"),
     });
     const msg = await publicar(interaction, "rangos", payload, { usuarios: [agente.id], dm: agente.user });
     datos(guild.id).rangos.push({ agente: agente.id, de: actual, a: nuevo, motivo, por: interaction.user.id, at: Date.now() });

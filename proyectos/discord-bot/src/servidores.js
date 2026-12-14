@@ -70,22 +70,23 @@ export const servidores = {
       ],
       roles: {},
       escalas: [
-        { id: "basica", nombre: "Escala Básica", desde: "Cadete", hasta: "Oficial III+" },
-        { id: "supervision", nombre: "Escala de Supervisión", desde: "Sargento I", hasta: "Detective III" },
-        { id: "ejecutiva", nombre: "Escala Ejecutiva", desde: "Teniente I", hasta: "Capitán II" },
-        { id: "superior", nombre: "Escala Superior", desde: "Comandante", hasta: "Jefe de SAPD" },
+        { id: "basica", nombre: "Escala Básica", desde: "Cadete", hasta: "Oficial III+", color: 0x60a5fa },
+        { id: "supervision", nombre: "Escala de Supervisión", desde: "Sargento I", hasta: "Detective III", color: 0x34d399 },
+        { id: "ejecutiva", nombre: "Escala Ejecutiva", desde: "Teniente I", hasta: "Capitán II", color: 0xf59e0b },
+        { id: "superior", nombre: "Escala Superior", desde: "Comandante", hasta: "Jefe de SAPD", color: 0xfad97f },
       ],
       divisiones: [
-        { id: "patrol", nombre: "Patrulla" },
-        { id: "traffic", nombre: "Tráfico" },
-        { id: "detective", nombre: "Investigación" },
-        { id: "swat", nombre: "SOB" },
-        { id: "air", nombre: "Unidad aérea" },
-        { id: "k9", nombre: "Unidad canina" },
-        { id: "negotiation", nombre: "Negociaciones" },
-        { id: "pr", nombre: "Relaciones públicas" },
-        { id: "internal", nombre: "Asuntos internos" },
-        { id: "academy", nombre: "Academia" },
+        // colores = los de Config.Divisions del script de policía
+        { id: "patrol", nombre: "Patrulla", color: 0x7dd3fc },
+        { id: "traffic", nombre: "Tráfico", color: 0xfacc15 },
+        { id: "detective", nombre: "Investigación", color: 0xa78bfa },
+        { id: "swat", nombre: "SOB", color: 0xf87171 },
+        { id: "air", nombre: "Unidad aérea", color: 0x34d399 },
+        { id: "k9", nombre: "Unidad canina", color: 0xfb923c },
+        { id: "negotiation", nombre: "Negociaciones", color: 0x22c55e },
+        { id: "pr", nombre: "Relaciones públicas", color: 0xc084fc },
+        { id: "internal", nombre: "Asuntos internos", color: 0xf472b6 },
+        { id: "academy", nombre: "Academia", color: 0x94a3b8 },
       ],
       // rango mínimo · "agente" = cualquier rango · "division:<id>" · varias con «|»
       // (Jefe, SubJefe, Owner y Admin pueden siempre)
@@ -114,6 +115,20 @@ export const servidores = {
         codigos9: "1582074377812451488",
         comunicados: "1582071511270031380",
         // solo guía y hoja fija: códigos-radiales 1582074379288846466 · denuncias 1582074380849127586
+      },
+      // color de la barra de cada tarjeta (los comunicados usan el de su escala o división)
+      colores: {
+        citacion: 0x3b82f6, // azul
+        citacionIaa: 0xf472b6, // rosa (Asuntos internos)
+        ascenso: 0x22c55e, // verde
+        descenso: 0xf97316, // naranja
+        sancion: 0xef4444, // rojo
+        multa: 0x14b8a6, // turquesa
+        ausencia: 0x94a3b8, // gris azulado
+        codigo9: 0xfacc15, // amarillo
+        radio: 0x38bdf8, // celeste
+        denuncia: 0xa78bfa, // violeta
+        comunicado: 0xfad97f, // dorado
       },
       // tipos de ticket que son denuncias (/resolucion-denuncia)
       ticketsDenuncia: ["denuncia_agente", "denuncia_suceso"],
@@ -169,12 +184,14 @@ export const servidores = {
         clave: "tickets",
         canal: "1582071496627720242", // tickets
         titulo: "Soporte",
+        banner: false, // sin el logo del servidor
         tipos: ["comisionado", "staff", "denuncia_suceso", "bug", "otro"],
       },
       {
         clave: "tickets_iaa",
         canal: "1582075483686830240", // tickets-iaa
         titulo: "Asuntos internos",
+        banner: false,
         texto: "Denuncias sobre la conducta de un agente de la SAPD. Se abre un canal __privado__ con Asuntos internos: todo lo que cuentes es confidencial.",
         tipos: ["denuncia_agente"],
       },

@@ -6,7 +6,7 @@
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
 import { de } from "../config.js";
 import {
-  autocompletar, canal, cfg, datos, enDivision, entrada, hecho, logo, modal, puede, rangosDeEscala, registrarModal, rolDe, sinPermiso,
+  autocompletar, canal, cfg, colorDe, datos, enDivision, entrada, hecho, logo, modal, puede, rangosDeEscala, registrarModal, rolDe, sinPermiso,
 } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
 import { fail } from "../lib/embeds.js";
@@ -43,7 +43,7 @@ registrarModal("comunicado", async (interaction, tipo, id, mencionar) => {
     ...v2(
       box(
         [url ? withThumb(url, ...cabecera) : cabecera, "===", texto, "---", `-# Firmado por <@${interaction.user.id}> · ${discordTime(Date.now(), "f")}`],
-        de(interaction.guildId).tema.color,
+        g.color ?? colorDe(interaction.guildId, "comunicado"),
       ),
     ),
     allowedMentions: { parse: [] },

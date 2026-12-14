@@ -4,7 +4,7 @@
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
 import { de } from "../config.js";
-import { datos, entrada, hecho, logo, modal, pad, publicar, puede, registrarModal, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, entrada, hecho, logo, modal, pad, publicar, puede, registrarModal, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
 import { fail } from "../lib/embeds.js";
 import { save } from "../lib/store.js";
@@ -28,7 +28,7 @@ function tarjetaCodigo(guild, c) {
     ],
     por: c.por,
     at: c.at,
-    color: c.retirado ? 0x6b7280 : undefined,
+    color: c.retirado ? 0x6b7280 : colorDe(guild.id, "codigo9"),
   });
 }
 
@@ -125,7 +125,7 @@ export default {
               filas.length ? filas.join("\n\n") : "No hay ningún código 9 activo.",
               lista.length > 30 && `-# Y ${lista.length - 30} más.`,
             ],
-            de(interaction.guildId).tema.color,
+            colorDe(interaction.guildId, "codigo9"),
           ),
         ),
       );

@@ -2,7 +2,7 @@
 // copia por privado al agente. /citación-iaa es la de Asuntos internos (commands/citacion-iaa.js).
 
 import { SlashCommandBuilder } from "discord.js";
-import { datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 /** Opciones comunes de las dos citaciones */
@@ -36,6 +36,7 @@ export async function citar(interaction, { iaa = false } = {}) {
       ["Motivo", motivo],
     ],
     por: interaction.user.id,
+    color: colorDe(interaction.guildId, clave),
   });
   const msg = await publicar(interaction, iaa ? "citacionesIaa" : "citaciones", payload, { usuarios: [agente.id], dm: agente });
 

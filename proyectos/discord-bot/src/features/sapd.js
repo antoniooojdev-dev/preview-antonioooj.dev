@@ -126,6 +126,9 @@ export async function sinPermiso(interaction, clave) {
 
 // ── Mensajes ─────────────────────────────────────────────────
 
+/** Color de un tipo de tarjeta (sapd.colores[clave]) o el del tema del servidor */
+export const colorDe = (guildId, clave) => cfg(guildId)?.colores?.[clave] ?? de(guildId).tema.color;
+
 /** Canal del registro (sapd.canales[clave]) o el del comando */
 export function canal(interaction, clave) {
   const id = cfg(interaction.guildId)?.canales?.[clave];

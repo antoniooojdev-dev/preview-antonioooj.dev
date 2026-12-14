@@ -484,10 +484,10 @@ export const ESTADOS = {
   sancion: { emoji: "⚠️", label: "Sanción" },
   pendiente: { emoji: "⏳", label: "Pendiente" },
   // /resolucion-denuncia (SAPD)
-  procedente: { emoji: "✅", label: "Procedente" },
-  improcedente: { emoji: "❌", label: "Improcedente" },
-  investigacion: { emoji: "🔎", label: "En investigación" },
-  archivada: { emoji: "🗄️", label: "Archivada" },
+  procedente: { emoji: "✅", label: "Procedente", color: 0x22c55e },
+  improcedente: { emoji: "❌", label: "Improcedente", color: 0xef4444 },
+  investigacion: { emoji: "🔎", label: "En investigación", color: 0x3b82f6 },
+  archivada: { emoji: "🗄️", label: "Archivada", color: 0x6b7280 },
 };
 
 /** «✅ Aceptado» (+ motivo en otra línea si se pide) */
@@ -519,7 +519,7 @@ function resolucionMensaje(ticket, guild) {
       r.leido
         ? `-# ✅ Lectura confirmada por <@${ticket.ownerId}> · ${discordTime(r.leido)}`
         : `-# <@${ticket.ownerId}>, pulsa **Confirmar lectura**: hasta entonces no se puede cerrar el ticket.`,
-    ], g.tema.color),
+    ], e.color ?? g.tema.color),
     row(
       btn(`ticket:leido:${r.at}`, r.leido ? (en ? "Reading confirmed" : "Lectura confirmada") : en ? "Confirm reading" : "Confirmar lectura", {
         emoji: r.leido ? "✅" : "📖",
