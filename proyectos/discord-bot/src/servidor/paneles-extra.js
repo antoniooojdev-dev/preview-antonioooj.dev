@@ -69,7 +69,11 @@ for (const [guildId, s] of Object.entries(servidores)) {
     await publicar(guildId, "verificacion", s.channels.verificacion, verificacionPanel(guildId, { banner }), adjunto);
   }
   if (s.modulos.includes("tickets")) {
-    await publicar(guildId, "tickets", s.channels.abrir_ticket, ticketsPanel(guildId, { banner }), adjunto);
+    // varios paneles (cada uno con sus tipos) o uno con todos
+    const paneles = s.panelesTickets ?? [{ clave: "tickets", canal: s.channels.abrir_ticket }];
+    for (const p of paneles) {
+      await publicar(guildId, p.clave, p.canal, ticketsPanel(guildId, { banner, tipos: p.tipos, titulo: p.titulo, texto: p.texto }), adjunto);
+    }
   }
 }
 

@@ -37,9 +37,14 @@ const enIdioma = (type, lang) =>
   lang === "en" && type?.en ? { ...type, ...type.en, fields: type.fields.map((f) => ({ ...f, ...(f.en ?? {}) })) } : type;
 const sufijo = (lang) => (lang === "en" ? ":en" : "");
 
-/** Mensaje del panel con el menú de tipos de ticket */
-export function panelMessage(guildId, { banner, lang = "es" } = {}) {
-  const ticketTypes = Object.fromEntries(Object.entries(tiposDe(guildId)).map(([k, t]) => [k, enIdioma(t, lang)]));
+/**
+ * Mensaje del panel con el menú de tipos de ticket.
+ * tipos/titulo/texto: para servidores con varios paneles (servidores.js → panelesTickets)
+ */
+export function panelMessage(guildId, { banner, lang = "es", tipos = null, titulo = "Soporte", texto = null } = {}) {
+  const todos = tiposDe(guildId);
+  const claves = tipos?.filter((k) => todos[k]) ?? Object.keys(todos);
+  const ticketTypes = Object.fromEntries(claves.map((k) => [k, enIdioma(todos[k], lang)]));
   const { nombre, tema, extra: esExtra } = de(guildId);
   if (lang === "en") {
     return v2(
@@ -65,8 +70,8 @@ export function panelMessage(guildId, { banner, lang = "es" } = {}) {
     box([
       banner && gallery(banner),
       nombre && etiqueta(nombre),
-      h1("Soporte"),
-      "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
+      h1(titulo),
+      texto ?? "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
       corte,
       Object.values(ticketTypes)
         .map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.icono ?? t.emoji} **${t.label.toLocaleUpperCase("es-ES")}**\n-# ${t.desc}`)

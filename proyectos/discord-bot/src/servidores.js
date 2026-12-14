@@ -151,7 +151,7 @@ export const servidores = {
     channels: {
       rules: "845710323516571689", // 【📕】reglas: debajo va el botón de aceptarlas
       verificacion: "932729618576834630", // 【✔】verificación
-      abrir_ticket: "928083780286185532", // panel de tickets
+      abrir_ticket: "1582071496627720242", // tickets (REVOLUCIÓN SHOW): panel principal
       ticketCategory: "932717126496698378", // categoría «Postulaciones»
       ticketLogs: "1553698399297994792", // transcript: tickets abiertos/cerrados y transcripciones
       logs: "",
@@ -163,8 +163,44 @@ export const servidores = {
       support: R.staff, // aviso si un tipo no tiene encargados
       staff: [R.jefe],
     },
+    // paneles de tickets: cada uno con sus tipos (npm run paneles-extra)
+    panelesTickets: [
+      {
+        clave: "tickets",
+        canal: "1582071496627720242", // tickets
+        titulo: "Soporte",
+        tipos: ["comisionado", "staff", "denuncia_suceso", "bug", "otro"],
+      },
+      {
+        clave: "tickets_iaa",
+        canal: "1582075483686830240", // tickets-iaa
+        titulo: "Asuntos internos",
+        texto: "Denuncias sobre la conducta de un agente de la SAPD. Se abre un canal __privado__ con Asuntos internos: todo lo que cuentes es confidencial.",
+        tipos: ["denuncia_agente"],
+      },
+    ],
     // máx. 5 campos por formulario y 45 letras por pregunta
     ticketTypes: {
+      comisionado: {
+        label: "Hablar con el comisionado",
+        emoji: "🎖️",
+        desc: "Asuntos que debe tratar el comisionado de la SAPD",
+        roles: [], // rol del comisionado: cuando exista
+        fields: [
+          { id: "asunto", label: "Asunto", style: "short", max: 100 },
+          { id: "detalle", label: "¿Qué quieres tratar?", style: "paragraph", max: 1500 },
+        ],
+      },
+      staff: {
+        label: "Hablar con el staff",
+        emoji: "🛡️",
+        desc: "Dudas, problemas o gestiones con el staff del servidor",
+        roles: [R.staff, R.soporte, R.moderador],
+        fields: [
+          { id: "asunto", label: "Asunto", style: "short", max: 100 },
+          { id: "detalle", label: "¿En qué podemos ayudarte?", style: "paragraph", max: 1500 },
+        ],
+      },
       soporte: {
         label: "Soporte general",
         emoji: "🛠️",
@@ -297,9 +333,9 @@ export const servidores = {
       },
       // denuncias (SAPD): se resuelven con /resolucion-denuncia
       denuncia_agente: {
-        label: "Denuncia a un agente",
+        label: "Ticket de Asuntos internos (IAA)",
         emoji: "🚨",
-        desc: "Conducta de un agente de la SAPD (Asuntos internos)",
+        desc: "Denuncia o queja sobre la conducta de un agente",
         roles: [],
         fields: [
           { id: "agente", label: "Agente denunciado (nombre o placa)", style: "short", max: 100 },

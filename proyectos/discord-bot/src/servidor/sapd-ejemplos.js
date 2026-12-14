@@ -24,6 +24,7 @@ const K = c.canales;
 const RADIO = "1582074379288846466";
 const DENUNCIAS = "1582074380849127586";
 const PANEL_TICKETS = servidores[G].channels.abrir_ticket;
+const PANEL_IAA = servidores[G].panelesTickets.find((p) => p.clave === "tickets_iaa").canal;
 const color = de(G).tema.color;
 
 // el bot en este servidor: su foto (la de SAPD) para las tarjetas
@@ -186,8 +187,8 @@ const canales = [
   [DENUNCIAS, "denuncia", [
     guia({
       titulo: "Denuncias",
-      comando: "Ticket «Denuncia a un agente» o «Denuncia de un suceso»  ·  /resolucion-denuncia",
-      quien: `**Denunciar:** cualquiera, desde el panel de tickets de <#${PANEL_TICKETS}>.\n**Resolver:** Asuntos internos, desde Teniente I o los mandos, dentro del ticket.`,
+      comando: "Ticket de Asuntos internos o «Denuncia de un suceso»  ·  /resolucion-denuncia",
+      quien: `**Denunciar a un agente:** en <#${PANEL_IAA}>. **Denunciar un suceso:** en <#${PANEL_TICKETS}>.\n**Resolver:** Asuntos internos, desde Teniente I o los mandos, dentro del ticket.`,
       opciones: [["estado", "Procedente, Improcedente, En investigación o Archivada"], ["motivo", "motivo y medidas tomadas"]],
       pasa: "La resolución sale en el ticket con «Confirmar lectura»: quien denunció no puede cerrarlo hasta confirmarla, y sale también en el aviso por privado y en la transcripción.",
     }),
