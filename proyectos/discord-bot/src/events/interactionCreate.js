@@ -34,6 +34,7 @@ const handlers = {
     proyecto: projects.onButton,
     tarea: tareas.onButton,
     bot: clientes.onButton,
+    sapd: sapd.onButton,
   },
   select: {
     ticket: tickets.onSelect,
@@ -66,6 +67,11 @@ export default {
   /** @param {import("discord.js").Interaction} interaction */
   async execute(interaction) {
     if (!interaction.inCachedGuild()) {
+      // «Confirmar lectura» de los avisos SAPD: llega por privado
+      if (interaction.isButton() && interaction.customId.startsWith("sapd:leido:")) {
+        const [, , guildId, clave] = interaction.customId.split(":");
+        return sapd.onButton(interaction, "leido", guildId, clave).catch((err) => log.error("sapd:leido:", err));
+      }
       if (interaction.isRepliable()) await replyError(interaction, "Este bot solo funciona dentro de un servidor.");
       return;
     }

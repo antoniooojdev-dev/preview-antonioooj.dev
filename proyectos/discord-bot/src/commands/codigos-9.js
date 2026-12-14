@@ -3,7 +3,6 @@
 // canal de códigos 9, que se edita al modificarlo o retirarlo. Datos: db.sapd[guild].codigos9.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { de } from "../config.js";
 import { colorDe, datos, entrada, hecho, logo, modal, pad, publicar, puede, registrarModal, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
 import { fail } from "../lib/embeds.js";
@@ -22,6 +21,7 @@ function tarjetaCodigo(guild, c) {
     subtitulo: c.retirado ? `Retirado por <@${c.retirado.por}> · ${discordTime(c.retirado.at, "f")}` : c.editado ? `Modificado ${discordTime(c.editado.at)}` : null,
     campos: [
       ["Implicado", c.implicado],
+      ["CitizenID", c.citizenid ? `\`${c.citizenid}\`` : "—"],
       ["Motivo", c.motivo],
       c.detalles && ["Detalles", c.detalles],
       c.retirado && ["Motivo de la retirada", c.retirado.motivo],
@@ -41,6 +41,7 @@ async function redibujar(guild, c) {
 
 const campos = (c = {}) => [
   entrada("implicado", "Implicado (nombre en el rol)", { max: 100, valor: c.implicado }),
+  entrada("citizenid", "CitizenID del implicado", { max: 50, valor: c.citizenid, placeholder: "Ej.: ABC12345" }),
   entrada("motivo", "Motivo del código 9", { largo: true, max: 1000, valor: c.motivo }),
   entrada("detalles", "Detalles (vehículo, zona, pruebas…)", { largo: true, max: 1000, valor: c.detalles, requerido: false }),
 ];
@@ -50,7 +51,7 @@ registrarModal("c9nuevo", async (interaction) => {
   if (!puede(interaction.member, "codigo9")) return no(interaction, "No tienes permiso para registrar códigos 9.");
   const v = (id) => interaction.fields.getTextInputValue(id)?.trim() || null;
   const numero = siguiente(interaction.guildId, "codigo9");
-  const c = { numero, implicado: v("implicado"), motivo: v("motivo"), detalles: v("detalles"), por: interaction.user.id, at: Date.now() };
+  const c = { numero, implicado: v("implicado"), citizenid: v("citizenid"), motivo: v("motivo"), detalles: v("detalles"), por: interaction.user.id, at: Date.now() };
   const msg = await publicar(interaction, "codigos9", tarjetaCodigo(interaction.guild, c));
   c.canal = msg.channelId;
   c.mensaje = msg.id;
@@ -65,7 +66,7 @@ registrarModal("c9editar", async (interaction, numero) => {
   const c = datos(interaction.guildId).codigos9[numero];
   if (!c || c.retirado) return no(interaction, "Ese código 9 ya no está activo.");
   const v = (id) => interaction.fields.getTextInputValue(id)?.trim() || null;
-  Object.assign(c, { implicado: v("implicado"), motivo: v("motivo"), detalles: v("detalles"), editado: { por: interaction.user.id, at: Date.now() } });
+  Object.assign(c, { implicado: v("implicado"), citizenid: v("citizenid"), motivo: v("motivo"), detalles: v("detalles"), editado: { por: interaction.user.id, at: Date.now() } });
   save();
   await redibujar(interaction.guild, c);
   return hecho(interaction, `Código 9 **#${pad(c.numero)}** modificado.`);
@@ -99,9 +100,9 @@ export default {
     const q = String(interaction.options.getFocused() ?? "").toLowerCase();
     return interaction.respond(
       activos(interaction.guildId)
-        .filter((c) => !q || String(c.numero).includes(q) || c.implicado.toLowerCase().includes(q))
+        .filter((c) => !q || String(c.numero).includes(q) || c.implicado.toLowerCase().includes(q) || String(c.citizenid ?? "").toLowerCase().includes(q))
         .slice(0, 25)
-        .map((c) => ({ name: `#${pad(c.numero)} · ${c.implicado} · ${c.motivo}`.slice(0, 100), value: c.numero })),
+        .map((c) => ({ name: `#${pad(c.numero)} · ${c.implicado}${c.citizenid ? ` (${c.citizenid})` : ""} · ${c.motivo}`.slice(0, 100), value: c.numero })),
     );
   },
 
@@ -115,7 +116,7 @@ export default {
       const lista = activos(interaction.guildId);
       const cabecera = [etiqueta("SAPD", `${lista.length} activos`), h1("Códigos 9")];
       const url = logo(interaction.guild);
-      const filas = lista.slice(0, 30).map((c) => `**\`#${pad(c.numero)}\`  ${c.implicado}**\n-# ${c.motivo.slice(0, 120)} · <@${c.por}> · ${discordTime(c.at)}`);
+      const filas = lista.slice(0, 30).map((c) => `**\`#${pad(c.numero)}\`  ${c.implicado}**${c.citizenid ? `  ·  \`${c.citizenid}\`` : ""}\n-# ${c.motivo.slice(0, 120)} · <@${c.por}> · ${discordTime(c.at)}`);
       return interaction.reply(
         v2Ephemeral(
           box(

@@ -1,7 +1,8 @@
-// /retirar-multa · deja constancia de que se retira (anula) una multa a un ciudadano.
+// /retirar-multa · deja constancia de que se retira (anula) una multa a un ciudadano. Si se indica
+// su usuario, le llega por privado con «Confirmar lectura».
 
 import { SlashCommandBuilder } from "discord.js";
-import { colorDe, datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, hecho, pad, registrarConAviso, siguiente, sinPermiso } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 export default {
@@ -24,8 +25,7 @@ export default {
     const usuario = interaction.options.getUser("usuario");
     const numero = siguiente(interaction.guildId, "multa");
 
-    const payload = tarjeta({
-      guild: interaction.guild,
+    const card = {
       tipo: "Multa retirada",
       numero,
       titulo: "Multa retirada",
@@ -37,11 +37,12 @@ export default {
         ["Motivo", motivo],
       ],
       por: interaction.user.id,
+      at: Date.now(),
       color: colorDe(interaction.guildId, "multa"),
-    });
-    const msg = await publicar(interaction, "multas", payload, { usuarios: usuario ? [usuario.id] : [], dm: usuario });
+    };
+    const msg = await registrarConAviso(interaction, "multas", `multa-${numero}`, card, usuario);
     datos(interaction.guildId).multas.push({ numero, ciudadano, usuario: usuario?.id, importe, referencia, motivo, por: interaction.user.id, at: Date.now() });
     save();
-    return hecho(interaction, `Multa de **${ciudadano}** retirada (registro **#${String(numero).padStart(4, "0")}**).`, msg);
+    return hecho(interaction, `Multa de **${ciudadano}** retirada (registro **#${pad(numero)}**).`, msg);
   },
 };

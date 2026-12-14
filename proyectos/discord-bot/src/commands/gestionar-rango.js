@@ -3,7 +3,7 @@
 // su rango o más (salvo los mandos: Jefe, SubJefe, Owner, Admin). Tarjeta en el canal de rangos.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { cfg, colorDe, datos, escalaDeRango, esMando, hecho, publicar, rangoDe, rolDe, sinPermiso, tarjeta } from "../features/sapd.js";
+import { ansi, cfg, colorDe, datos, escalaDeRango, esMando, hecho, rangoDe, registrarConAviso, rolDe, siguiente, sinPermiso } from "../features/sapd.js";
 import { fail } from "../lib/embeds.js";
 import { save } from "../lib/store.js";
 
@@ -67,20 +67,23 @@ export default {
     }
 
     const sube = accion === "ascender";
-    const payload = tarjeta({
-      guild,
+    const numero = siguiente(guild.id, "rango");
+    const card = {
       tipo: sube ? "Ascenso" : "Descenso",
+      numero,
       titulo: sube ? "Ascenso" : "Descenso",
       subtitulo: escAntes?.id !== escDespues?.id && escDespues ? `Pasa a la ${escDespues.nombre}` : null,
       campos: [
         ["Agente", `<@${agente.id}>`],
-        ["Rango", `${actual >= 0 ? rangos[actual] : "Sin rango"}  ${sube ? "⬆️" : "⬇️"}  **${rangos[nuevo]}**`],
+        // rango anterior en gris → nuevo en verde (asciende) o rojo (desciende)
+        ["Rango", ansi([actual >= 0 ? rangos[actual] : "Sin rango", "gris"], [sube ? "  ▲  " : "  ▼  ", sube ? "verde" : "rojo", true], [rangos[nuevo], sube ? "verde" : "rojo", true])],
         ["Motivo", motivo],
       ],
       por: interaction.user.id,
+      at: Date.now(),
       color: colorDe(guild.id, sube ? "ascenso" : "descenso"),
-    });
-    const msg = await publicar(interaction, "rangos", payload, { usuarios: [agente.id], dm: agente.user });
+    };
+    const msg = await registrarConAviso(interaction, "rangos", `rango-${numero}`, card, agente.user);
     datos(guild.id).rangos.push({ agente: agente.id, de: actual, a: nuevo, motivo, por: interaction.user.id, at: Date.now() });
     save();
     return hecho(interaction, `<@${agente.id}> ahora es **${rangos[nuevo]}**.`, msg);

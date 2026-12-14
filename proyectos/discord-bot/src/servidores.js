@@ -55,7 +55,7 @@ export const servidores = {
       "códigos-radiales",
       "retirar-multa",
       "ausencia",
-      "resolucion-denuncia",
+      "resolución-caso",
       "códigos-9",
       "comunicados",
     ],
@@ -102,7 +102,8 @@ export const servidores = {
         comunicado: "agente",
         comunicadoEscala: "Teniente I",
         comunicadoDivision: "Teniente I",
-        denuncia: "division:internal|Teniente I",
+        casoIaa: "division:internal|Teniente I", // /resolución-caso de IAA
+        caso: "Sargento I", // /resolución-caso del resto (también el equipo del ticket)
       },
       // canal de cada registro (categoría REVOLUCIÓN SHOW); vacío = el canal donde se usa el comando
       canales: {
@@ -132,8 +133,8 @@ export const servidores = {
         denuncia: 0xa78bfa, // violeta
         comunicado: 0xfad97f, // dorado
       },
-      // tipos de ticket que son denuncias (/resolucion-denuncia)
-      ticketsDenuncia: ["denuncia_agente", "denuncia_suceso"],
+      // /resolución-caso: tipos de ticket de cada caso (los demás son «otro»)
+      casos: { iaa: ["denuncia_agente"], denuncia: ["denuncia_suceso"] },
       // /códigos-radiales: [grupo, [[código, significado]]] (los del F7 del script de policía)
       codigosRadiales: [
         ["Estado", [

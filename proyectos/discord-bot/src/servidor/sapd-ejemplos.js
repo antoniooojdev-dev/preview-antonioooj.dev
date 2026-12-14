@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { REST, Routes } from "discord.js";
 import { de } from "../config.js";
 import { servidores } from "../servidores.js";
-import { cfg, tarjeta } from "../features/sapd.js";
+import { ansi, cfg, fechaLarga, tarjeta } from "../features/sapd.js";
 import { box, etiqueta, h1, h3, v2, withThumb } from "../lib/ui.js";
 import { log } from "../lib/logger.js";
 
@@ -56,7 +56,12 @@ function guia({ titulo, comando, quien, opciones = [], pasa }) {
 /** Ejemplo: la tarjeta de verdad, con datos de prueba */
 const ejemplo = (o) => tarjeta({ guild, por: BOT, pie: "EJEMPLO", ...o });
 
-const P = (n) => `**${n}**`;
+// en los ejemplos, las menciones son a la cuenta del dueño del servidor (sin avisarle: allowed_mentions vacío)
+const YO = (await rest.get(Routes.guild(G))).owner_id;
+const M = `<@${YO}>`;
+const PRIVADO = `📨 Enviado por privado a ${M} · pendiente de confirmar lectura`;
+const LEIDO = `✅ Lectura confirmada por ${M} · ${"<t:" + Math.floor(Date.now() / 1000) + ":f>"}`;
+const DIA = 86400000;
 const canales = [
   [K.citaciones, "citacion", [
     guia({
@@ -64,12 +69,13 @@ const canales = [
       comando: "/citación agente fecha motivo [lugar]",
       quien: "Desde **Sargento I**, y los mandos.",
       opciones: [["agente", "a quién se cita"], ["fecha", "día y hora, como texto (ej.: 16/12 a las 21:00)"], ["motivo", "por qué se le cita"], ["lugar", "opcional; si no, «Comisaría»"]],
-      pasa: "La citación sale en este canal con su número y al agente le llega una copia por privado.",
+      pasa: "La citación sale en este canal con su número. Al agente le llega por privado con el botón **Confirmar lectura**; al pulsarlo, aquí se marca como leída.",
     }),
     ejemplo({
       tipo: "Citación", numero: 1, titulo: "Citación",
       subtitulo: "Presentarse en la fecha y el lugar indicados es obligatorio.",
-      campos: [["Agente citado", `${P("Oficial II · John Miller")} (placa 1042)`], ["Fecha y hora", "16/12 a las 21:00"], ["Lugar", "Comisaría de Vespucci, despacho del capitán"], ["Motivo", "Revisión del informe de la persecución del 14/12."]],
+      lectura: LEIDO,
+      campos: [["Agente citado", M], ["Fecha y hora", "16/12 a las 21:00"], ["Lugar", "Comisaría de Vespucci, despacho del capitán"], ["Motivo", "Revisión del informe de la persecución del 14/12."]],
     }),
   ]],
   [K.citacionesIaa, "citacionIaa", [
@@ -78,12 +84,13 @@ const canales = [
       comando: "/citación-iaa agente fecha motivo [lugar]",
       quien: "Solo la división **Asuntos internos**, y los mandos.",
       opciones: [["agente", "agente investigado"], ["fecha", "día y hora"], ["motivo", "qué se investiga"], ["lugar", "opcional"]],
-      pasa: "Igual que una citación, pero de Asuntos internos: tarjeta aquí y copia por privado al agente.",
+      pasa: "Igual que una citación, pero de Asuntos internos: tarjeta aquí y aviso por privado con **Confirmar lectura**.",
     }),
     ejemplo({
       tipo: "Citación de Asuntos internos", numero: 1, titulo: "Citación · Asuntos internos",
       subtitulo: "Presentarse es obligatorio. La conversación es confidencial.",
-      campos: [["Agente citado", `${P("Sargento I · Laura Vega")} (placa 2210)`], ["Fecha y hora", "17/12 a las 20:30"], ["Lugar", "Oficina de Asuntos internos"], ["Motivo", "Denuncia #0003 por trato inadecuado a un detenido."]],
+      lectura: PRIVADO,
+      campos: [["Agente citado", M], ["Fecha y hora", "17/12 a las 20:30"], ["Lugar", "Oficina de Asuntos internos"], ["Motivo", "Denuncia #0003 por trato inadecuado a un detenido."]],
     }),
   ]],
   [K.rangos, "rangos", [
@@ -92,25 +99,26 @@ const canales = [
       comando: "/gestionar-rango accion agente [motivo]",
       quien: "Desde **Teniente I**, y los mandos. Solo a agentes de rango inferior al tuyo y nunca hasta tu rango.",
       opciones: [["accion", "⬆️ Ascender o ⬇️ Descender (un rango)"], ["agente", "a quién"], ["motivo", "opcional; sale en el registro"]],
-      pasa: `El bot le quita el rol del rango actual y le pone el siguiente o el anterior; si cambia de escala, también el rol de la escala. Orden: ${c.rangos.join(" › ")}.`,
+      pasa: `El bot le quita el rol del rango actual y le pone el siguiente o el anterior; si cambia de escala, también el rol de la escala. Le llega por privado con **Confirmar lectura**. Orden: ${c.rangos.join(" › ")}.`,
     }),
     ejemplo({
       tipo: "Ascenso", titulo: "Ascenso",
-      campos: [["Agente", `${P("Oficial III+ · Mark Rivera")} (placa 1187)`], ["Rango", "Oficial III+  ⬆️  **Sargento I**"], ["Motivo", "Buen desempeño en patrulla y en la formación de cadetes."]],
+      lectura: LEIDO,
+      campos: [["Agente", M], ["Rango", ansi(["Oficial III+", "gris"], ["  ▲  ", "verde", true], ["Sargento I", "verde", true])], ["Motivo", "Buen desempeño en patrulla y en la formación de cadetes."]],
       subtitulo: "Pasa a la Escala de Supervisión",
     }),
   ]],
   [K.sanciones, "sancion", [
     guia({
       titulo: "Sanciones",
-      comando: "/registrar-sanción agente tipo motivo [duracion]",
+      comando: "/registrar-sanción agente tipo motivo [dias]",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["tipo", "Amonestación verbal, Amonestación escrita, Suspensión de empleo, Degradación o Expulsión del cuerpo"], ["motivo", "qué ha pasado"], ["duracion", "opcional (ej.: 3 días)"]],
-      pasa: "Sale aquí con su número y cuántas sanciones lleva el agente; al agente le llega por privado.",
+      opciones: [["tipo", "Amonestación verbal, Amonestación escrita, Suspensión de empleo, Degradación o Expulsión del cuerpo"], ["motivo", "qué ha pasado"], ["dias", "opcional: cuántos días dura; sale la fecha en que termina"]],
+      pasa: "Sale aquí con su número y, si dura unos días, la fecha límite. Al agente le llega por privado con **Confirmar lectura**.",
     }),
     ejemplo({
-      tipo: "Sanción", numero: 1, titulo: "Suspensión de empleo", subtitulo: "Es su sanción número 2",
-      campos: [["Agente", `${P("Oficial I · Chris Doyle")} (placa 1310)`], ["Tipo", "Suspensión de empleo"], ["Duración", "3 días"], ["Motivo", "Uso del vehículo patrulla fuera de servicio."]],
+      tipo: "Sanción", numero: 1, titulo: "Suspensión de empleo", lectura: PRIVADO,
+      campos: [["Agente", M], ["Tipo", "Suspensión de empleo"], ["Hasta", fechaLarga(Date.now() + 3 * DIA)], ["Motivo", "Uso del vehículo patrulla fuera de servicio."]],
     }),
   ]],
   [K.multas, "multa", [
@@ -118,7 +126,7 @@ const canales = [
       titulo: "Multas retiradas",
       comando: "/retirar-multa ciudadano motivo [importe] [referencia] [usuario]",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["ciudadano", "nombre en el rol"], ["motivo", "por qué se anula"], ["importe", "opcional, en $"], ["referencia", "opcional: número o concepto"], ["usuario", "opcional: su Discord, para avisarle por privado"]],
+      opciones: [["ciudadano", "nombre en el rol"], ["motivo", "por qué se anula"], ["importe", "opcional, en $"], ["referencia", "opcional: número o concepto"], ["usuario", "opcional: su Discord; le llega por privado con **Confirmar lectura**"]],
       pasa: "Queda constancia aquí de que esa multa está anulada.",
     }),
     ejemplo({
@@ -131,12 +139,13 @@ const canales = [
       titulo: "Ausencias",
       comando: "/ausencia desde hasta motivo",
       quien: "**Cualquier agente** (con rango).",
-      opciones: [["desde", "fecha de inicio"], ["hasta", "fecha de vuelta"], ["motivo", "por qué"]],
+      opciones: [["desde", "día en que empieza (20/12 o 20/12/2026)"], ["hasta", "día en que acaba"], ["motivo", "por qué"]],
       pasa: "Tu ausencia sale aquí para que los mandos lo sepan.",
     }),
     ejemplo({
       tipo: "Ausencia", numero: 1, titulo: "Ausencia",
-      campos: [["Agente", `${P("Detective I · Sarah Collins")} (placa 1504)`], ["Periodo", "Del **20/12** al **27/12**"], ["Motivo", "Vacaciones de Navidad."]],
+      subtitulo: "8 días",
+      campos: [["Agente", M], ["Inicio", fechaLarga(Date.UTC(2026, 11, 20, 11))], ["Fin", fechaLarga(Date.UTC(2026, 11, 27, 11))], ["Motivo", "Vacaciones de Navidad."]],
     }),
   ]],
   [K.codigos9, "codigo9", [
@@ -144,12 +153,12 @@ const canales = [
       titulo: "Códigos 9",
       comando: "/códigos-9 registrar | lista | modificar | retirar",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["registrar", "abre un formulario: implicado, motivo y detalles"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y cambia lo que haga falta"], ["retirar", "elige el número y di por qué"]],
+      opciones: [["registrar", "abre un formulario: implicado, su CitizenID, motivo y detalles"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y cambia lo que haga falta"], ["retirar", "elige el número y di por qué"]],
       pasa: "Cada código 9 tiene aquí su tarjeta (en verde), que se actualiza sola al modificarlo; al retirarlo pasa a rojo. La lista sale en amarillo.",
     }),
     ejemplo({
       tipo: "Código 9", numero: 1, titulo: "Código 9",
-      campos: [["Implicado", "Tony Russo"], ["Motivo", "Sospechoso de varios robos a tiendas en Davis."], ["Detalles", "Sultan negro, matrícula 52XKR418. Suele ir acompañado."]],
+      campos: [["Implicado", "Tony Russo"], ["CitizenID", "`KXR48213`"], ["Motivo", "Sospechoso de varios robos a tiendas en Davis."], ["Detalles", "Sultan negro, matrícula 52XKR418. Suele ir acompañado."]],
     }),
   ]],
   [K.comunicados, "comunicado", [
@@ -187,10 +196,10 @@ const canales = [
   [DENUNCIAS, "denuncia", [
     guia({
       titulo: "Denuncias",
-      comando: "Ticket de Asuntos internos o «Denuncia de un suceso»  ·  /resolucion-denuncia",
-      quien: `**Denunciar a un agente:** en <#${PANEL_IAA}>. **Denunciar un suceso:** en <#${PANEL_TICKETS}>.\n**Resolver:** Asuntos internos, desde Teniente I o los mandos, dentro del ticket.`,
-      opciones: [["estado", "Procedente, Improcedente, En investigación o Archivada"], ["motivo", "motivo y medidas tomadas"]],
-      pasa: "La resolución sale en el ticket con «Confirmar lectura»: quien denunció no puede cerrarlo hasta confirmarla, y sale también en el aviso por privado y en la transcripción.",
+      comando: "Ticket de Asuntos internos o «Denuncia de un suceso»  ·  /resolución-caso",
+      quien: `**Denunciar a un agente:** en <#${PANEL_IAA}>. **Denunciar un suceso:** en <#${PANEL_TICKETS}>.\n**Resolver:** dentro del ticket. Casos de IAA: Asuntos internos, desde Teniente I o los mandos; el resto: desde Sargento I o el equipo del ticket.`,
+      opciones: [["caso", "Asuntos internos (IAA), Denuncia de un suceso u Otro ticket"], ["botones", "✅ Resuelta o ❌ Rechazada, sin escribir motivo"]],
+      pasa: "La resolución sale en el ticket con «Confirmar lectura»: quien lo abrió no puede cerrarlo hasta confirmarla. Sale también en el aviso por privado y en la transcripción.",
     }),
     v2(
       box(
@@ -198,8 +207,7 @@ const canales = [
           etiqueta("Revolución Los Santos", "Ticket **#0012**  ·  EJEMPLO"),
           h3("Resolución"),
           "---",
-          "**`01`  ESTADO**\n✅ **Procedente**",
-          "**`02`  MOTIVO**\nSe confirma el trato inadecuado. El agente queda suspendido 3 días y recibe formación adicional.",
+          "**`01`  ESTADO**\n✅ **Resuelta**",
           "---",
           `-# Por <@${BOT}>`,
         ],

@@ -1,8 +1,8 @@
-// /registrar-sanción · deja constancia de una sanción interna a un agente. Tarjeta en el canal de
-// sanciones (con cuántas lleva) y copia por privado.
+// /registrar-sanción · deja constancia de una sanción interna a un agente: tarjeta en el canal de
+// sanciones (con la fecha límite si dura unos días) y aviso por privado con «Confirmar lectura».
 
 import { SlashCommandBuilder } from "discord.js";
-import { colorDe, datos, hecho, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
+import { colorDe, datos, fechaLarga, hecho, pad, registrarConAviso, siguiente, sinPermiso } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 const TIPOS = {
@@ -27,31 +27,29 @@ export default {
         .addChoices(...Object.entries(TIPOS).map(([value, name]) => ({ name, value }))),
     )
     .addStringOption((o) => o.setName("motivo").setDescription("Motivo de la sanción").setRequired(true).setMaxLength(1000))
-    .addStringOption((o) => o.setName("duracion").setDescription("Duración, si tiene (ej.: 3 días)").setMaxLength(100)),
+    .addIntegerOption((o) => o.setName("dias").setDescription("Días que dura, si tiene fin (ej.: 3)").setMinValue(1).setMaxValue(365)),
 
   async execute(interaction) {
     if (await sinPermiso(interaction, "sancion")) return;
     const agente = interaction.options.getUser("agente", true);
     const tipo = interaction.options.getString("tipo", true);
     const motivo = interaction.options.getString("motivo", true);
-    const duracion = interaction.options.getString("duracion");
-    const d = datos(interaction.guildId);
-    const previas = d.sanciones.filter((s) => s.agente === agente.id).length;
+    const dias = interaction.options.getInteger("dias");
+    const hasta = dias ? Date.now() + dias * 86400000 : null;
     const numero = siguiente(interaction.guildId, "sancion");
 
-    const payload = tarjeta({
-      guild: interaction.guild,
+    const card = {
       tipo: "Sanción",
       numero,
       titulo: TIPOS[tipo],
-      subtitulo: previas ? `Es su sanción número ${previas + 1}` : "Primera sanción de este agente",
-      campos: [["Agente", `<@${agente.id}>`], ["Tipo", TIPOS[tipo]], duracion && ["Duración", duracion], ["Motivo", motivo]],
+      campos: [["Agente", `<@${agente.id}>`], ["Tipo", TIPOS[tipo]], hasta && ["Hasta", fechaLarga(hasta)], ["Motivo", motivo]],
       por: interaction.user.id,
+      at: Date.now(),
       color: colorDe(interaction.guildId, "sancion"),
-    });
-    const msg = await publicar(interaction, "sanciones", payload, { usuarios: [agente.id], dm: agente });
-    d.sanciones.push({ numero, agente: agente.id, tipo, motivo, duracion, por: interaction.user.id, at: Date.now(), msg: msg.url });
+    };
+    const msg = await registrarConAviso(interaction, "sanciones", `sancion-${numero}`, card, agente);
+    datos(interaction.guildId).sanciones.push({ numero, agente: agente.id, tipo, motivo, hasta, por: interaction.user.id, at: Date.now(), msg: msg.url });
     save();
-    return hecho(interaction, `Sanción **#${String(numero).padStart(4, "0")}** registrada a <@${agente.id}>.`, msg);
+    return hecho(interaction, `Sanción **#${pad(numero)}** registrada a <@${agente.id}> (con aviso por privado).`, msg);
   },
 };

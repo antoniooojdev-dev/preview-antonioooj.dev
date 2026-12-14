@@ -483,11 +483,9 @@ export const ESTADOS = {
   rechazado: { emoji: "❌", label: "Rechazado" },
   sancion: { emoji: "⚠️", label: "Sanción" },
   pendiente: { emoji: "⏳", label: "Pendiente" },
-  // /resolucion-denuncia (SAPD)
-  procedente: { emoji: "✅", label: "Procedente", color: 0x22c55e },
-  improcedente: { emoji: "❌", label: "Improcedente", color: 0xef4444 },
-  investigacion: { emoji: "🔎", label: "En investigación", color: 0x3b82f6 },
-  archivada: { emoji: "🗄️", label: "Archivada", color: 0x6b7280 },
+  // /resolución-caso (SAPD): sin motivo
+  resuelta: { emoji: "✅", label: "Resuelta", color: 0x22c55e },
+  rechazada: { emoji: "❌", label: "Rechazada", color: 0xef4444 },
 };
 
 /** «✅ Aceptado» (+ motivo en otra línea si se pide) */
@@ -499,7 +497,7 @@ export const resolucionTexto = (r, conMotivo = true) => {
 };
 
 /** Resolución en una línea, para la transcripción */
-const resolucionLinea = (t) => (t.resolucion ? `${ESTADOS[t.resolucion.estado]?.label ?? ""} · ${t.resolucion.texto}` : null);
+const resolucionLinea = (t) => (t.resolucion ? [ESTADOS[t.resolucion.estado]?.label, t.resolucion.texto].filter(Boolean).join(" · ") : null);
 
 /** Mensaje de la resolución en el canal: con «Confirmar lectura» hasta que el usuario la confirma */
 function resolucionMensaje(ticket, guild) {
@@ -513,7 +511,7 @@ function resolucionMensaje(ticket, guild) {
       h2(r.actualizada ? "Resolución actualizada" : "Resolución"),
       "---",
       `**\`01\`  ESTADO**\n${e.emoji} **${e.label}**`,
-      `**\`02\`  MOTIVO**\n${r.texto}`,
+      r.texto && `**\`02\`  MOTIVO**\n${r.texto}`,
       "---",
       `-# Por <@${r.por}> · ${discordTime(r.at, "f")}`,
       r.leido
