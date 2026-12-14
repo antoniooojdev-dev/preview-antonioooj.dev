@@ -10,11 +10,21 @@ import { de } from "../config.js";
 import { extra } from "../servidores.js";
 import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
-import { fail, ok } from "../lib/embeds.js";
+import { fail, info, ok } from "../lib/embeds.js";
 import { box, btn, etiqueta, h1, row, v2, v2Ephemeral, withThumb } from "../lib/ui.js";
 import { log } from "../lib/logger.js";
 
 export const pad = (n) => String(n).padStart(4, "0");
+
+/** Emoji del servidor (servidores.js → emojis) o el de Windows si ese servidor no lo tiene */
+export function E(guildId, nombre, porDefecto = "") {
+  const id = extra(guildId)?.emojis?.[nombre];
+  return id ? `<:${nombre}:${id}>` : porDefecto;
+}
+/** Respuestas «Hecho» / «No se ha podido» / «Información» con los emojis del servidor */
+export const bien = (guildId, texto, titulo) => ok(texto, titulo, undefined, E(guildId, "aceptado", "✅"));
+export const falla = (guildId, texto, titulo) => fail(texto, titulo, undefined, E(guildId, "fallido", "❌"));
+export const nota = (guildId, texto, titulo) => info(texto, titulo, undefined, E(guildId, "informacion", "ℹ️"));
 
 /** Configuración SAPD del servidor (o null si no la tiene) */
 export const cfg = (guildId) => extra(guildId)?.sapd ?? null;
@@ -115,13 +125,13 @@ function reglaTexto(guildId, clave) {
 /** Responde «no puedes» y devuelve true si no tiene permiso */
 export async function sinPermiso(interaction, clave) {
   if (!cfg(interaction.guildId)) {
-    await interaction.reply({ embeds: [fail("Este servidor no tiene configurado el sistema SAPD.")], flags: MessageFlags.Ephemeral });
+    await interaction.reply({ embeds: [falla(interaction.guildId, "Este servidor no tiene configurado el sistema SAPD.")], flags: MessageFlags.Ephemeral });
     return true;
   }
   if (puede(interaction.member, clave)) return false;
   const regla = reglaTexto(interaction.guildId, clave);
   await interaction.reply({
-    embeds: [fail(regla ? `Este comando es solo para ${regla}.` : "Este comando es solo para los mandos.")],
+    embeds: [falla(interaction.guildId, regla ? `Este comando es solo para ${regla}.` : "Este comando es solo para los mandos.")],
     flags: MessageFlags.Ephemeral,
   });
   return true;
@@ -188,21 +198,21 @@ export async function publicar(interaction, clave, payload, { usuarios = [] } = 
 /** Línea de estado de la lectura en la tarjeta del canal (nada mientras está pendiente) */
 const lecturaCanal = (a) =>
   a.leido
-    ? `✅ Lectura confirmada por <@${a.usuario}> · ${discordTime(a.leido, "f")}`
+    ? `${E(a.guildId, "aceptado", "✅")} Lectura confirmada por <@${a.usuario}> · ${discordTime(a.leido, "f")}`
     : a.dm
       ? null
-      : `⚠️ No se ha podido avisar por privado a <@${a.usuario}> (tiene los mensajes directos cerrados)`;
+      : `${E(a.guildId, "aviso", "⚠️")} No se ha podido avisar por privado a <@${a.usuario}> (tiene los mensajes directos cerrados)`;
 
 /** Mensaje privado: la tarjeta + botón de confirmar lectura */
 function avisoPrivado(guild, clave, a) {
-  const p = tarjeta({ guild, ...a.card, lectura: a.leido ? `✅ Lectura confirmada · ${discordTime(a.leido, "f")}` : null });
+  const p = tarjeta({ guild, ...a.card, lectura: a.leido ? `${E(guild.id, "aceptado", "✅")} Lectura confirmada · ${discordTime(a.leido, "f")}` : null });
   return {
     ...p,
     components: [
       ...p.components,
       row(
         btn(`sapd:leido:${guild.id}:${clave}`, a.leido ? "Lectura confirmada" : "Confirmar lectura", {
-          emoji: a.leido ? "✅" : "📖",
+          emoji: a.leido ? E(guild.id, "aceptado", "✅") : E(guild.id, "confirmar_lectura", "📖"),
           style: ButtonStyle.Success, // verde (también ya confirmada, desactivado)
           disabled: !!a.leido,
         }),
@@ -218,7 +228,7 @@ function avisoPrivado(guild, clave, a) {
 export async function registrarConAviso(interaction, canalClave, clave, card, usuario) {
   const { guild } = interaction;
   const d = datos(guild.id);
-  const a = { card, usuario: usuario?.id ?? null, leido: null, dm: null };
+  const a = { guildId: guild.id, card, usuario: usuario?.id ?? null, leido: null, dm: null };
   if (usuario) {
     d.avisos[clave] = a;
     const dm = await usuario.send({ ...avisoPrivado(guild, clave, a), allowedMentions: { parse: [] } }).catch(() => null);
@@ -235,12 +245,27 @@ export async function registrarConAviso(interaction, canalClave, clave, card, us
   return msg;
 }
 
+/**
+ * Solo el aviso por privado (con «Confirmar lectura») de una tarjeta que ya está en un canal
+ * (canal/mensaje): al confirmarla, esa tarjeta se redibuja con la línea de lectura.
+ * Devuelve la línea de lectura para dibujar la tarjeta del canal (null si el privado ha llegado).
+ */
+export async function avisarPrivado(guild, clave, card, usuario, { canal, mensaje } = {}) {
+  const a = { guildId: guild.id, card, usuario: usuario.id, leido: null, dm: null, canal, mensaje };
+  datos(guild.id).avisos[clave] = a;
+  const dm = await usuario.send({ ...avisoPrivado(guild, clave, a), allowedMentions: { parse: [] } }).catch(() => null);
+  if (dm) a.dm = { canal: dm.channelId, mensaje: dm.id };
+  save();
+  return lecturaCanal(a);
+}
+
 /** Botón «Confirmar lectura» (llega por privado, sin servidor) */
 async function confirmarLectura(interaction, guildId, clave) {
   const a = db.sapd?.[guildId]?.avisos?.[clave];
   const guild = interaction.client.guilds.cache.get(guildId);
-  if (!a || !guild) return interaction.reply({ embeds: [fail("Este aviso ya no existe.")], flags: MessageFlags.Ephemeral });
-  if (a.usuario !== interaction.user.id) return interaction.reply({ embeds: [fail("Este aviso no es tuyo.")], flags: MessageFlags.Ephemeral });
+  if (!a || !guild) return interaction.reply({ embeds: [falla(guildId, "Este aviso ya no existe.")], flags: MessageFlags.Ephemeral });
+  if (a.usuario !== interaction.user.id) return interaction.reply({ embeds: [falla(guildId, "Este aviso no es tuyo.")], flags: MessageFlags.Ephemeral });
+  a.guildId ??= guildId;
   if (!a.leido) {
     a.leido = Date.now();
     save();
@@ -283,7 +308,7 @@ export const fechaLarga = (ms) => `${discordTime(ms, "D")} (${discordTime(ms, "R
 /** Respuesta efímera de «hecho» con enlace al mensaje */
 export const hecho = (interaction, texto, msg) =>
   interaction.reply({
-    embeds: [ok(`${texto}${msg && msg.channelId !== interaction.channelId ? `\n→ ${msg.url}` : ""}`)],
+    embeds: [bien(interaction.guildId, `${texto}${msg && msg.channelId !== interaction.channelId ? `\n→ ${msg.url}` : ""}`)],
     flags: MessageFlags.Ephemeral,
   });
 

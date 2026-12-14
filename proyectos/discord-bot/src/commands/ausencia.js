@@ -2,8 +2,7 @@
 // y motivo. Tarjeta en el canal de ausencias con las fechas de Discord.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { colorDe, datos, fechaLarga, hecho, leerFecha, pad, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
-import { fail } from "../lib/embeds.js";
+import { colorDe, datos, falla, fechaLarga, hecho, leerFecha, pad, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
 export default {
@@ -20,7 +19,7 @@ export default {
     const desde = leerFecha(interaction.options.getString("desde", true));
     let hasta = leerFecha(interaction.options.getString("hasta", true));
     const motivo = interaction.options.getString("motivo", true);
-    const no = (t) => interaction.reply({ embeds: [fail(t)], flags: MessageFlags.Ephemeral });
+    const no = (t) => interaction.reply({ embeds: [falla(interaction.guildId, t)], flags: MessageFlags.Ephemeral });
     if (!desde || !hasta) return no("Escribe las fechas como **día/mes** (ej.: 20/12) o **día/mes/año** (ej.: 20/12/2026).");
     // «28/12 → 03/01» sin año: el fin es del año siguiente
     if (hasta < desde) hasta = new Date(hasta).setUTCFullYear(new Date(hasta).getUTCFullYear() + 1);

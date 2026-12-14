@@ -3,11 +3,10 @@
 // su rango o más (salvo los mandos: Jefe, SubJefe, Owner, Admin). Tarjeta en el canal de rangos.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { ansi, cfg, colorDe, datos, escalaDeRango, esMando, hecho, rangoDe, registrarConAviso, rolDe, siguiente, sinPermiso } from "../features/sapd.js";
-import { fail } from "../lib/embeds.js";
+import { ansi, cfg, colorDe, datos, escalaDeRango, esMando, falla, hecho, rangoDe, registrarConAviso, rolDe, siguiente, sinPermiso } from "../features/sapd.js";
 import { save } from "../lib/store.js";
 
-const no = (interaction, texto) => interaction.reply({ embeds: [fail(texto)], flags: MessageFlags.Ephemeral });
+const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
 export default {
   soloExtra: true,
@@ -19,7 +18,7 @@ export default {
         .setName("accion")
         .setDescription("Qué hacer")
         .setRequired(true)
-        .addChoices({ name: "⬆️ Ascender", value: "ascender" }, { name: "⬇️ Descender", value: "descender" }),
+        .addChoices({ name: "Ascender", value: "ascender" }, { name: "Descender", value: "descender" }),
     )
     .addUserOption((o) => o.setName("agente").setDescription("Agente").setRequired(true))
     .addStringOption((o) => o.setName("motivo").setDescription("Motivo (sale en el registro)").setMaxLength(500)),

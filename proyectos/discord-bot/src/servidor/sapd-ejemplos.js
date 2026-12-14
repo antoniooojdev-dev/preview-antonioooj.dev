@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { REST, Routes } from "discord.js";
 import { de } from "../config.js";
 import { servidores } from "../servidores.js";
-import { ansi, cfg, fechaLarga, tarjeta } from "../features/sapd.js";
+import { ansi, cfg, E, fechaLarga, tarjeta } from "../features/sapd.js";
 import { box, etiqueta, h1, h3, v2, withThumb } from "../lib/ui.js";
 import { log } from "../lib/logger.js";
 
@@ -59,7 +59,7 @@ const ejemplo = (o) => tarjeta({ guild, por: BOT, pie: "EJEMPLO", ...o });
 // en los ejemplos, las menciones son a la cuenta del dueño del servidor (sin avisarle: allowed_mentions vacío)
 const YO = (await rest.get(Routes.guild(G))).owner_id;
 const M = `<@${YO}>`;
-const LEIDO = `✅ Lectura confirmada por ${M} · ${"<t:" + Math.floor(Date.now() / 1000) + ":f>"}`;
+const LEIDO = `${E(G, "aceptado", "✅")} Lectura confirmada por ${M} · ${"<t:" + Math.floor(Date.now() / 1000) + ":f>"}`;
 const DIA = 86400000;
 const canales = [
   [K.citaciones, "citacion", [
@@ -96,7 +96,7 @@ const canales = [
       titulo: "Gestión de rangos",
       comando: "/gestionar-rango accion agente [motivo]",
       quien: "Desde **Teniente I**, y los mandos. Solo a agentes de rango inferior al tuyo y nunca hasta tu rango.",
-      opciones: [["accion", "⬆️ Ascender o ⬇️ Descender (un rango)"], ["agente", "a quién"], ["motivo", "opcional; sale en el registro"]],
+      opciones: [["accion", `${E(G, "ascender", "⬆️")} Ascender o ${E(G, "descender", "⬇️")} Descender (un rango)`], ["agente", "a quién"], ["motivo", "opcional; sale en el registro"]],
       pasa: `El bot le quita el rol del rango actual y le pone el siguiente o el anterior; si cambia de escala, también el rol de la escala. Le llega por privado con **Confirmar lectura**. Orden: ${c.rangos.join(" › ")}.`,
     }),
     ejemplo({
@@ -197,7 +197,7 @@ const canales = [
       titulo: "Denuncias",
       comando: "Ticket de Asuntos internos o «Denuncia de un suceso»  ·  /resolución-caso",
       quien: `**Denunciar a un agente:** en <#${PANEL_IAA}>. **Denunciar un suceso:** en <#${PANEL_TICKETS}>.\n**Resolver:** dentro del ticket. Casos de IAA: Asuntos internos, desde Teniente I o los mandos; el resto: desde Sargento I o el equipo del ticket.`,
-      opciones: [["caso", "Asuntos internos (IAA), Denuncia de un suceso u Otro ticket"], ["botones", "✅ Resuelta o ❌ Rechazada, sin escribir motivo"]],
+      opciones: [["caso", "Asuntos internos (IAA), Denuncia de un suceso u Otro ticket"], ["botones", `${E(G, "aceptado", "✅")} Resuelta o ${E(G, "fallido", "❌")} Rechazada, sin escribir motivo`]],
       pasa: "La resolución sale en el ticket con «Confirmar lectura»: quien lo abrió no puede cerrarlo hasta confirmarla. Sale también en el aviso por privado y en la transcripción.",
     }),
     v2(
@@ -206,7 +206,7 @@ const canales = [
           etiqueta("Revolución Los Santos", "Ticket **#0012**  ·  EJEMPLO"),
           h3("Resolución"),
           "---",
-          "**`01`  ESTADO**\n✅ **Resuelta**",
+          `**\`01\`  ESTADO**\n${E(G, "aceptado", "✅")} **Resuelta**`,
           "---",
           `-# Por <@${BOT}>`,
         ],

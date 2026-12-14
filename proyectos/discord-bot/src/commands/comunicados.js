@@ -4,13 +4,12 @@
 // Escala: desde Teniente I (permisos.comunicadoEscala). División: sus miembros o permisos.comunicadoDivision.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { autocompletar, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, hecho, logo, puede, rangosDeEscala, rolDe, sinPermiso } from "../features/sapd.js";
+import { autocompletar, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, falla, hecho, logo, puede, rangosDeEscala, rolDe, sinPermiso } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
-import { fail } from "../lib/embeds.js";
 import { save } from "../lib/store.js";
 import { box, etiqueta, v2 } from "../lib/ui.js";
 
-const no = (interaction, texto) => interaction.reply({ embeds: [fail(texto)], flags: MessageFlags.Ephemeral });
+const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
 /** Escala o división elegida */
 const grupo = (guildId, tipo, id) => (tipo === "escala" ? cfg(guildId)?.escalas : cfg(guildId)?.divisiones)?.find((x) => x.id === id);

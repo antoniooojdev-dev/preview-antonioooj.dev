@@ -7,13 +7,12 @@
 // Datos: db.sapd[guild].codigos9.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
-import { cabeceraSapd, colorDe, datos, logo, pad, publicar, sinPermiso, siguiente, tarjeta } from "../features/sapd.js";
+import { bien, cabeceraSapd, colorDe, datos, E, falla, logo, pad, publicar, siguiente, sinPermiso, tarjeta } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
-import { fail, ok } from "../lib/embeds.js";
 import { save } from "../lib/store.js";
 import { box, etiqueta, v2Ephemeral } from "../lib/ui.js";
 
-const no = (interaction, texto) => interaction.reply({ embeds: [fail(texto)], flags: MessageFlags.Ephemeral });
+const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
 /** Tarjeta de un código 9 (nuevo, modificado o retirado) */
 function tarjetaCodigo(guild, c) {
@@ -54,7 +53,7 @@ function lista(interaction, nuevo = null) {
     .slice(0, 30)
     .map(
       (c) =>
-        `${c.numero === nuevo ? "🆕 " : ""}**\`#${pad(c.numero)}\`  ${c.implicado}**${c.citizenid ? `  ·  \`${c.citizenid}\`` : ""}\n-# ${c.motivo.slice(0, 120)} · <@${c.por}> · ${discordTime(c.at)}`,
+        `${c.numero === nuevo ? `${E(interaction.guildId, "anadido", "🆕")} ` : ""}**\`#${pad(c.numero)}\`  ${c.implicado}**${c.citizenid ? `  ·  \`${c.citizenid}\`` : ""}\n-# ${c.motivo.slice(0, 120)} · <@${c.por}> · ${discordTime(c.at)}`,
     );
   return v2Ephemeral(
     box(
@@ -148,13 +147,13 @@ export default {
       Object.assign(c, cambios, { editado: { por: interaction.user.id, at: Date.now() } });
       save();
       await redibujar(interaction.guild, c);
-      return interaction.reply({ embeds: [ok(`Código 9 **#${pad(numero)}** modificado.`)], flags: MessageFlags.Ephemeral });
+      return interaction.reply({ embeds: [bien(interaction.guildId, `Código 9 **#${pad(numero)}** modificado.`)], flags: MessageFlags.Ephemeral });
     }
 
     // retirar
     c.retirado = { por: interaction.user.id, at: Date.now(), motivo: interaction.options.getString("motivo", true) };
     save();
     await redibujar(interaction.guild, c);
-    return interaction.reply({ embeds: [ok(`Código 9 **#${pad(numero)}** retirado.`)], flags: MessageFlags.Ephemeral });
+    return interaction.reply({ embeds: [bien(interaction.guildId, `Código 9 **#${pad(numero)}** retirado.`)], flags: MessageFlags.Ephemeral });
   },
 };

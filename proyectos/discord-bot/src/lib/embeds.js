@@ -10,12 +10,12 @@ import { h3 } from "./ui.js";
 const base = (color, encabezado, emoji, text, pie) =>
   new EmbedBuilder().setColor(color).setDescription([h3(encabezado, emoji), text, pie && `-# ${pie}`].filter(Boolean).join("\n"));
 
-/** Algo salió bien. `titulo` cambia el encabezado («Hecho» por defecto). */
-export const ok = (text, titulo = "Hecho", pie) => base(config.colors.primary, titulo, "✅", text, pie);
+/** Algo salió bien. `titulo` cambia el encabezado («Hecho» por defecto). `emoji`: uno del servidor */
+export const ok = (text, titulo = "Hecho", pie, emoji = "✅") => base(config.colors.primary, titulo, emoji, text, pie);
 /** No se pudo hacer algo. */
-export const fail = (text, titulo = "No se ha podido", pie) => base(config.colors.danger, titulo, "❌", text, pie);
+export const fail = (text, titulo = "No se ha podido", pie, emoji = "❌") => base(config.colors.danger, titulo, emoji, text, pie);
 /** Información sin más. */
-export const info = (text, titulo = "Información", pie) => base(config.colors.neutral, titulo, "ℹ️", text, pie);
+export const info = (text, titulo = "Información", pie, emoji = "ℹ️") => base(config.colors.neutral, titulo, emoji, text, pie);
 
 /** Barra de progreso de texto: ▰▰▰▰▱▱▱▱▱▱ */
 export function progressBar(value, max, size = 10) {

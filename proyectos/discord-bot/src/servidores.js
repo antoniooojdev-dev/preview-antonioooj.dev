@@ -33,6 +33,51 @@ const R = {
   verificado: "932717385897639988",
 };
 
+// Emojis propios del servidor Revolución SAPD (1574426039084654786): los usan los mensajes del bot
+// (tickets, SAPD, respuestas) en vez de los de Windows. El bot puede usarlos en cualquier servidor
+// donde esté con permiso de «Usar emojis externos». nombre → ID
+const EMOJIS_SAPD = {
+  aceptado: "1582083766350774502",
+  pendiente: "1582083769509220503",
+  fallido: "1582083762743812176",
+  eliminado: "1582083757316509749",
+  arreglado: "1582083755147792554",
+  anadido: "1582083753092710454",
+  en_progreso: "1582083759304343733",
+  soporte: "1582083750433657046",
+  reportar: "1582083747950493696",
+  otro: "1582083745501028592",
+  normas_discord: "1582083740597886989",
+  ticket: "1582085530143686816",
+  abrir_ticket: "1582085533214183596",
+  ver_ticket: "1582085534950625492",
+  cerrado: "1582085536871358484",
+  encargados: "1582085541124636732",
+  atendido: "1582085542793978007",
+  estado: "1582085544324632759",
+  abierto: "1582085546556260403",
+  solicitante: "1582085548254699680",
+  denuncia: "1582085550066769921",
+  asuntos_internos: "1582085551962464297",
+  comisionado: "1582085553325740046",
+  informacion: "1582085557637484554",
+  descender: "1582085559659008120",
+  ascender: "1582085561982910527",
+  aviso: "1582085564209823838",
+  confirmar_lectura: "1582085566894440449",
+};
+const em = (nombre) => `<:${nombre}:${EMOJIS_SAPD[nombre]}>`;
+
+// Roles de Revolución SAPD (servidor 1574426039084654786)
+const S = {
+  commandStaff: "1574426039164342341",
+  jefe: "1574426039164342339",
+  jefeAdjunto: "1574426039164342338",
+  jefeSupervisor: "1574426039164342337",
+  comandante: "1574428532698779678",
+  encargado: "1574426039084654790",
+};
+
 export const servidores = {
   // Revolución Los Santos · servidor de roleplay (FiveM)
   "845710322950209587": {
@@ -42,6 +87,7 @@ export const servidores = {
     // dorado y oscuro (el mismo dorado que antoniooojdev_police_revolucion): barra de los recuadros
     // y de los avisos; los botones verdes pasan a grises oscuros
     tema: { color: 0xfad97f, botones: "oscuros" },
+    emojis: EMOJIS_SAPD,
     modulos: ["verificacion", "tickets", "sapd"],
     // /limpiar, /advertir y /advertencias solo los ven quienes tienen permisos de moderación;
     // /resolucion solo funciona dentro de un ticket y para el equipo o los encargados de ese tipo
@@ -202,6 +248,7 @@ export const servidores = {
     // máx. 5 campos por formulario y 45 letras por pregunta
     ticketTypes: {
       comisionado: {
+        icono: em("comisionado"),
         label: "Hablar con el comisionado",
         emoji: "🎖️",
         desc: "Asuntos que debe tratar el comisionado de la SAPD",
@@ -212,6 +259,7 @@ export const servidores = {
         ],
       },
       staff: {
+        icono: em("soporte"),
         label: "Hablar con el staff",
         emoji: "🛡️",
         desc: "Dudas, problemas o gestiones con el staff del servidor",
@@ -341,6 +389,7 @@ export const servidores = {
         ],
       },
       bug: {
+        icono: em("reportar"),
         label: "Reportar un bug",
         emoji: "🐞",
         desc: "Fallos de scripts, mapas o vehículos",
@@ -353,6 +402,7 @@ export const servidores = {
       },
       // denuncias (SAPD): se resuelven con /resolucion-denuncia
       denuncia_agente: {
+        icono: em("asuntos_internos"),
         label: "Ticket de Asuntos internos (IAA)",
         emoji: "🚨",
         desc: "Denuncia o queja sobre la conducta de un agente",
@@ -365,6 +415,7 @@ export const servidores = {
         ],
       },
       denuncia_suceso: {
+        icono: em("denuncia"),
         label: "Denuncia de un suceso",
         emoji: "📝",
         desc: "Robos, agresiones u otros delitos en el rol",
@@ -377,11 +428,93 @@ export const servidores = {
         ],
       },
       otro: {
+        icono: em("otro"),
         label: "Otro",
         emoji: "💬",
         desc: "Cualquier otra cosa",
         roles: [R.soporte],
         fields: [{ id: "detalle", label: "¿En qué podemos ayudarte?", style: "paragraph", max: 1500 }],
+      },
+    },
+  },
+
+  // Revolución SAPD · servidor de la policía (rangos, escalas y divisiones de verdad)
+  "1574426039084654786": {
+    nombre: "Revolución SAPD",
+    tema: { color: 0xfad97f, botones: "oscuros" },
+    emojis: EMOJIS_SAPD,
+    modulos: ["sapd"],
+    comandos: ["solicitar-rol"],
+    channels: {},
+    roles: { supportTeam: [S.commandStaff, S.jefe, S.jefeAdjunto, S.jefeSupervisor, S.comandante, S.encargado] },
+    ticketTypes: {},
+    sapd: {
+      rangos: [],
+      divisiones: [],
+      escalas: [],
+      permisos: { solicitarRol: "agente" },
+      // /solicitar-rol: roles que se pueden pedir, por grupos. Las aceptan el equipo (supportTeam) y,
+      // si el rol lo indica, su jefatura (aprueban). Las solicitudes salen en `canal` con Aceptar / Rechazar.
+      solicitarRol: {
+        canal: "1574426040359723050", // 🎫┃solicitar-rol
+        grupos: [
+          {
+            nombre: "Rango",
+            roles: [
+              ["1574426039155695677", "LSPD"],
+              ["1574426039155695678", "Cadete"],
+              ["1574426039155695679", "Oficial I"],
+              ["1574426039155695680", "Oficial II"],
+              ["1574426039155695681", "Oficial III"],
+              ["1574426039155695682", "Oficial III+"],
+              ["1574426039155695683", "Sargento I"],
+              ["1574428388007870494", "Detective I"],
+              ["1574426039155695684", "Sargento II"],
+              ["1574426039084654788", "Detective II"],
+              ["1574426039084654787", "Detective III"],
+              ["1574426039155695685", "Teniente"],
+              ["1574426039164342333", "Teniente II"],
+              ["1574426039164342334", "Capitán"],
+            ],
+          },
+          {
+            nombre: "Escala",
+            roles: [
+              ["1574426039126458512", "Escala académica"],
+              ["1574426039126458513", "Escala básica"],
+              ["1574426039126458514", "Escala subinspección"],
+              ["1574426039126458515", "Escala ejecutiva"],
+            ],
+          },
+          {
+            nombre: "División",
+            roles: [
+              ["1574426039126458509", "International Affairs Agency (IAA)", ["1574426039126458510"]],
+              ["1574426039113744555", "Special Operations Bureau (SOB)", ["1574426039126458508"]],
+              ["1574426039113744553", "Highway Patrol Division (HPD)", ["1574426039113744554"]],
+              ["1574426039113744549", "Recruitment and Training Division (RTD)", ["1574426039113744552"]],
+              ["1574426039113744547", "Detective Bureau (DB)", ["1574426039113744548"]],
+              ["1574426039097106440", "Air Support Division (ASD)", ["1574426039105618010"]],
+            ],
+          },
+          {
+            nombre: "Unidad",
+            roles: [
+              ["1574426039105618014", "Marshall", ["1574426039105618015"]],
+              ["1574426039097106437", "Unit Maritime (UM)", ["1574426039097106439"]],
+              ["1579250380968300674", "Office of Communication (OFCOM)", ["1579250095583404264"]],
+              ["1574464892952379555", "Crisis Negotiator Team (CNT)", ["1574426039097106436"]],
+              ["1574426039084654795", "K9", ["1574426039097106433"]],
+            ],
+          },
+          {
+            nombre: "Licencia",
+            roles: [
+              ["1574426039084654793", "Licencia ASD", ["1574426039105618010"]],
+              ["1574426039084654792", "Licencia HPD", ["1574426039113744554"]],
+            ],
+          },
+        ],
       },
     },
   },

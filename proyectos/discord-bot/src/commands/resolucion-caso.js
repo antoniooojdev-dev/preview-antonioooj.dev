@@ -5,9 +5,8 @@
 // el resto = permisos.caso o el equipo / encargados del ticket.
 
 import { ButtonStyle, MessageFlags, SlashCommandBuilder } from "discord.js";
-import { cfg, puede, registrarBoton } from "../features/sapd.js";
+import { cfg, E, falla, puede, registrarBoton } from "../features/sapd.js";
 import { resolucion } from "../features/tickets.js";
-import { fail } from "../lib/embeds.js";
 import { db } from "../lib/store.js";
 import { btn, row } from "../lib/ui.js";
 
@@ -17,7 +16,7 @@ const CASOS = {
   otro: "Otro ticket",
 };
 
-const no = (interaction, texto) => interaction.reply({ embeds: [fail(texto)], flags: MessageFlags.Ephemeral });
+const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
 /** Caso al que pertenece el ticket (por su tipo) */
 function casoDe(guildId, ticket) {
@@ -64,8 +63,8 @@ export default {
       content: `**${CASOS[caso]}** · ¿Cómo se resuelve?`,
       components: [
         row(
-          btn(`sapd:caso:${caso}:resuelta`, "Resuelta", { emoji: "✅", style: ButtonStyle.Success }),
-          btn(`sapd:caso:${caso}:rechazada`, "Rechazada", { emoji: "❌", style: ButtonStyle.Danger }),
+          btn(`sapd:caso:${caso}:resuelta`, "Resuelta", { emoji: E(interaction.guildId, "aceptado", "✅"), style: ButtonStyle.Success }),
+          btn(`sapd:caso:${caso}:rechazada`, "Rechazada", { emoji: E(interaction.guildId, "fallido", "❌"), style: ButtonStyle.Danger }),
         ),
       ],
       flags: MessageFlags.Ephemeral,

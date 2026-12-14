@@ -26,6 +26,16 @@ import { fail, ok } from "../lib/embeds.js";
 import { log, sendLog } from "../lib/logger.js";
 import { adjunto, box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2, withButton, withThumb } from "../lib/ui.js";
 import { incrustarImagenes, transcriptHtml } from "../lib/transcript-html.js";
+import { E } from "./sapd.js";
+
+// Emojis: en los servidores con emojis propios (servidores.js → emojis) se usan esos en vez de los de
+// Windows. Los títulos de los embeds no muestran emojis del servidor: ahí, en esos servidores, sin emoji.
+const tieneEmojis = (guildId) => !!de(guildId).extra && E(guildId, "ticket") !== "";
+const tituloLog = (guildId, emoji, texto) => (tieneEmojis(guildId) ? texto : `${emoji} ${texto}`);
+/** Icono del tipo de ticket: el del servidor (icono) o el de Windows (emoji) */
+const iconoTipo = (type) => type.icono ?? type.emoji;
+const failG = (guildId, texto, titulo) => fail(texto, titulo, undefined, E(guildId, "fallido", "❌"));
+const okG = (guildId, texto, titulo, pie) => ok(texto, titulo, pie, E(guildId, "aceptado", "✅"));
 
 const pad = (n) => String(n).padStart(4, "0");
 
@@ -98,29 +108,30 @@ const iconoDe = (guild) => (de(guild.id).extra ? guild.members.me?.displayAvatar
 /** Mensaje dentro del ticket en un servidor extra: cabecera con logo, datos, respuestas y encargados */
 function ticketMessageExtra(t, type, { claimedName = null, icono = null } = {}) {
   const { tema, nombre } = de(t.guildId);
-  const cabecera = [etiqueta(nombre ?? "Ticket", `Ticket **#${pad(t.number)}**`), h1(type.label), `-# ${type.emoji} ${type.desc ?? ""}`];
+  const cabecera = [etiqueta(nombre ?? "Ticket", `Ticket **#${pad(t.number)}**`), h1(type.label), `-# ${iconoTipo(type)} ${type.desc ?? ""}`];
+  const e = (n, d) => E(t.guildId, n, d);
   return v2(
     box([
       icono ? withThumb(icono, ...cabecera) : cabecera,
       "===",
       [
-        `👤 **SOLICITANTE** · <@${t.ownerId}>`,
-        `🕒 **ABIERTO** · ${discordTime(t.openedAt, "f")} (${discordTime(t.openedAt)})`,
-        `📌 **ESTADO** · ${claimedName ? `🙋 Atendido por ${t.claimedBy ? `<@${t.claimedBy}>` : `**${claimedName}**`}` : "⏳ Pendiente de un encargado"}`,
+        `${e("solicitante", "👤")} **SOLICITANTE** · <@${t.ownerId}>`,
+        `${e("abierto", "🕒")} **ABIERTO** · ${discordTime(t.openedAt, "f")} (${discordTime(t.openedAt)})`,
+        `${e("estado", "📌")} **ESTADO** · ${claimedName ? `${e("atendido", "🙋")} Atendido por ${t.claimedBy ? `<@${t.claimedBy}>` : `**${claimedName}**`}` : `${e("pendiente", "⏳")} Pendiente de un encargado`}`,
       ].join("\n"),
       "---",
       t.answers.map((a, i) => `**\`${String(i + 1).padStart(2, "0")}\`  ${a.name.toLocaleUpperCase("es-ES")}**\n${cita(a.value)}`).join("\n\n"),
       "===",
-      t.pings?.length && `-# 🔔 Encargados: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
+      t.pings?.length && `-# ${e("encargados", "🔔")} Encargados: ${t.pings.map((r) => `<@&${r}>`).join(" ")}`,
       "-# Aquí se pueden añadir capturas, clips o cualquier detalle. El equipo responde lo antes posible.",
     ], tema.color),
     row(
       btn("ticket:claim", claimedName ? `Atendido por ${claimedName}`.slice(0, 80) : "Encargarme", {
-        emoji: "🙋",
+        emoji: e("atendido", "🙋"),
         style: tema.ok,
         disabled: !!claimedName,
       }),
-      btn("ticket:close", "Cerrar ticket", { emoji: "🔒", style: ButtonStyle.Danger }),
+      btn("ticket:close", "Cerrar ticket", { emoji: e("cerrado", "🔒"), style: ButtonStyle.Danger }),
     ),
   );
 }
@@ -203,17 +214,17 @@ export async function onModal(interaction, action, arg, lang) {
 // ── Abrir ────────────────────────────────────────────────────
 
 /** Aviso de que ya tiene un ticket abierto */
-const yaAbierto = (id, lang) =>
+const yaAbierto = (id, lang, guildId) =>
   lang === "en"
-    ? fail(`You can only have **one ticket at a time**, and there is one open already: <#${id}>`, "Ticket already open")
-    : fail(`Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${id}>`, "Ticket ya abierto");
+    ? failG(guildId, `You can only have **one ticket at a time**, and there is one open already: <#${id}>`, "Ticket already open")
+    : failG(guildId, `Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${id}>`, "Ticket ya abierto");
 
 async function showForm(interaction, typeKey, lang) {
   const type = enIdioma(tiposDe(interaction.guildId)[typeKey], lang);
-  if (!type) return interaction.reply({ embeds: [fail("Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
+  if (!type) return interaction.reply({ embeds: [failG(interaction.guildId, "Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
 
   const existing = openTicketOf(interaction.guild, interaction.user.id);
-  if (existing) return interaction.reply({ embeds: [yaAbierto(existing[0], lang)], flags: MessageFlags.Ephemeral });
+  if (existing) return interaction.reply({ embeds: [yaAbierto(existing[0], lang, interaction.guildId)], flags: MessageFlags.Ephemeral });
 
   const modal = new ModalBuilder().setCustomId(`ticket:create:${typeKey}${sufijo(lang)}`).setTitle(`${type.emoji} ${type.label}`.slice(0, 45));
   for (const f of type.fields.slice(0, 5)) {
@@ -233,12 +244,12 @@ async function create(interaction, typeKey, lang) {
   const { guild, user } = interaction;
   const g = de(guild.id);
   const type = enIdioma(g.ticketTypes[typeKey], lang);
-  if (!type) return interaction.reply({ embeds: [fail("Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
+  if (!type) return interaction.reply({ embeds: [failG(interaction.guildId, "Tipo de ticket desconocido.")], flags: MessageFlags.Ephemeral });
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
   // doble envío del formulario
   const existing = openTicketOf(guild, user.id);
-  if (existing) return interaction.editReply({ embeds: [yaAbierto(existing[0], lang)] });
+  if (existing) return interaction.editReply({ embeds: [yaAbierto(existing[0], lang, interaction.guildId)] });
 
   // cada servidor extra lleva su propia numeración
   const counter = g.extra ? `ticket:${guild.id}` : "ticket";
@@ -294,10 +305,10 @@ async function create(interaction, typeKey, lang) {
   await sendLog(
     guild,
     {
-      title: "🎫 Ticket abierto",
+      title: tituloLog(guild.id, "🎫", "Ticket abierto"),
       color: g.tema.color,
       fields: [
-        { name: "Tipo", value: `${type.emoji} ${type.label}`, inline: true },
+        { name: "Tipo", value: `${iconoTipo(type)} ${type.label}`, inline: true },
         { name: "Usuario", value: `${user} (${user.id})`, inline: true },
         { name: "Canal", value: `${channel} (#${channel.name})`, inline: true },
       ],
@@ -309,8 +320,8 @@ async function create(interaction, typeKey, lang) {
   return interaction.editReply({
     embeds: [
       (lang === "en"
-        ? ok(`Your private channel with the team is open: ${channel}`, "Ticket opened", "You can add any screenshot or detail there")
-        : ok(`El canal privado con el equipo ya está abierto: ${channel}`, "Ticket abierto", "Allí se puede añadir cualquier captura o detalle")
+        ? okG(guild.id, `Your private channel with the team is open: ${channel}`, "Ticket opened", "You can add any screenshot or detail there")
+        : okG(guild.id, `El canal privado con el equipo ya está abierto: ${channel}`, "Ticket abierto", "Allí se puede añadir cualquier captura o detalle")
       ).setColor(g.tema.color),
     ],
   });
@@ -320,12 +331,12 @@ async function create(interaction, typeKey, lang) {
 
 async function claim(interaction) {
   const ticket = db.tickets[interaction.channelId];
-  if (!ticket) return interaction.reply({ embeds: [fail("Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
+  if (!ticket) return interaction.reply({ embeds: [failG(interaction.guildId, "Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
   if (!isSupport(interaction.member, ticket)) {
-    return interaction.reply({ embeds: [fail("Solo el equipo puede reclamar tickets.")], flags: MessageFlags.Ephemeral });
+    return interaction.reply({ embeds: [failG(interaction.guildId, "Solo el equipo puede reclamar tickets.")], flags: MessageFlags.Ephemeral });
   }
   if (ticket.claimedBy) {
-    return interaction.reply({ embeds: [fail(`Ya lo atiende <@${ticket.claimedBy}>.`)], flags: MessageFlags.Ephemeral });
+    return interaction.reply({ embeds: [failG(interaction.guildId, `Ya lo atiende <@${ticket.claimedBy}>.`)], flags: MessageFlags.Ephemeral });
   }
   ticket.claimedBy = interaction.user.id;
   save();
@@ -337,7 +348,7 @@ async function claim(interaction) {
   else await interaction.deferUpdate();
   // en los servidores extra basta con el estado del propio mensaje (sin aviso aparte)
   if (!de(interaction.guildId).extra) {
-    await interaction.channel.send({ content: `-# 🙋 ${interaction.user} se encarga de este ticket.`, allowedMentions: { parse: [] } });
+    await interaction.channel.send({ content: `-# ${E(interaction.guildId, "atendido", "🙋")} ${interaction.user} se encarga de este ticket.`, allowedMentions: { parse: [] } });
   }
 }
 
@@ -359,9 +370,9 @@ function puedeCerrar(interaction, ticket) {
 
 async function askClose(interaction) {
   const ticket = db.tickets[interaction.channelId];
-  if (!ticket) return interaction.reply({ embeds: [fail("Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
+  if (!ticket) return interaction.reply({ embeds: [failG(interaction.guildId, "Este canal no es un ticket.")], flags: MessageFlags.Ephemeral });
   const no = puedeCerrar(interaction, ticket);
-  if (no) return interaction.reply({ embeds: [fail(no)], flags: MessageFlags.Ephemeral });
+  if (no) return interaction.reply({ embeds: [failG(interaction.guildId, no)], flags: MessageFlags.Ephemeral });
   const en = ticket.lang === "en";
   const modal = new ModalBuilder()
     .setCustomId("ticket:close")
@@ -384,15 +395,15 @@ async function askClose(interaction) {
 async function close(interaction) {
   const { channel, member, guild } = interaction;
   const ticket = db.tickets[channel.id];
-  if (!ticket) return interaction.reply({ embeds: [fail("Este ticket ya está cerrado.")], flags: MessageFlags.Ephemeral });
+  if (!ticket) return interaction.reply({ embeds: [failG(interaction.guildId, "Este ticket ya está cerrado.")], flags: MessageFlags.Ephemeral });
   const no = puedeCerrar(interaction, ticket);
-  if (no) return interaction.reply({ embeds: [fail(no)], flags: MessageFlags.Ephemeral });
+  if (no) return interaction.reply({ embeds: [failG(interaction.guildId, no)], flags: MessageFlags.Ephemeral });
 
   const reason = interaction.fields.getTextInputValue("motivo")?.trim() || "Sin motivo";
   delete db.tickets[channel.id];
   save();
 
-  await interaction.reply({ content: `-# 🔒 Cerrado por ${member} · el canal se borrará en 5 segundos…`, allowedMentions: { parse: [] } });
+  await interaction.reply({ content: `-# ${E(interaction.guildId, "cerrado", "🔒")} Cerrado por ${member} · el canal se borrará en 5 segundos…`, allowedMentions: { parse: [] } });
 
   const type = tiposDe(guild.id)[ticket.type] ?? { label: "Ticket", emoji: "🎫" };
   const mensajes = await fetchMessages(channel);
@@ -426,17 +437,17 @@ async function close(interaction) {
   const archivo = () => new AttachmentBuilder(Buffer.from(html, "utf8"), { name: nombreArchivo });
   const enlace = publicarTranscripcion(html);
   const summary = [
-    { name: "Ticket", value: `${type.emoji} ${type.label} · #${numero}`, inline: true },
+    { name: "Ticket", value: `${iconoTipo(type)} ${type.label} · #${numero}`, inline: true },
     { name: "Abierto por", value: `<@${ticket.ownerId}>`, inline: true },
     { name: "Cerrado por", value: member.toString(), inline: true },
     { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
     { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
     { name: "Motivo del cierre", value: reason.slice(0, 1024) },
-    ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion).slice(0, 1024) }] : []),
-    ...(enlace ? [{ name: "Transcripción", value: `[📄 Ver ticket](${enlace})` }] : []),
+    ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion, true, guild.id).slice(0, 1024) }] : []),
+    ...(enlace ? [{ name: "Transcripción", value: `${E(guild.id, "ver_ticket", "📄")} [Ver ticket](${enlace})` }] : []),
   ];
 
-  await sendLog(guild, { title: "🔒 TICKET CERRADO", color: config.colors.warning, fields: summary }, [archivo()], "ticketLogs");
+  await sendLog(guild, { title: tituloLog(guild.id, "🔒", "TICKET CERRADO"), color: config.colors.warning, fields: summary }, [archivo()], "ticketLogs");
 
   // copia para el usuario (si tiene los privados abiertos)
   const owner = await interaction.client.users.fetch(ticket.ownerId).catch(() => null);
@@ -444,14 +455,14 @@ async function close(interaction) {
     ?.send({
       ...v2(
         box([
-          etiqueta(`${type.emoji} Ticket`, `**#${numero}**`, guild.name),
+          etiqueta(`${iconoTipo(type)} Ticket`, `**#${numero}**`, guild.name),
           h1("Ticket cerrado"),
           `**${type.label}**`,
           "---",
           [
             `**MOTIVO DEL CIERRE** · ${reason}`,
             `**ATENDIDO POR** · ${ticket.claimedBy ? `<@${ticket.claimedBy}>` : "el equipo"}`,
-            ticket.resolucion && `**RESOLUCIÓN** · ${resolucionTexto(ticket.resolucion)}`,
+            ticket.resolucion && `**RESOLUCIÓN** · ${resolucionTexto(ticket.resolucion, true, guild.id)}`,
           ].filter(Boolean).join("\n"),
           "---",
           enlace
@@ -459,7 +470,7 @@ async function close(interaction) {
             : "-# La conversación completa va **adjunta en HTML**: se descarga y se abre con el navegador.",
           !enlace && adjunto(nombreArchivo),
         ], g.tema.color),
-        ...(enlace ? [row(linkBtn("Ver ticket", enlace, "📄"))] : []),
+        ...(enlace ? [row(linkBtn("Ver ticket", enlace, E(guild.id, "ver_ticket", "📄")))] : []),
       ),
       files: enlace ? [] : [archivo()],
       allowedMentions: { parse: [] },
@@ -488,11 +499,15 @@ export const ESTADOS = {
   rechazada: { emoji: "❌", label: "Rechazada", color: 0xef4444 },
 };
 
+/** Emoji del servidor de cada estado (si lo tiene) */
+const EMOJI_ESTADO = { aceptado: "aceptado", resuelta: "aceptado", rechazado: "fallido", rechazada: "fallido", sancion: "aviso", pendiente: "pendiente" };
+const emojiEstado = (estado, guildId) => (guildId && EMOJI_ESTADO[estado] ? E(guildId, EMOJI_ESTADO[estado], ESTADOS[estado]?.emoji) : ESTADOS[estado]?.emoji);
+
 /** «✅ Aceptado» (+ motivo en otra línea si se pide) */
-export const resolucionTexto = (r, conMotivo = true) => {
+export const resolucionTexto = (r, conMotivo = true, guildId = null) => {
   if (!r) return null;
   const e = ESTADOS[r.estado];
-  const cabeza = e ? `${e.emoji} **${e.label}**` : null;
+  const cabeza = e ? `${emojiEstado(r.estado, guildId)} **${e.label}**` : null;
   return [cabeza, conMotivo && r.texto].filter(Boolean).join("\n");
 };
 
@@ -510,17 +525,17 @@ function resolucionMensaje(ticket, guild) {
       etiqueta(g.nombre ?? guild.name, `Ticket **#${pad(ticket.number)}**`),
       h2(r.actualizada ? "Resolución actualizada" : "Resolución"),
       "---",
-      `**\`01\`  ESTADO**\n${e.emoji} **${e.label}**`,
+      `**\`01\`  ESTADO**\n${emojiEstado(r.estado, guild.id) ?? e.emoji} **${e.label}**`,
       r.texto && `**\`02\`  MOTIVO**\n${r.texto}`,
       "---",
       `-# Por <@${r.por}> · ${discordTime(r.at, "f")}`,
       r.leido
-        ? `-# ✅ Lectura confirmada por <@${ticket.ownerId}> · ${discordTime(r.leido)}`
+        ? `-# ${E(guild.id, "aceptado", "✅")} Lectura confirmada por <@${ticket.ownerId}> · ${discordTime(r.leido)}`
         : `-# <@${ticket.ownerId}>, pulsa **Confirmar lectura**: hasta entonces no se puede cerrar el ticket.`,
     ], e.color ?? g.tema.color),
     row(
       btn(`ticket:leido:${r.at}`, r.leido ? (en ? "Reading confirmed" : "Lectura confirmada") : en ? "Confirm reading" : "Confirmar lectura", {
-        emoji: r.leido ? "✅" : "📖",
+        emoji: r.leido ? E(guild.id, "aceptado", "✅") : E(guild.id, "confirmar_lectura", "📖"),
         style: r.leido ? ButtonStyle.Secondary : ButtonStyle.Primary,
         disabled: !!r.leido,
       }),
@@ -531,9 +546,9 @@ function resolucionMensaje(ticket, guild) {
 /** Guarda la resolución del ticket y la publica en el canal, mencionando al usuario */
 export async function resolucion(interaction, estado, texto, { permitido = false } = {}) {
   const ticket = db.tickets[interaction.channelId];
-  if (!ticket) return interaction.reply({ embeds: [fail("Este comando solo funciona **dentro de un ticket**.")], flags: MessageFlags.Ephemeral });
+  if (!ticket) return interaction.reply({ embeds: [failG(interaction.guildId, "Este comando solo funciona **dentro de un ticket**.")], flags: MessageFlags.Ephemeral });
   if (!permitido && !isSupport(interaction.member, ticket)) {
-    return interaction.reply({ embeds: [fail("Solo el equipo puede escribir la resolución de un ticket.")], flags: MessageFlags.Ephemeral });
+    return interaction.reply({ embeds: [failG(interaction.guildId, "Solo el equipo puede escribir la resolución de un ticket.")], flags: MessageFlags.Ephemeral });
   }
   const limpio = String(texto ?? "").trim().slice(0, 1000);
   // cada resolución nueva hay que volver a confirmarla
@@ -554,16 +569,16 @@ export async function resolucion(interaction, estado, texto, { permitido = false
 async function confirmarLectura(interaction, at) {
   const ticket = db.tickets[interaction.channelId];
   const en = ticket?.lang === "en";
-  if (!ticket?.resolucion) return interaction.reply({ embeds: [fail("Este ticket no tiene resolución.")], flags: MessageFlags.Ephemeral });
+  if (!ticket?.resolucion) return interaction.reply({ embeds: [failG(interaction.guildId, "Este ticket no tiene resolución.")], flags: MessageFlags.Ephemeral });
   if (ticket.ownerId !== interaction.user.id) {
     return interaction.reply({
-      embeds: [fail(en ? "Only the person who opened the ticket can confirm it." : "Solo quien abrió el ticket puede confirmar la lectura.")],
+      embeds: [failG(interaction.guildId, en ? "Only the person who opened the ticket can confirm it." : "Solo quien abrió el ticket puede confirmar la lectura.")],
       flags: MessageFlags.Ephemeral,
     });
   }
   if (String(ticket.resolucion.at) !== String(at)) {
     return interaction.reply({
-      embeds: [fail(en ? "This resolution was replaced: confirm the latest one." : "Esta resolución se ha sustituido: confirma la más reciente.")],
+      embeds: [failG(interaction.guildId, en ? "This resolution was replaced: confirm the latest one." : "Esta resolución se ha sustituido: confirma la más reciente.")],
       flags: MessageFlags.Ephemeral,
     });
   }
@@ -626,16 +641,16 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
   await sendLog(
     guild,
     {
-      title: "🔒 TICKET CERRADO",
+      title: tituloLog(guild.id, "🔒", "TICKET CERRADO"),
       color: g.tema.color,
       fields: [
-        { name: "Ticket", value: `${type.emoji} ${type.label} · #${numero}`, inline: true },
+        { name: "Ticket", value: `${iconoTipo(type)} ${type.label} · #${numero}`, inline: true },
         { name: "Abierto por", value: `<@${ticket.ownerId}>`, inline: true },
         { name: "Cerrado por", value: member.toString(), inline: true },
         { name: "Atendido por", value: ticket.claimedBy ? `<@${ticket.claimedBy}>` : "—", inline: true },
         { name: "Abierto", value: discordTime(ticket.openedAt), inline: true },
         { name: "Motivo del cierre", value: reason.slice(0, 1024) },
-        ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion).slice(0, 1024) }] : []),
+        ...(ticket.resolucion ? [{ name: "Resolución", value: resolucionTexto(ticket.resolucion, true, guild.id).slice(0, 1024) }] : []),
         ...(enlace ? [{ name: "Transcripción", value: `[Ver ticket](${enlace})` }] : []),
       ],
     },
@@ -648,7 +663,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
   const cabecera = [
     etiqueta(g.nombre ?? guild.name, `Ticket **#${numero}**`),
     h1("Ticket cerrado"),
-    `${type.emoji} **${type.label}**`,
+    `${iconoTipo(type)} **${type.label}**`,
   ];
   const owner = await client.users.fetch(ticket.ownerId).catch(() => null);
   await owner
@@ -670,7 +685,7 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
             ["Cerrado por", `<@${member.id}>`],
             ["Asunto", asuntoDe(ticket)],
             ["Motivo del cierre", reason],
-            ["Resolución", resolucionTexto(ticket.resolucion) ?? "Sin resolución escrita"],
+            ["Resolución", resolucionTexto(ticket.resolucion, true, guild.id) ?? "Sin resolución escrita"],
           ]
             .map(([t, v], i) => `**\`${String(i + 2).padStart(2, "0")}\`  ${t.toLocaleUpperCase("es-ES")}**\n${v}`)
             .join("\n\n"),
@@ -681,8 +696,8 @@ async function closeExtra({ interaction, ticket, type, reason, mensajes, g }) {
           !enlace && adjunto(nombreArchivo),
         ], g.tema.color),
         row(
-          ...(enlace ? [linkBtn("Ver ticket", enlace, "📄")] : []),
-          ...(panel ? [linkBtn("Abrir otro ticket", `https://discord.com/channels/${guild.id}/${panel}`, "📩")] : []),
+          ...(enlace ? [linkBtn("Ver ticket", enlace, E(guild.id, "ver_ticket", "📄"))] : []),
+          ...(panel ? [linkBtn("Abrir otro ticket", `https://discord.com/channels/${guild.id}/${panel}`, E(guild.id, "abrir_ticket", "📩"))] : []),
         ),
       ),
       files: enlace ? [] : [archivo()],
