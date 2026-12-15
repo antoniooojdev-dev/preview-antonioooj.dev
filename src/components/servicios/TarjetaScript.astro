@@ -4,7 +4,9 @@
 import Icono from "@/components/servicios/Icono.astro";
 import { portadaDe, type ScriptFivem } from "@/data/scripts-fivem";
 import { policia } from "@/data/policia";
+import { policiaGold } from "@/data/policia-gold";
 import { bandas } from "@/data/bandas";
+import { handling } from "@/data/handling";
 import { ropa } from "@/data/ropa";
 import { inventario } from "@/data/inventario";
 
@@ -18,7 +20,9 @@ const { s, compacta = false } = Astro.props;
 // precio de los que se venden en Tebex (los demás enseñan «disponible» o «próximamente»)
 const precios: Record<string, { precio: number; antes?: number; descuento?: number }> = {
   policia: { precio: policia.precio, antes: policia.precioAntes, descuento: policia.descuento },
+  "policia-gold": { precio: policiaGold.precio },
   "sistema-bandas": { precio: bandas.precio, antes: bandas.precioAntes, descuento: bandas.descuento },
+  "menu-handling": { precio: handling.precio, antes: handling.precioAntes, descuento: handling.descuento },
   "ropa-barberia-tatuajes": { precio: ropa.precio, antes: ropa.precioAntes, descuento: ropa.descuento },
   inventario: { precio: inventario.precio, antes: inventario.precioAntes, descuento: inventario.descuento },
 };
@@ -29,7 +33,7 @@ const img = portadaDe(s);
 const idiomas = ["ES", "EN"];
 ---
 
-<a href={`/servicios/fivem/${s.id}`} class:list={["tsc", { "tsc--dev": dev }]}>
+<a href={`/servicios/fivem/${s.id}`} class:list={["tsc", { "tsc--dev": dev }]} style={s.acento ? `--tsc-acc:${s.acento}` : undefined}>
   <span class="tsc__media">
     {img ? (
       <img src={img} alt="" loading="lazy" width="1920" height="1080" />

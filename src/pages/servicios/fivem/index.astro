@@ -15,7 +15,9 @@ import TarjetaScript from "@/components/servicios/TarjetaScript.astro";
 import { services, serviceDetails } from "@/data/services";
 import { scriptsFivem, categoriasFivem } from "@/data/scripts-fivem";
 import { policia } from "@/data/policia";
+import { policiaGold } from "@/data/policia-gold";
 import { bandas } from "@/data/bandas";
+import { handling } from "@/data/handling";
 import logoMask from "@/assets/logo-mask.png";
 
 const service = services.find((s) => s.id === "fivem")!;
@@ -25,7 +27,9 @@ const contacto = `/contacto?tipo=${encodeURIComponent(detail.tipo)}`;
 // precio de los que se venden en Tebex (los demás llevan a su ficha)
 const precios: Record<string, { precio: number; antes?: number; descuento?: number }> = {
   policia: { precio: policia.precio, antes: policia.precioAntes, descuento: policia.descuento },
+  "policia-gold": { precio: policiaGold.precio },
   "sistema-bandas": { precio: bandas.precio, antes: bandas.precioAntes, descuento: bandas.descuento },
+  "menu-handling": { precio: handling.precio, antes: handling.precioAntes, descuento: handling.descuento },
 };
 const euros = (n: number) => `${n.toLocaleString("es-ES", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 

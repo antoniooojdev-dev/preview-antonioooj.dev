@@ -47,6 +47,8 @@ export interface Ficha {
   nuevoTexto?: string;
   /** aún no está en la tienda: sin «Comprar ahora», con el aviso «Próximamente en la tienda» */
   proximamente?: boolean;
+  /** paquete en la tienda de Tebex: «Comprar ahora» lleva ahí (sin él, sale el aviso de la ficha) */
+  tienda?: string;
   version: string;
   frameworks: string[];
   /** puntos fuertes (para tarjetas o la tienda) */

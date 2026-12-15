@@ -115,6 +115,10 @@ const ordenados: Medio[] = p.promo
           <span class="pf-pronto__t"><i aria-hidden="true" /> Próximamente en la tienda</span>
           <small>Aún no se puede comprar. Escríbeme por el chat si lo quieres en cuanto salga.</small>
         </div>
+      ) : p.tienda ? (
+        <a href={p.tienda} target="_blank" rel="noopener" class="btn btn-primary pf-comprar">
+          Comprar ahora
+        </a>
       ) : (
         <button type="button" class="btn btn-primary pf-comprar" data-comprar>
           Comprar ahora

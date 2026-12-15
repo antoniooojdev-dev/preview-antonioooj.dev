@@ -31,27 +31,17 @@ export const fivem: Record<string, Trad> = {
   "Velocímetro con marchas, gasolina y cinturón": { en: "Speedometer with gears, fuel and seatbelt", pt: "Velocímetro com marchas, combustível e cinto", fr: "Compteur avec rapports, carburant et ceinture" },
   "Brújula y nombre de la calle": { en: "Compass and street name", pt: "Bússola e nome da rua", fr: "Boussole et nom de la rue" },
 
-  // ── Pack de chat y CitizenMenu ──
-  "Pack de chat y CitizenMenu": { en: "Chat & CitizenMenu pack", pt: "Pack de chat e CitizenMenu", fr: "Pack Chat & CitizenMenu" },
-  "Chat de rol rediseñado y menú del ciudadano para hacerlo todo sin comandos: documentos, facturas, ropa y más.": {
-    en: "A redesigned roleplay chat and a citizen menu to do everything without commands: documents, invoices, clothing and more.",
-    pt: "Chat de RP redesenhado e menu do cidadão para fazer tudo sem comandos: documentos, faturas, roupas e mais.",
-    fr: "Un chat roleplay repensé et un menu citoyen pour tout faire sans commandes : documents, factures, vêtements et plus.",
-  },
+  // ── Chat y pack de inventario + F10 ──
+  "Chat de rol": { en: "Roleplay chat", pt: "Chat de RP", fr: "Chat roleplay" },
+  "Chat de rol rediseñado, con un color y un icono para cada canal y el nombre del personaje.": { en: "A redesigned roleplay chat, with a colour and icon for each channel and the character's name.", pt: "Chat de RP redesenhado, com uma cor e um ícone para cada canal e o nome do personagem.", fr: "Un chat roleplay repensé, avec une couleur et une icône par canal et le nom du personnage." },
   "Canales /me, /do, OOC y anónimos": { en: "/me, /do, OOC and anonymous channels", pt: "Canais /me, /do, OOC e anônimos", fr: "Canaux /me, /do, OOC et anonymes" },
-  "Menú del ciudadano con un botón": { en: "Citizen menu on a single key", pt: "Menu do cidadão com um botão", fr: "Menu citoyen sur une seule touche" },
-  "Documentos, facturas y ropa": { en: "Documents, invoices and clothing", pt: "Documentos, faturas e roupas", fr: "Documents, factures et vêtements" },
-  "Un chat de rol rediseñado y un menú del ciudadano para hacer lo de todos los días sin memorizar comandos.": {
-    en: "A redesigned roleplay chat and a citizen menu to do everyday things without memorising commands.",
-    pt: "Um chat de RP redesenhado e um menu do cidadão para fazer o dia a dia sem decorar comandos.",
-    fr: "Un chat roleplay repensé et un menu citoyen pour faire les choses du quotidien sans mémoriser de commandes.",
-  },
-  "Canales /me, /do, OOC, anónimo y de trabajo": { en: "/me, /do, OOC, anonymous and job channels", pt: "Canais /me, /do, OOC, anônimo e de trabalho", fr: "Canaux /me, /do, OOC, anonymes et de métier" },
-  "Mensajes con colores, iconos y nombre del personaje": { en: "Messages with colours, icons and the character's name", pt: "Mensagens com cores, ícones e nome do personagem", fr: "Messages avec couleurs, icônes et nom du personnage" },
-  "Menú del ciudadano con una sola tecla": { en: "Citizen menu on a single key", pt: "Menu do cidadão com uma só tecla", fr: "Menu citoyen sur une seule touche" },
-  "Enseñar DNI, licencias y documentos": { en: "Show your ID, licences and documents", pt: "Mostrar RG, licenças e documentos", fr: "Montrer sa carte d'identité, ses permis et documents" },
-  "Facturas, dar dinero y llaves del coche": { en: "Invoices, giving money and car keys", pt: "Faturas, dar dinheiro e chaves do carro", fr: "Factures, donner de l'argent et les clés de voiture" },
-  "Ropa, accesorios y opciones del vehículo": { en: "Clothing, accessories and vehicle options", pt: "Roupas, acessórios e opções do veículo", fr: "Vêtements, accessoires et options du véhicule" },
+  "Canales de trabajo": { en: "Job channels", pt: "Canais de trabalho", fr: "Canaux de métier" },
+  "Colores, iconos y nombre del personaje": { en: "Colours, icons and the character's name", pt: "Cores, ícones e nome do personagem", fr: "Couleurs, icônes et nom du personnage" },
+  "Pack Inventario + menú F10": { en: "Inventory + F10 menu pack", pt: "Pack Inventário + menu F10", fr: "Pack Inventaire + menu F10" },
+  "El inventario y el menú del ciudadano (F10) unificados en un solo script, con el mismo diseño.": { en: "The inventory and the citizen menu (F10) merged into a single script, with the same design.", pt: "O inventário e o menu do cidadão (F10) unificados em um só script, com o mesmo design.", fr: "L'inventaire et le menu citoyen (F10) réunis dans un seul script, avec le même design." },
+  "Inventario con ropa, mochila y chaleco": { en: "Inventory with clothing, backpack and vest", pt: "Inventário com roupas, mochila e colete", fr: "Inventaire avec vêtements, sac à dos et gilet" },
+  "Cargar personas y meterlas en el vehículo": { en: "Carry people and put them in vehicles", pt: "Carregar pessoas e colocá-las no veículo", fr: "Porter des personnes et les mettre dans un véhicule" },
+  "Voz, HUD y posición de las armas": { en: "Voice, HUD and weapon position", pt: "Voz, HUD e posição das armas", fr: "Voix, HUD et position des armes" },
 
   // ── Loading screen ──
   "Loading screen": { en: "Loading screen", pt: "Tela de carregamento", fr: "Écran de chargement" },

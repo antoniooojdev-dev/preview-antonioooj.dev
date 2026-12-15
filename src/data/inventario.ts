@@ -21,8 +21,8 @@ export const inventario: Ficha = {
   descuento: 33,
   nuevo: true,
   nuevoTexto: "Acaba de salir el inventario",
-  version: "2.2.0",
-  frameworks: ["Qbox"],
+  version: "3.0.1",
+  frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["Casillas con arrastrar y soltar", "Ropa, mochila y chaleco puestos", "Lanzar objetos y cogerlos del suelo", "Crear objetos sin reiniciar"],
   // contadas en el recurso: config/main.lua (Slots 35 = 5 accesos + 30 casillas, BAG_ROWS 5 × 5 en web/script.js,
   // 11 categorías, 11 prendas en Clothes, 126 objetos con modelo propio en ThrowModels), pestaña Vehículo (6 puertas)
@@ -157,7 +157,7 @@ export const inventario: Ficha = {
         "Crear objetos normales, de comida o de bebida, con cuánta hambre o sed quitan, imagen y modelo.",
         "Cambiar con el lápiz la imagen y el modelo de cualquier objeto, y restablecerlo.",
         "Lo creado se guarda en ox_inventory/data/items.lua: sigue ahí después de reiniciar.",
-        "Solo para el staff (permiso ACE o admin de Qbox); el servidor lo comprueba todo.",
+        "Solo para el staff (permiso ACE o admin de tu framework); el servidor lo comprueba todo.",
       ],
       video: "",
       imagen: `${M}/admin_items.webp`,
@@ -172,11 +172,11 @@ export const inventario: Ficha = {
     {
       id: "requisitos",
       t: "Requisitos",
-      intro: "Es la interfaz de ox_inventory para Qbox: ox_inventory sigue guardando los objetos.",
+      intro: "Es la interfaz de ox_inventory: ox_inventory sigue guardando los objetos. El framework lo detecta solo.",
       tabla: {
         cols: ["Recurso", "Para qué", ""],
         filas: [
-          ["qbx_core", "Jugadores, personajes y permisos", "Obligatorio"],
+          ["ESX Legacy, QBCore o Qbox", "Jugadores, personajes y permisos", "Obligatorio"],
           ["ox_inventory", "Los objetos, el peso y el suelo", "Obligatorio"],
           ["ox_lib", "Callbacks y utilidades", "Obligatorio"],
           ["oxmysql", "Base de datos", "Obligatorio"],
@@ -193,7 +193,7 @@ export const inventario: Ficha = {
         "Añade la mochila y los chalecos a ox_inventory/data/items.lua (los tienes justo debajo).",
         "Arranca el servidor y abre el inventario con F2.",
       ],
-      codigo: { lang: "cfg", txt: "ensure oxmysql\nensure ox_lib\nensure qbx_core\nensure ox_inventory\nensure antoniooojdev_inventory" },
+      codigo: { lang: "cfg", txt: "ensure oxmysql\nensure ox_lib\nensure es_extended   # o qb-core / qbx_core\nensure ox_inventory\nensure antoniooojdev_inventory" },
     },
     {
       id: "equipo",
@@ -259,13 +259,13 @@ export const inventario: Ficha = {
         "Sale la interfaz de ox_inventory: antoniooojdev_inventory tiene que arrancar después de ox_inventory.",
         "La mochila no da más peso: tiene que estar puesta en su hueco de Vestimenta, no solo en el inventario.",
         "Un objeto sale sin imagen: pon su imagen en ox_inventory/web/images o una URL en /admin-items.",
-        "/admin-items no se abre: tu personaje necesita permiso ACE o ser admin en Qbox.",
+        "/admin-items no se abre: tu personaje necesita permiso ACE o ser admin en tu framework.",
       ],
     },
   ] as DocSeccion[],
   faq: [
     { q: "¿Sustituye a ox_inventory?", a: "No: sustituye su interfaz. Los objetos, el peso y lo que hay en el suelo siguen en ox_inventory, así que los scripts que ya usan ox_inventory funcionan igual." },
-    { q: "¿Funciona con ESX o QBCore?", a: "Esta versión es para Qbox con ox_inventory. Si tienes otro framework, escríbeme y lo vemos." },
+    { q: "¿Funciona con ESX o QBCore?", a: "Sí: funciona con ESX Legacy, QBCore y Qbox, y lo detecta solo. En los tres necesitas ox_inventory." },
     { q: "¿Pierdo los objetos de mis jugadores al instalarlo?", a: "No. Los guarda ox_inventory como siempre; este recurso solo cambia cómo se ven y se usan." },
     { q: "¿Puedo poner más casillas o más accesos rápidos?", a: "Sí, en config/main.lua: casillas, accesos rápidos, peso máximo y lo que suma la mochila." },
     { q: "¿Mis jugadores pueden cambiar las teclas?", a: "Sí. F2 y las teclas 1-5 están en Ajustes › Teclas › FiveM y cada jugador las cambia a su gusto." },

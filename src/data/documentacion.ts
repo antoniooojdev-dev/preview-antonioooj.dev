@@ -4,6 +4,7 @@
 // Para añadir un script: que esté «disponible» en scripts-fivem.ts y meterlo en `fichasDocs`.
 import type { DocSeccion, Ficha } from "./fichas";
 import { policia } from "./policia";
+import { policiaGold } from "./policia-gold";
 import { bandas } from "./bandas";
 import { handling } from "./handling";
 import { ropa } from "./ropa";
@@ -12,6 +13,7 @@ import { inventario } from "./inventario";
 /** id del catálogo (scripts-fivem.ts) → su ficha */
 export const fichasDocs: Record<string, Ficha> = {
   policia,
+  "policia-gold": policiaGold,
   "sistema-bandas": bandas,
   "menu-handling": handling,
   "ropa-barberia-tatuajes": ropa,

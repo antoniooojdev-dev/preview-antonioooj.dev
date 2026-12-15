@@ -32,6 +32,8 @@ export interface ScriptFivem {
   pila?: string;
   /** etiqueta «nuevo» en la tarjeta (recién publicado) */
   nuevo?: boolean;
+  /** color propio de la tarjeta (sin él, el de la página) */
+  acento?: string;
   /** cifras pequeñas del pie de la tarjeta */
   datos: { v: string; l: string }[];
 }
@@ -53,7 +55,7 @@ export const scriptsFivem: ScriptFivem[] = [
     nuevo: true,
     resumen: "Interfaz propia para ox_inventory: casillas, accesos rápidos del 1 al 5, ropa, mochila y chaleco puestos, objetos que se lanzan al suelo y un panel para crear objetos.",
     claves: ["Casillas con arrastrar y soltar", "Ropa, mochila y chaleco puestos", "Crear objetos sin reiniciar"],
-    frameworks: ["Qbox"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
     portada: "/fivem/inventario/media/inventario_promo.webp",
     pila: "/fivem/inventario/media/casillas.webp",
     datos: [
@@ -129,6 +131,21 @@ export const scriptsFivem: ScriptFivem[] = [
     datos: [{ v: "MDT", l: "propio" }],
   },
   {
+    id: "policia-gold",
+    nombre: "Policía GOLD",
+    recurso: "antoniooojdev_police_gold",
+    icono: "siren",
+    categoria: "Legal",
+    estado: "disponible",
+    nuevo: true,
+    acento: "#c98a12",
+    resumen: "La edición dorada del sistema de policía: las mismas funciones, con la tablet y los menús en negro y oro.",
+    claves: ["MDT con fichas y antecedentes", "Rangos, servicio y divisiones", "Diseño dorado exclusivo"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    portada: "/fivem/policia-gold/media/tablet_sapd_gold_promo.webp",
+    datos: [{ v: "GOLD", l: "edición" }],
+  },
+  {
     id: "panel-admin",
     nombre: "Panel de admin",
     recurso: "antoniooojdev_admin",
@@ -153,16 +170,28 @@ export const scriptsFivem: ScriptFivem[] = [
     datos: [{ v: "3", l: "scripts en uno" }],
   },
   {
-    id: "pack-chat",
-    nombre: "Pack de chat y CitizenMenu",
+    id: "pack-inventario-f10",
+    nombre: "Pack Inventario + menú F10",
+    recurso: "antoniooojdev_inventory",
+    icono: "bag",
+    categoria: "Interfaz",
+    estado: "desarrollo",
+    resumen: "El inventario y el menú del ciudadano (F10) unificados en un solo script, con el mismo diseño.",
+    claves: ["Inventario con ropa, mochila y chaleco", "Cargar personas y meterlas en el vehículo", "Voz, HUD y posición de las armas"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    datos: [{ v: "2", l: "scripts en uno" }],
+  },
+  {
+    id: "chat",
+    nombre: "Chat de rol",
     recurso: "antoniooojdev_chat",
     icono: "message",
     categoria: "Interfaz",
     estado: "desarrollo",
-    resumen: "Chat de rol rediseñado y menú del ciudadano para hacerlo todo sin comandos: documentos, facturas, ropa y más.",
-    claves: ["Canales /me, /do, OOC y anónimos", "Menú del ciudadano con un botón", "Documentos, facturas y ropa"],
+    resumen: "Chat de rol rediseñado, con un color y un icono para cada canal y el nombre del personaje.",
+    claves: ["Canales /me, /do, OOC y anónimos", "Canales de trabajo", "Colores, iconos y nombre del personaje"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
-    datos: [{ v: "2", l: "scripts en uno" }],
+    datos: [{ v: "/me", l: "y /do" }],
   },
   {
     id: "loadingscreen",
