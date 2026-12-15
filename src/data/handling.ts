@@ -17,7 +17,7 @@ export const handling: Ficha = {
   precio: 15,
   precioAntes: 25,
   descuento: 40,
-  tienda: "https://antonioooj-dev-store.tebex.store/package/7855615",
+  tienda: "https://antonioooj-dev-store.tebex.store/package/handling-menu",
   version: "3.0.1",
   frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["63 valores del handling", "6 plantillas de un clic", "Se aplica a todos sin reiniciar", "En español e inglés"],

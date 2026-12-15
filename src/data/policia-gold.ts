@@ -16,7 +16,7 @@ export const policiaGold: Ficha = {
   descuento: undefined,
   nuevo: true,
   nuevoTexto: "Acaba de salir la edición GOLD de la policía",
-  tienda: "https://antonioooj-dev-store.tebex.store/package/7864620",
+  tienda: "https://antonioooj-dev-store.tebex.store/package/sapd-police-tablet-gold",
   version: "3.3.1",
   // sin las cifras que en la GOLD son distintas (rangos: los del framework; tablas)
   cifras: policia.cifras
