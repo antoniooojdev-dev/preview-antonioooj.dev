@@ -15,12 +15,13 @@ export const policia: Ficha = {
   lema: "MDT, central, calle y comisaría en un solo recurso",
   lead:
     "Todo lo que necesita una policía de rol: una tablet MDT con fichas, informes, multas y órdenes; la central con mapa en vivo, radio y avisos; un menú F7 para la calle; comisarías con recepción, armería y prisión; y una app SAPD para que los ciudadanos paguen multas y vean sus documentos.",
-  // oferta de lanzamiento: -33 % sobre el precio de antes (sale tachado)
-  precio: 40,
+  // oferta de lanzamiento: 60 € tachado → 44,99 € (-25 %)
+  precio: 44.99,
   precioAntes: 60,
-  descuento: 33,
+  descuento: 25,
   nuevo: true,
-  version: "2.0.4",
+  tienda: "https://antonioooj-dev-store.tebex.store/package/7864545",
+  version: "3.2.1",
   frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["Tablet MDT completa", "17 rangos y 10 divisiones", "Central con mapa en vivo", "App SAPD para ciudadanos"],
   modulosTitulo: ["Cinco partes, ", "un solo recurso"],
