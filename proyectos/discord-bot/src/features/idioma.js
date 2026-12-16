@@ -1,5 +1,6 @@
 // Idiomas del servidor de AJ: cada uno tiene su rol (plan.js → LANGS) y con él se ven sus
-// categorías. Se eligen con un menú en #normas, #verificación y la guía (uno o los dos).
+// categorías. Se eligen con el menú que sale al verificarse (uno o los dos); para cambiarlo después,
+// el botón de #normas vuelve a enseñarlo.
 // Antes de verificarse solo se guarda la elección (db.idioma); los roles se dan al verificarse,
 // para que nadie vea el servidor sin haber aceptado las normas.
 

@@ -1,4 +1,4 @@
-// /publicar: tarjeta en #novedades (español) y en #updates (inglés) para un script nuevo, una
+// /publicar: tarjeta en #actualizaciones (español) y en #updates (inglés) para un script nuevo, una
 // actualización, una modificación, un cambio de precio o un aviso. El comando recoge los datos
 // (tipo, script o proyecto, versión, precios, imagen, enlace) y un formulario pide los textos.
 // El inglés es opcional: si se deja vacío, #updates lleva el texto en español con etiquetas en inglés.
@@ -75,7 +75,7 @@ export function tarjeta(d, lang) {
 export default {
   data: new SlashCommandBuilder()
     .setName("publicar")
-    .setDescription("Publica en #novedades y #updates: script nuevo, actualización, cambio de precio…")
+    .setDescription("Publica en #actualizaciones y #updates: script nuevo, actualización, cambio de precio…")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption((o) =>
       o
@@ -186,7 +186,7 @@ export async function onModal(interaction, action) {
     if (msg.crosspostable) await msg.crosspost().catch(() => {});
     hechos.push(`${lang === "en" ? "🇬🇧" : "🇪🇸"} ${msg.url}`);
   }
-  if (!hechos.length) return interaction.editReply({ embeds: [fail("No encuentro #novedades. Ejecuta `npm run setup`.")] });
+  if (!hechos.length) return interaction.editReply({ embeds: [fail("No encuentro #actualizaciones. Ejecuta `npm run setup`.")] });
   const aviso = !d.textoEn ? "Sin texto en inglés: #updates lleva el de español" : undefined;
   return interaction.editReply({ embeds: [ok(hechos.join("\n"), "Publicado", aviso)] });
 }

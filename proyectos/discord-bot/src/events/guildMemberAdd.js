@@ -38,7 +38,7 @@ export default {
                 `${user} *${greet}*`,
               ),
               "---",
-              `-# **Verifícate** en ${ch("normas") ?? "las normas"}  ·  después pásate por ${ch("guia") ?? "la guía"}`,
+              `-# **Verifícate** en ${ch("normas") ?? "las normas"}`,
             ]),
           ),
           allowedMentions: { users: [user.id] },

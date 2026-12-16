@@ -42,20 +42,18 @@ const config = {
     ticketLogs: reg("ticketLogs"), // tickets y transcripciones
     memberLogs: reg("memberLogs"), // entradas y salidas
     messageLogs: reg("messageLogs"), // mensajes borrados
-    levelUp: ch("comandos"), // subidas de nivel (vacío = en el mismo canal)
+    levelUp: "", // subidas de nivel (vacío = en el mismo canal); niveles apagados más abajo
     ticketCategory: ch("cat_tickets"), // categoría donde se crean los tickets
     rules: ch("normas"),
-    roles: ch("guia"), // los roles se eligen en la guía
-    guide: ch("guia"),
-    news: ch("novedades"), // canal de novedades
+    news: ch("novedades"), // #actualizaciones
     newsEn: ch("en_novedades"), // su gemelo en inglés (#updates)
-    levelUpEn: ch("en_comandos"),
+    levelUpEn: "",
   },
 
   roles: {
     autoRole: "", // la entrada se hace con verificación, no con auto-rol
     verified: role("miembro"),
-    support: role("soporte"),
+    support: role("fundador"), // a quién se avisa en los tickets
     staff: STAFF.map(role).filter(Boolean),
     supportTeam: SUPPORT.map(role).filter(Boolean),
   },
@@ -70,7 +68,7 @@ const config = {
   },
 
   levels: {
-    enabled: true,
+    enabled: false, // apagados el 16-12, al quitar los roles de nivel y #comandos
     xpMin: 15,
     xpMax: 25,
     cooldownSeconds: 60,

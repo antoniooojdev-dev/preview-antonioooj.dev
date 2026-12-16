@@ -17,7 +17,7 @@ const pending = new Map(); // userId → datos del comando
 export default {
   data: new SlashCommandBuilder()
     .setName("novedad")
-    .setDescription("Publica una novedad de un proyecto (en su post y en #novedades)")
+    .setDescription("Publica una novedad de un proyecto (en su post y en #actualizaciones)")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption((o) => o.setName("proyecto").setDescription("Proyecto").setRequired(true).setAutocomplete(true))
     .addStringOption((o) =>
@@ -102,6 +102,6 @@ export async function onModal(interaction, action) {
     interaction.user.toString(),
   );
   return interaction.editReply({ embeds: [ok(`En su post: ${inThread.url}${newsMsg ? `
-En novedades: ${newsMsg.url}` : ""}${en?.newsMsg ? `
+En actualizaciones: ${newsMsg.url}` : ""}${en?.newsMsg ? `
 En updates: ${en.newsMsg.url}` : ""}`, "Novedad publicada")] });
 }

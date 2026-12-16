@@ -10,8 +10,8 @@ import { extra } from "../servidores.js";
 import config, { de } from "../config.js";
 import { db, save } from "../lib/store.js";
 import { sendLog } from "../lib/logger.js";
-import { aplicar, idiomaDe, preferencia } from "./idioma.js";
-import { LANGS } from "../servidor/plan.js";
+import { aplicar, idiomaDe, idiomaRow, idiomasDe, preferencia } from "./idioma.js";
+import { emojis, LANGS } from "../servidor/plan.js";
 
 const canal = (id, txt) => (id ? `<#${id}>` : txt);
 const enlaceCanal = (guildId, id) => `https://discord.com/channels/${guildId}/${id}`;
@@ -26,7 +26,7 @@ function aceptadas(guildId) {
 /** Mensaje fijo de #verificación (lo publica el setup; en servidores extra, npm run paneles-extra) */
 export function panelMessage(guildId, { banner } = {}) {
   const { channels: { rules }, nombre, tema, extra: esExtra } = de(guildId);
-  // servidor de AJ: bilingüe, y cada botón verifica con su idioma (o los dos)
+  // servidor de AJ: bilingüe y con un solo botón; el idioma se elige después, en la respuesta
   if (!esExtra) {
     return v2(
       box([
@@ -37,18 +37,14 @@ export function panelMessage(guildId, { banner } = {}) {
           `Se aceptan en ${canal(rules, "#normas")} con el botón de debajo.`,
           `-# Accept them in ${canal(rules, "#normas")} with the button below them.`,
           "",
-          `**\`02\`  IDIOMA · LANGUAGE**`,
-          "Cada botón desbloquea las categorías de su idioma; se pueden tener **los dos**.",
-          "-# Each button unlocks the categories of its language; you can have **both**.",
+          `**\`02\`  VERIFICACIÓN · VERIFICATION**`,
+          "Con las normas aceptadas, el botón de aquí abajo desbloquea el servidor. Después se elige el **idioma**.",
+          "-# Once the rules are accepted, the button below unlocks the server. Then you pick your **language**.",
         ].join("\n"),
         "---",
         "-# Un paso rápido que frena a los **bots** y las **raids** · A quick step that stops **bots** and **raids**.",
       ], tema.color),
-      row(
-        btn("verify:go:es", "Entrar en español", { emoji: LANGS.es.emoji, style: tema.ok }),
-        btn("verify:go:en", "Enter in English", { emoji: LANGS.en.emoji, style: tema.ok }),
-        btn("verify:go:ambos", "Ambos · Both", { emoji: "🌐" }),
-      ),
+      row(btn("verify:go", "Verificarme · Verify me", { emoji: emojis.aceptoNormas, style: tema.ok })),
     );
   }
   return v2(
@@ -95,7 +91,18 @@ export function normasMessage(guildId, { banner } = {}) {
 const yaConfirmado = (estilo = ButtonStyle.Success, en = false) =>
   row(btn("verify:hecho", en ? EN_TXT.confirmado : "Ya has confirmado la lectura de las normas", { emoji: "✅", style: estilo, disabled: true }));
 
-/** @param {import("discord.js").ButtonInteraction} interaction */
+/** Recuadro «elige tu idioma» con su menú (servidor de AJ; solo lo ve quien pulsa) */
+const elegirIdioma = (cabecera, color) => [
+  box([
+    ...cabecera,
+    "---",
+    h3("Idioma · Language"),
+    "El menú de abajo decide qué categorías se ven; se pueden elegir **los dos**.",
+    "-# The menu below decides which categories you see; you can pick **both**.",
+  ], color),
+  idiomaRow(),
+];
+
 // textos de las respuestas en inglés (servidor de AJ)
 const EN_TXT = {
   yaAceptadas: "The rules are already **accepted**.",
@@ -106,22 +113,14 @@ const EN_TXT = {
   faltan: "Rules missing",
   faltanTxt: (r) => `To verify you first need to accept the rules in ${r}.`,
   irNormas: "Go to the rules",
-  paso2: "Step 2 of 2",
-  verificado: "Verified",
-  acceso: "You now have access to the categories of your language.",
-  guia: (g) => `-# Pings and interests are picked in <#${g}>.`,
-  ya: "**You are already verified.**",
-  idioma: "Language updated.",
   confirmado: "You have already confirmed the rules",
 };
 
 /** @param {import("discord.js").ButtonInteraction} interaction */
-export async function onButton(interaction, action, eleccion) {
+export async function onButton(interaction, action) {
   const { guild, member, user } = interaction;
   const g = de(guild.id);
-  // idiomas del botón de verificación (servidor de AJ): es · en · ambos
-  const langsBoton = eleccion === "ambos" ? Object.keys(LANGS) : LANGS[eleccion] ? [eleccion] : null;
-  const en = !g.extra && (langsBoton ? langsBoton.length === 1 && langsBoton[0] === "en" : idiomaDe(interaction) === "en");
+  const en = !g.extra && idiomaDe(interaction) === "en";
   const caja = (partes) => box(partes, g.tema.color); // recuadros con el color del servidor
   const roleId = g.roles.verified;
   const verificado = !!roleId && member.roles.cache.has(roleId);
@@ -131,6 +130,8 @@ export async function onButton(interaction, action, eleccion) {
 
   // ── paso 1: aceptar las normas ──
   if (action === "normas") {
+    // ya verificado en el servidor de AJ: de paso, aquí se puede cambiar de idioma
+    if (verificado && !g.extra) return responder(...elegirIdioma([en ? EN_TXT.yaAceptadas : "Las normas ya están **aceptadas**."], g.tema.color));
     if (verificado || lista[user.id]) {
       return responder(caja([en ? EN_TXT.yaAceptadas : "Las normas ya están **aceptadas**."]), yaConfirmado(g.tema.ok, en));
     }
@@ -152,10 +153,7 @@ export async function onButton(interaction, action, eleccion) {
   if (!roleId) return responder(caja(["La verificación no está configurada (falta el rol de miembro)."]));
   if (verificado) {
     // ya verificado: el botón sirve para cambiar de idioma
-    if (!g.extra && langsBoton) {
-      await aplicar(member, langsBoton).catch(() => {});
-      return responder(caja([en ? `${EN_TXT.ya} ${EN_TXT.idioma}` : "**Ya estás verificado**. Idioma actualizado."]));
-    }
+    if (!g.extra) return responder(...elegirIdioma(["**Ya estás verificado** · You are already verified"], g.tema.color));
     return responder(caja(["**Ya estás verificado**: tienes acceso a todo el servidor."]));
   }
 
@@ -172,8 +170,9 @@ export async function onButton(interaction, action, eleccion) {
 
   try {
     await member.roles.add(roleId, "Verificación por botón (normas aceptadas)");
-    // servidor de AJ: idioma del botón, o el elegido antes en #normas, o español
-    if (!g.extra) await aplicar(member, langsBoton ?? preferencia(guild.id, user.id) ?? ["es"]);
+    // servidor de AJ: de entrada, el idioma que ya tuviera o el de su Discord (así nunca se queda
+    // sin ver nada si cierra el mensaje); el menú de la respuesta lo cambia
+    if (!g.extra && !idiomasDe(member).length) await aplicar(member, preferencia(guild.id, user.id) ?? [idiomaDe(interaction)]);
   } catch {
     return responder(caja(["No se ha podido dar el rol. Un administrador tiene que revisar que el rol del bot esté **por encima** del de miembro."]));
   }
@@ -183,13 +182,16 @@ export async function onButton(interaction, action, eleccion) {
     color: config.colors.success,
     description: `${user} (${user.id})`,
   });
-  const guia = en ? g.ids.en_guia : g.channels.guide;
+  if (!g.extra) {
+    return responder(
+      ...elegirIdioma([etiqueta("Paso 2 de 2 · Step 2 of 2", "**completado · done**"), h3("Verificado · Verified", "🔓")], g.tema.color),
+    );
+  }
   return responder(
     caja([
-      etiqueta(en ? EN_TXT.paso2 : "Paso 2 de 2", en ? EN_TXT.completado : "**completado**"),
-      h3(en ? EN_TXT.verificado : "Verificado", g.extra ? undefined : "🔓"),
-      en ? EN_TXT.acceso : g.extra ? "Ya tienes acceso a **todo el servidor**." : "Ya tienes acceso a las categorías de **tu idioma**.",
-      guia && (en ? EN_TXT.guia(guia) : `-# En <#${guia}> se eligen los avisos e intereses.`),
+      etiqueta("Paso 2 de 2", "**completado**"),
+      h3("Verificado"),
+      "Ya tienes acceso a **todo el servidor**.",
     ]),
   );
 }

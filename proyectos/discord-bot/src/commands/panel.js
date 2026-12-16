@@ -3,11 +3,9 @@ import { panelesSueltos as paneles } from "../servidor/paneles.js";
 import { ok } from "../lib/embeds.js";
 
 const NOMBRES = {
-  guia: "🧭 Guía + roles",
   normas: "📜 Normas + verificación",
   verificacion: "✅ Solo verificación",
   roles: "🎭 Solo roles",
-  servicios: "💼 Servicios",
   abrir_ticket: "🎫 Tickets",
 };
 

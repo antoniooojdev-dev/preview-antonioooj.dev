@@ -29,7 +29,7 @@ export const LANGS = {
   es: { role: "idioma_es", label: "Español", emoji: "<:bandera_es:1578163907447492698>" }, // emoji del servidor
   en: { role: "idioma_en", label: "English", emoji: "<:bandera_uk:1578163886232707223>" },
 };
-/** Clave del canal gemelo en inglés (novedades → en_novedades) */
+/** Clave del canal gemelo en inglés (anuncios → en_anuncios) */
 export const EN = (key) => `en_${key}`;
 
 // ── Categorías de proyectos (novedades, foro de proyectos, avisos) ──
@@ -57,7 +57,7 @@ export const taskStatus = {
   completado: { label: "Completado", emoji: "<:aceptado:1578068275621920920>", tag: "Completado", color: 0x57f287 }, // verde
 };
 
-// Tipos de /publicar (tarjeta en #novedades y en #updates)
+// Tipos de /publicar (tarjeta en #actualizaciones y en #updates)
 export const postTypes = {
   script: { label: "Nuevo script", en: "New script", emoji: "🚀" },
   actualizacion: { label: "Actualización", en: "Update", emoji: "🔄" },
@@ -75,52 +75,32 @@ export const projectStatus = {
 
 // ── Roles (de arriba abajo) ──────────────────────────────────
 // Estilo AJ: nombres en MAYÚSCULAS con un solo emoji y separadores finos por bloques.
-// separator: rol divisor decorativo · group: rol auto-asignable desde #guía (label: texto del menú)
+// separator: rol divisor decorativo · group: rol auto-asignable (panel de roles: /panel roles) (label: texto del menú)
 const sep = (key, t) => ({ key, name: `────  ${t}  ────`, separator: true });
 
 export const roles = [
-  { key: "fundador", name: "👑 FUNDADOR", color: 0xffffff, hoist: true, perms: ["Administrator"] },
-  { key: "administrador", name: "🛡️ ADMINISTRADOR", color: 0xe0e0e0, hoist: true, perms: ["Administrator"] },
-  {
-    key: "moderador",
-    name: "⚔️ MODERADOR",
-    color: 0xc2c2c2,
-    hoist: true,
-    perms: [
-      "KickMembers", "BanMembers", "ModerateMembers", "ManageMessages", "ManageThreads", "ManageNicknames",
-      "MuteMembers", "DeafenMembers", "MoveMembers", "ViewAuditLog", "MentionEveryone",
-    ],
-  },
-  { key: "soporte", name: "🎧 SOPORTE", color: 0xa3a3a3, hoist: true, perms: ["ManageThreads"] },
+  { key: "fundador", name: "👑 DEVELOPER", color: 0xffffff, hoist: true, perms: ["Administrator"] },
   // ve DEVELOPING y gestiona las tareas del roadmap (/tarea y el botón «Aceptar sugerencia»)
   { key: "helper", name: "🛠️ HELPER", color: 0x8f8f8f, hoist: true, perms: ["ManageThreads"] },
 
   sep("sep_especiales", "ESPECIALES"),
   { key: "partner", name: "🤝 PARTNER", color: 0xd6d6d6, hoist: true },
   { key: "cliente", name: "💼 CLIENTE", color: 0xbababa, hoist: true },
-  { key: "creador", name: "🎥 CREADOR", color: 0x9e9e9e },
-
-  sep("sep_niveles", "NIVELES"),
-  { key: "nivel50", name: "👾 ÉLITE · NV 50", color: 0xf5f5f5, level: 50 },
-  { key: "nivel35", name: "🏆 LEYENDA · NV 35", color: 0xdcdcdc, level: 35 },
-  { key: "nivel20", name: "⚡ VETERANO · NV 20", color: 0xc4c4c4, level: 20 },
-  { key: "nivel10", name: "🔥 ACTIVO · NV 10", color: 0xababab, level: 10 },
-  { key: "nivel5", name: "🌱 NOVATO · NV 5", color: 0x929292, level: 5 },
 
   sep("sep_comunidad", "COMUNIDAD"),
   { key: "miembro", name: "✅ MIEMBRO", color: 0x7a7a7a, hoist: true },
 
-  // dan acceso a las categorías de su idioma (se eligen en normas, verificación y guía)
+  // dan acceso a las categorías de su idioma (se elige al verificarse)
   sep("sep_idioma", "IDIOMA"),
   { key: "idioma_es", name: "🇪🇸 ESPAÑOL", color: 0x8a8a8a },
   { key: "idioma_en", name: "🇬🇧 ENGLISH", color: 0x8a8a8a },
 
   sep("sep_avisos", "AVISOS"),
   { key: "ping_anuncios", name: "🔔 ANUNCIOS", label: "Anuncios", group: "avisos", emoji: "🔔", desc: "Anuncios importantes del servidor", en: { label: "Announcements", desc: "Important server announcements" } },
-  { key: "ping_fivem", name: "🎮 NOVEDADES FIVEM", label: "Novedades de FiveM", group: "avisos", emoji: "🎮", desc: "Scripts de FiveM nuevos y actualizados", en: { label: "FiveM updates", desc: "New and updated FiveM scripts" } },
-  { key: "ping_web", name: "🌐 NOVEDADES WEB", label: "Novedades de webs", group: "avisos", emoji: "🌐", desc: "Páginas web nuevas y cambios", en: { label: "Website updates", desc: "New websites and changes" } },
-  { key: "ping_apps", name: "🧩 NOVEDADES APPS", label: "Novedades de apps web", group: "avisos", emoji: "🧩", desc: "Aplicaciones web nuevas y cambios", en: { label: "Web app updates", desc: "New web apps and changes" } },
-  { key: "ping_bots", name: "🤖 NOVEDADES BOTS", label: "Novedades de bots", group: "avisos", emoji: "🤖", desc: "Bots de Discord nuevos y cambios", en: { label: "Bot updates", desc: "New Discord bots and changes" } },
+  { key: "ping_fivem", name: "🎮 ACTUALIZACIONES FIVEM", label: "Actualizaciones de FiveM", group: "avisos", emoji: "🎮", desc: "Scripts de FiveM nuevos y actualizados", en: { label: "FiveM updates", desc: "New and updated FiveM scripts" } },
+  { key: "ping_web", name: "🌐 ACTUALIZACIONES WEB", label: "Actualizaciones de webs", group: "avisos", emoji: "🌐", desc: "Páginas web nuevas y cambios", en: { label: "Website updates", desc: "New websites and changes" } },
+  { key: "ping_apps", name: "🧩 ACTUALIZACIONES APPS", label: "Actualizaciones de apps web", group: "avisos", emoji: "🧩", desc: "Aplicaciones web nuevas y cambios", en: { label: "Web app updates", desc: "New web apps and changes" } },
+  { key: "ping_bots", name: "🤖 ACTUALIZACIONES BOTS", label: "Actualizaciones de bots", group: "avisos", emoji: "🤖", desc: "Bots de Discord nuevos y cambios", en: { label: "Bot updates", desc: "New Discord bots and changes" } },
   { key: "ping_eventos", name: "📅 EVENTOS Y SORTEOS", label: "Eventos y sorteos", group: "avisos", emoji: "📅", desc: "Eventos, sorteos y encuestas", en: { label: "Events and giveaways", desc: "Events, giveaways and polls" } },
 
   sep("sep_intereses", "INTERESES"),
@@ -133,8 +113,9 @@ export const roles = [
   { key: "int_gaming", name: "🕹️ GAMING", label: "Gaming", group: "intereses", emoji: "🕹️", desc: "Jugar con la comunidad", en: { label: "Gaming", desc: "Play with the community" } },
 ];
 
-export const STAFF = ["fundador", "administrador", "moderador"];
-export const SUPPORT = [...STAFF, "soporte"];
+// el equipo es solo el rol DEVELOPER (clave «fundador», la de siempre)
+export const STAFF = ["fundador"];
+export const SUPPORT = [...STAFF];
 /** Quien ve DEVELOPING y gestiona las tareas */
 export const DEVELOPERS = [...STAFF, "helper"];
 
@@ -179,15 +160,14 @@ export const categories = [
       { key: "normas", name: "📜・normas", topic: "Normas de la comunidad. Se aceptan con el botón de debajo." },
       // solo lo ven quienes aún no están verificados (al verificarse desaparece)
       { key: "verificacion", name: "✅・verificación", access: "verificacion", topic: "Con las normas aceptadas, un botón desbloquea el servidor." },
-      { key: "guia", name: "🧭・guía", access: "lectura", lang: "es", aliases: ["roles"], topic: "Cómo funciona el servidor y elección de roles." },
       { key: "anuncios", name: "📢・anuncios", type: "announcement", access: "lectura", lang: "es", topic: "Anuncios oficiales. Puedes seguir este canal desde tu servidor." },
       {
         key: "novedades",
-        name: "🚀・novedades",
+        name: "🚀・actualizaciones",
         type: "announcement",
         access: "lectura",
         lang: "es",
-        topic: "Scripts y proyectos nuevos, actualizaciones, cambios de precio y vídeos. Elige de qué recibir aviso en #guía.",
+        topic: "Scripts y proyectos nuevos, actualizaciones, cambios de precio y vídeos.",
       },
     ],
   },
@@ -206,7 +186,6 @@ export const categories = [
         tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Bases de datos", "✅ Resuelto"],
         reaction: "👍",
       },
-      { key: "comandos", name: "🤖・comandos", topic: "Comandos del bot (/script, /recordatorio, /encuesta…) y subidas de nivel." },
     ],
   },
   {
@@ -241,14 +220,6 @@ export const categories = [
         reaction: "👍",
         suggestions: true,
       },
-      {
-        key: "bugs",
-        name: "🐛・bugs",
-        type: "forum",
-        topic: "Reporta un fallo: qué hacías, qué esperabas, qué pasó y capturas. Un bug por post.",
-        tags: ["🎮 FiveM", "🌐 Web", "🧩 App web", "🤖 Bot", "🔴 Crítico", "🟡 Confirmado", "✅ Arreglado"],
-        bugs: true,
-      },
     ],
   },
   {
@@ -269,7 +240,6 @@ export const categories = [
     name: "SERVICIOS",
     access: "lectura",
     channels: [
-      { key: "servicios", name: "💼・servicios", topic: "Webs, apps, scripts de FiveM, bots y mantenimiento: qué hago, precios y cómo pedirlo." },
       { key: "tienda", name: "🛒・tienda", topic: "Los scripts de FiveM a la venta: precio, versión y botón para comprarlos en la web." },
       { key: "abrir_ticket", name: "🎫・soporte", topic: "Abre un ticket privado con el equipo." },
     ],
@@ -281,13 +251,12 @@ export const categories = [
     lang: "en",
     access: "lectura",
     channels: [
-      { key: "en_guia", name: "🧭・guide", topic: "How the server works and role selection." },
       { key: "en_anuncios", name: "📢・announcements", type: "announcement", topic: "Official announcements. You can follow this channel from your own server." },
       {
         key: "en_novedades",
         name: "🚀・updates",
         type: "announcement",
-        topic: "New scripts and projects, updates, price changes and videos. Pick your pings in #guide.",
+        topic: "New scripts and projects, updates, price changes and videos.",
       },
     ],
   },
@@ -306,7 +275,6 @@ export const categories = [
         tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Databases", "✅ Solved"],
         reaction: "👍",
       },
-      { key: "en_comandos", name: "🤖・commands", topic: "Bot commands (/script, /reminder, /poll…) and level-ups." },
     ],
   },
   {
@@ -340,14 +308,6 @@ export const categories = [
         reaction: "👍",
         suggestions: true,
       },
-      {
-        key: "en_bugs",
-        name: "🐛・bugs",
-        type: "forum",
-        topic: "Report a bug: what you were doing, what you expected, what happened and screenshots. One bug per post.",
-        tags: ["🎮 FiveM", "🌐 Web", "🧩 Web app", "🤖 Bot", "🔴 Critical", "🟡 Confirmed", "✅ Fixed"],
-        bugs: true,
-      },
     ],
   },
   {
@@ -366,7 +326,6 @@ export const categories = [
     lang: "en",
     access: "lectura",
     channels: [
-      { key: "en_servicios", name: "💼・services", topic: "Websites, web apps, FiveM scripts, bots and maintenance: what I do, prices and how to order." },
       { key: "en_tienda", name: "🛒・store", topic: "The FiveM scripts for sale: price, version and a button to buy them on the website." },
       { key: "en_abrir_ticket", name: "🎫・support", topic: "Open a private ticket with the team." },
     ],

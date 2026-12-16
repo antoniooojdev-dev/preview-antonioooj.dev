@@ -283,7 +283,7 @@ async function create(interaction, typeKey, lang) {
     name: f.label,
     value: (interaction.fields.getTextInputValue(f.id)?.trim() || "—").slice(0, 1000),
   }));
-  // presupuestos y partners → fundador; el resto → soporte
+  // en el servidor de AJ todo avisa al rol DEVELOPER
   const pings = type.roles?.length
     ? type.roles
     : !g.extra && ["presupuesto", "partner"].includes(typeKey)

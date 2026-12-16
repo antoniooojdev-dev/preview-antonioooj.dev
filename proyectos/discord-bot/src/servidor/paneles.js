@@ -8,13 +8,11 @@ import { panelMessage as ticketPanel } from "../features/tickets.js";
 import { panelMessage as verificationPanel } from "../features/verification.js";
 import { panelMessage as rolesPanel } from "../features/selfroles.js";
 import { idiomaRow } from "../features/idioma.js";
-import { box, btn, etiqueta, gallery, h1, h2, h3, linkBtn, MAYUS, row, v2, withButton, withThumb } from "../lib/ui.js";
+import { box, btn, etiqueta, gallery, h1, h2, h3, linkBtn, MAYUS, row, v2, withThumb } from "../lib/ui.js";
 import { aLaVenta, cifrasDe, clavesDe, categoriaDe, docsDe, enDesarrollo, nombreDe, precioDe, resumenDe } from "../lib/catalogo.js";
-import { EN, emojis as E, LANGS, LOGO, projectCategories, roles as planRoles, SITE, socials, taskStatus } from "./plan.js";
+import { EN, emojis as E, LANGS, LOGO, SITE, socials, taskStatus } from "./plan.js";
 
 const chan = (key) => (config.ids.channels[key] ? `<#${config.ids.channels[key]}>` : `#${key}`);
-const role = (key) => (config.ids.roles[key] ? `<@&${config.ids.roles[key]}>` : key);
-const levelRoles = () => planRoles.filter((r) => r.level).sort((a, b) => a.level - b.level);
 
 // ── #normas (el botón de verificación va debajo, fuera del recuadro) ──
 // Redactadas en tono enunciativo: describen cómo funciona la comunidad, no dan órdenes.
@@ -45,206 +43,8 @@ function normas() {
       btn("verify:normas", "Acepto las normas · I accept the rules", { emoji: E.aceptoNormas, style: ButtonStyle.Success }),
       linkBtn("Discord Guidelines", "https://discord.com/guidelines", E.normasDiscord),
     ),
-    // idioma: se guarda ya y se aplica al verificarse
-    idiomaRow(),
   );
 }
-
-// ── #guía: un recuadro por categoría del servidor + elección de roles ──
-// Todo va en un mismo mensaje con varios contenedores (máx. 40 piezas por mensaje).
-const GUIA_CATEGORIAS = [
-  {
-    t: "Inicio",
-    canales: [
-      ["normas", "Cómo funciona la comunidad. Se aceptan con su botón."],
-      ["anuncios", "Avisos **oficiales** del servidor."],
-      ["novedades", "Scripts y proyectos nuevos, **actualizaciones** y vídeos."],
-    ],
-  },
-  {
-    t: "Comunidad",
-    canales: [
-      ["general", "La charla de siempre. Un buen sitio para **presentarse**."],
-      ["ayuda", "Un post por duda, con el **código** y el **error**."],
-      ["comandos", "`/script`, `/recordatorio`, `/encuesta` y las **subidas de nivel**."],
-    ],
-  },
-  {
-    t: "Proyectos",
-    canales: [
-      ["proy_web", "Las **webs**, cada una con su ficha y __su historial__."],
-      ["proy_bot", "Los **bots de Discord**."],
-      ["proy_fivem", "Los **scripts de FiveM**."],
-      ["proy_app", "Las **aplicaciones web**."],
-      ["sugerencias", "Ideas para el servidor o los proyectos, con **votos**."],
-      ["bugs", "Fallos encontrados, uno por post."],
-    ],
-  },
-  {
-    t: "Contenido",
-    canales: [
-      ["instagram", "Webs, scripts y diseño en **imágenes**."],
-      ["github", "**Código**: repositorios nuevos y versiones."],
-    ],
-  },
-  {
-    t: "Servicios",
-    canales: [
-      ["servicios", "Webs, apps, scripts de FiveM, bots y mantenimiento, con **precios**."],
-      ["tienda", "Los **scripts de FiveM** a la venta, listos para comprar."],
-      ["abrir_ticket", "Tickets **privados** con el equipo: soporte y presupuestos."],
-    ],
-  },
-];
-
-function guia() {
-  const cats = Object.values(projectCategories);
-  const guide = v2(
-    // portada
-    box([
-      withThumb(
-        LOGO,
-        h1("Guía"),
-        "**Webs**, **aplicaciones web**, **scripts de FiveM** y **bots de Discord**.",
-        `-# La comunidad de [antonioooj.dev](${SITE})`,
-      ),
-      "---",
-      [
-        "**`01`**  Los **avisos** e **intereses** se eligen al final de esta guía",
-        `**\`02\`**  Los proyectos están en ${chan("proy_web")} ${chan("proy_bot")} ${chan("proy_fivem")} ${chan("proy_app")}`,
-        `**\`03\`**  La conversación, en ${chan("general")}`,
-      ].join("\n"),
-    ]),
-    // una caja por categoría
-    GUIA_CATEGORIAS.map((c) =>
-      box([[h3(c.t), ...c.canales.map(([k, d]) => `${chan(k)}\n-# ${d}`)].join("\n")]),
-    ),
-    // novedades, niveles y redes
-    box([
-      h3("Novedades", "🚀"),
-      `Cada proyecto anuncia sus cambios en ${chan("novedades")}. Solo llegan avisos de lo que se elija:`,
-      cats.map((c) => `${c.emoji} **${c.label}** → ${role(c.role)}`).join("\n"),
-      "---",
-      h3("Niveles", "🏅"),
-      `Hablar da **XP** y cada nivel trae su rol:\n${levelRoles()
-        .map((r) => `**${r.level}** ${role(r.key)}`)
-        .join("  ·  ")}\n-# Las subidas de nivel se anuncian en ${chan("comandos")}`,
-      "---",
-      row(socials.links.slice(0, 5).map((l) => linkBtn(l.label, l.url, l.emoji))),
-    ]),
-  );
-  return [guide, rolesPanel({ extras: [idiomaRow()] })];
-}
-
-// ── #guide (inglés) ──────────────────────────────────────────
-const GUIDE_CATEGORIES = [
-  { t: "Start", canales: [["normas", "How the community works. Accepted with its button."], [EN("anuncios"), "**Official** server announcements."], [EN("novedades"), "New scripts and projects, **updates** and videos."]] },
-  { t: "Community", canales: [[EN("general"), "The usual chat. A good place to **introduce yourself**."], [EN("ayuda"), "One post per question, with the **code** and the **error**."], [EN("comandos"), "`/script`, `/reminder`, `/poll` and **level-ups**."]] },
-  {
-    t: "Projects",
-    canales: [
-      [EN("proy_web"), "The **websites**, each with its sheet and __changelog__."],
-      [EN("proy_bot"), "The **Discord bots**."],
-      [EN("proy_fivem"), "The **FiveM scripts**."],
-      [EN("proy_app"), "The **web apps**."],
-      [EN("sugerencias"), "Ideas for the server or the projects, with **votes**."],
-      [EN("bugs"), "Bugs found, one per post."],
-    ],
-  },
-  { t: "Content", canales: [[EN("instagram"), "Websites, scripts and design in **pictures**."], [EN("github"), "**Code**: new repositories and releases."]] },
-  { t: "Services", canales: [[EN("servicios"), "Websites, apps, FiveM scripts, bots and maintenance, with **prices**."], [EN("tienda"), "The **FiveM scripts** for sale, ready to buy."], [EN("abrir_ticket"), "**Private** tickets with the team: support and quotes."]] },
-];
-
-function guide() {
-  const cats = Object.values(projectCategories);
-  const main = v2(
-    box([
-      withThumb(LOGO, h1("Guide"), "**Websites**, **web apps**, **FiveM scripts** and **Discord bots**.", `-# The [antonioooj.dev](${SITE}) community`),
-      "---",
-      [
-        "**`01`**  **Pings**, **interests** and **language** are picked at the end of this guide",
-        `**\`02\`**  Projects live in ${chan(EN("proy_web"))} ${chan(EN("proy_bot"))} ${chan(EN("proy_fivem"))} ${chan(EN("proy_app"))}`,
-        `**\`03\`**  The conversation, in ${chan(EN("general"))}`,
-      ].join("\n"),
-    ]),
-    GUIDE_CATEGORIES.map((c) => box([[h3(c.t), ...c.canales.map(([k, d]) => `${chan(k)}\n-# ${d}`)].join("\n")])),
-    box([
-      h3("Updates", "🚀"),
-      `Every project posts its changes in ${chan(EN("novedades"))}. You only get pinged for what you pick:`,
-      cats.map((c) => `${c.emoji} **${c.en}** → ${role(c.role)}`).join("\n"),
-      "---",
-      h3("Levels", "🏅"),
-      `Chatting gives **XP** and every level brings its role:\n${levelRoles()
-        .map((r) => `**${r.level}** ${role(r.key)}`)
-        .join("  ·  ")}\n-# Level-ups are announced in ${chan(EN("comandos"))}`,
-      "---",
-      row(socials.links.slice(0, 5).map((l) => linkBtn(l.label, l.url, l.emoji))),
-    ]),
-  );
-  return [main, rolesPanel({ lang: "en", extras: [idiomaRow()] })];
-}
-
-// ── #servicios ───────────────────────────────────────────────
-// Un apartado por servicio con su precio (los mismos de la web) y un botón a su página.
-const desde = () => Math.min(...aLaVenta().map((s) => s.precio).filter(Boolean));
-const SERVICIOS = [
-  {
-    e: () => E.paginasWeb, url: "/servicios/web/",
-    es: ["Páginas web", "Negocios, portfolios, reservas y tiendas. **Rápidas**, adaptadas a móvil y con **SEO**.", "**Presupuesto cerrado** antes de empezar"],
-    en: ["Websites", "Businesses, portfolios, bookings and shops. **Fast**, mobile-ready and **SEO**-friendly.", "**Fixed quote** before starting"],
-  },
-  {
-    e: () => "🧩", url: "/servicios/app/",
-    es: ["Aplicaciones web", "Paneles de gestión, agendas, áreas de clientes y herramientas internas.", "**Por fases**, con entregas cada semana"],
-    en: ["Web apps", "Management panels, schedules, client areas and internal tools.", "**In phases**, with weekly deliveries"],
-  },
-  {
-    e: () => E.scriptsFivem, url: "/servicios/fivem/",
-    es: ["Scripts de FiveM", "**ESX**, **QBCore** y **Qbox** con interfaz propia: policía, bandas, inventario, ropa…", () => `**A la venta** desde **${desde()} €** en ${chan("tienda")}  ·  o **a medida**`],
-    en: ["FiveM scripts", "**ESX**, **QBCore** and **Qbox** with their own UI: police, gangs, inventory, clothing…", () => `**For sale** from **${desde()} €** in ${chan(EN("tienda"))}  ·  or **custom-made**`],
-  },
-  {
-    e: () => E.botsDiscord, url: "/servicios/discord/",
-    es: ["Bots de Discord", "__Este mismo bot__ en tu servidor, con tu nombre, avatar y colores y solo los módulos que elijas.", "**25 €** el primer mes (5 comandos incluidos)  ·  después **10 €/mes**"],
-    en: ["Discord bots", "__This very bot__ in your server, with your name, avatar and colours and only the modules you pick.", "**25 €** the first month (5 commands included)  ·  then **10 €/month**"],
-  },
-  {
-    e: () => "🛡️", url: "/servicios/mantenimiento/",
-    es: ["Mantenimiento web", "Vigilancia 24/7, copias diarias, actualizaciones, seguridad y cambios pequeños cada mes.", "**Cuota mensual fija**, sin permanencia"],
-    en: ["Website maintenance", "24/7 monitoring, daily backups, updates, security and small changes every month.", "**Fixed monthly fee**, no lock-in"],
-  },
-];
-
-function panelServicios(en) {
-  const L = en ? "en" : "es";
-  const tx = (v) => (typeof v === "function" ? v() : v);
-  return v2(
-    box([
-      withThumb(
-        LOGO,
-        h1(en ? "Services" : "Servicios", E.presupuesto),
-        en ? "**Custom** projects, from design to deployment." : "Proyectos **a medida**, del diseño al despliegue.",
-        en ? "-# With __follow-up__ and __support__ after delivery." : "-# Con __seguimiento__ y __soporte__ tras la entrega.",
-      ),
-      ...SERVICIOS.flatMap((s) => {
-        const [titulo, desc, precio] = s[L];
-        return ["---", withButton(linkBtn(en ? "See" : "Ver", SITE + s.url), `${s.e()} **${MAYUS(titulo)}**`, desc, `-# ${tx(precio)}`)];
-      }),
-      "---",
-      h3(en ? "How it works" : "Cómo funciona", E.comoFunciona),
-      en
-        ? "**`01`** Ticket with your idea  →  **`02`** Quote, *no commitment*  →  **`03`** Development  →  **`04`** Delivery and support"
-        : "**`01`** Ticket con tu idea  →  **`02`** Presupuesto *sin compromiso*  →  **`03`** Desarrollo  →  **`04`** Entrega y soporte",
-      row(
-        btn(`ticket:quick:presupuesto${en ? ":en" : ""}`, en ? "Request a quote" : "Pedir presupuesto", { emoji: E.presupuesto, style: ButtonStyle.Primary }),
-        btn(`ticket:quick:partner${en ? ":en" : ""}`, en ? "Collaborate" : "Colaborar", { emoji: E.partnership }),
-        linkBtn(en ? "See my work" : "Ver trabajos", `${SITE}/#proyectos`, "🌐"),
-      ),
-    ]),
-  );
-}
-const servicios = () => panelServicios(false);
-const services = () => panelServicios(true);
 
 // ── #tienda: los scripts a la venta (uno por mensaje) y los que están en camino ──
 function panelTienda(en) {
@@ -291,49 +91,6 @@ function panelTienda(en) {
     : null;
   return [cabecera, ...fichas, proximamente].filter(Boolean);
 }
-
-// ── #comandos ────────────────────────────────────────────────
-// Solo los que puede usar cualquiera (los de staff no se anuncian).
-// Los nombres en inglés son los que Discord muestra a quien lo tiene en inglés.
-function panelComandos(en) {
-  const grupos = en
-    ? [
-        ["Scripts and web", "🛒", [
-          ["/script", "A FiveM script for sale: what it includes, **price** and links. Without a name, the whole catalogue."],
-          ["/socials", "The website and socials of **antonioooj.dev**."],
-        ]],
-        ["Utilities", "🧰", [
-          ["/reminder", "A **DM** reminder when it is due (`create`, `list`, `clear`)."],
-          ["/poll", "A poll with **buttons** that closes by itself."],
-          ["/help", "The commands available to each person."],
-          ["/ping", "The bot latency."],
-        ]],
-      ]
-    : [
-        ["Scripts y web", "🛒", [
-          ["/script", "Ficha de un script de FiveM a la venta: qué incluye, **precio** y enlaces. Sin nombre, el catálogo entero."],
-          ["/redes", "La web y las redes de **antonioooj.dev**."],
-        ]],
-        ["Utilidades", "🧰", [
-          ["/recordatorio", "Un aviso por **privado** cuando toque (`crear`, `lista`, `borrar`)."],
-          ["/encuesta", "Una votación con **botones** que se cierra sola."],
-          ["/ayuda", "Los comandos disponibles para cada persona."],
-          ["/ping", "La latencia del bot."],
-        ]],
-      ];
-  return v2(
-    box([
-      h1(en ? "Commands" : "Comandos"),
-      en
-        ? "Bot commands are used in this channel, where **level-ups** are also announced."
-        : "Los comandos del bot se usan en este canal, donde también se anuncian las **subidas de nivel**.",
-      en ? "-# With Discord in Spanish they show up as `/redes`, `/recordatorio`, `/encuesta` and `/ayuda`." : null,
-      ...grupos.flatMap(([t, e, cmds]) => ["---", [h3(t, e), ...cmds.map(([c, d]) => `**\`${c}\`**\n-# ${d}`)].join("\n")]),
-    ]),
-  );
-}
-const comandos = () => panelComandos(false);
-const commands = () => panelComandos(true);
 
 // ── CONTENIDO: un panel por red ──────────────────────────────
 // El enlace sale de socials.links. «Llega aquí solo» solo se dice si su feed está configurado.
@@ -518,9 +275,6 @@ function tareas() {
 /** canal (key del plano) → función que construye el/los mensaje(s) */
 export const paneles = {
   normas,
-  guia,
-  servicios,
-  comandos,
   instagram,
   github,
   abrir_ticket: () => ticketPanel(),
@@ -528,9 +282,6 @@ export const paneles = {
   tareas,
   tienda: () => panelTienda(false),
   // gemelos en inglés
-  [EN("guia")]: guide,
-  [EN("servicios")]: services,
-  [EN("comandos")]: commands,
   [EN("instagram")]: instagramEn,
   [EN("github")]: githubEn,
   [EN("abrir_ticket")]: () => ticketPanel(undefined, { lang: "en" }),
@@ -596,34 +347,6 @@ const GUIAS_FORO = {
       ],
       estados: "**In review** · **Accepted** · **Rejected** · set by the team",
       pie: () => "-# The most voted ones are looked at first",
-    },
-  },
-  bugs: {
-    es: {
-      titulo: "📌 Cómo reportar un fallo",
-      intro: "Fallos de los **scripts**, las **webs**, las **apps** o el **bot**. Un fallo por post.",
-      pasos: [
-        "**Qué hacías** cuando pasó",
-        "**Qué esperabas** que pasara",
-        "**Qué pasó** en realidad (con el error de F8 o de la consola si lo hay)",
-        "**Capturas o vídeo** si se puede",
-        "**Versión** del script y **framework** (ESX, QBCore o Qbox)",
-      ],
-      estados: "**Crítico** · **Confirmado** · **Arreglado** · los pone el equipo",
-      pie: () => `-# Un fallo de **seguridad** nunca va aquí: abre un ticket en ${chan("abrir_ticket")}`,
-    },
-    en: {
-      titulo: "📌 How to report a bug",
-      intro: "Bugs in the **scripts**, **websites**, **apps** or the **bot**. One bug per post.",
-      pasos: [
-        "**What you were doing** when it happened",
-        "**What you expected** to happen",
-        "**What actually happened** (with the F8 or console error if there is one)",
-        "**Screenshots or video** if possible",
-        "Script **version** and **framework** (ESX, QBCore or Qbox)",
-      ],
-      estados: "**Critical** · **Confirmed** · **Fixed** · set by the team",
-      pie: () => `-# A **security** issue never goes here: open a ticket in ${chan(EN("abrir_ticket"))}`,
     },
   },
 };

@@ -51,8 +51,8 @@ export default {
       .setDescription(visible.map(({ data }) => `**\`/${nombre(data)}\`** — ${desc(data)}`).join("\n"))
       .setFooter({
         text: en
-          ? "Also: tickets, self-roles, automod, levels, social feeds and scheduled messages."
-          : "Además: tickets, auto-roles, automod, niveles, avisos de redes y mensajes programados.",
+          ? "Also: tickets, self-roles, automod, social feeds and scheduled messages."
+          : "Además: tickets, auto-roles, automod, avisos de redes y mensajes programados.",
       });
 
     await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

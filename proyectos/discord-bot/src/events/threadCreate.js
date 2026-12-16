@@ -18,7 +18,7 @@ const avisos = {
         [
           "**`01`**  La comunidad vota con 👍 / 👎 en el **primer mensaje**",
           "**`02`**  El equipo la **revisa** y cambia su etiqueta",
-          "**`03`**  Si se acepta, se anuncia en novedades",
+          "**`03`**  Si se acepta, se anuncia en actualizaciones",
         ].join("\n"),
         "---",
         "-# Gracias por ayudar a mejorar el servidor y los proyectos.",
