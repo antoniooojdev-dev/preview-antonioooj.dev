@@ -189,10 +189,10 @@ function overwrites(access, def = {}) {
     verificacion: [role(everyone, READ, [...NOWRITE, P.AddReactions]), role(member, [], [P.ViewChannel]), ...team(STAFF, [P.ViewChannel, P.SendMessages])],
     lectura: [role(everyone, [], [P.ViewChannel]), role(member, [...READ, P.AddReactions], NOWRITE), ...team(STAFF, [...READ, P.SendMessages, P.SendMessagesInThreads])],
     chat: [role(everyone, [], [P.ViewChannel]), role(member, [...READ, ...WRITE]), ...team(STAFF, READ)],
-    // foro escaparate: el staff publica, los miembros comentan dentro de cada post
+    // foro escaparate: solo publica el bot, los miembros leen y reaccionan
     escaparate: [
       role(everyone, [], [P.ViewChannel]),
-      role(member, [...READ, P.AddReactions, P.SendMessagesInThreads], [P.SendMessages, P.CreatePublicThreads, P.CreatePrivateThreads]),
+      role(member, [...READ, P.AddReactions], NOWRITE),
       ...team(STAFF, [...READ, ...WRITE, P.ManageThreads]),
     ],
     voz: [role(everyone, [], [P.ViewChannel]), role(member, VOICE, def.afk ? [P.Speak, P.Stream] : [])],

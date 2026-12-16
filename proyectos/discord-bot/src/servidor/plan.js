@@ -186,7 +186,7 @@ export const categories = [
     name: "PROYECTOS",
     access: "chat",
     channels: [
-      // un foro por tipo de proyecto: el staff publica la ficha y la comunidad comenta dentro
+      // un foro por tipo de proyecto: el bot publica la ficha; los miembros solo leen y reaccionan
       ...[
         ["proy_web", "🌐・webs", "Las webs hechas por AntonioooJ: un post por web con su ficha y su historial de cambios."],
         ["proy_bot", "🤖・bots-discord", "Los bots de Discord: un post por bot con su ficha y su historial de cambios."],
@@ -197,7 +197,7 @@ export const categories = [
         name,
         type: "forum",
         access: "escaparate",
-        topic: topic + " Se puede comentar dentro de cada post.",
+        topic,
         tags: ["<:aceptado:1578068275621920920> Activo", "<:en_progreso:1578087064501616703> En desarrollo", "⏸️ Pausado"],
         moderatedAll: true,
         reaction: "🔥",
@@ -277,7 +277,7 @@ export const categories = [
         name,
         type: "forum",
         access: "escaparate",
-        topic: topic + " You can comment inside each post.",
+        topic,
         tags: ["<:aceptado:1578068275621920920> Active", "<:en_progreso:1578087064501616703> In development", "⏸️ Paused"],
         moderatedAll: true,
         reaction: "🔥",
@@ -451,8 +451,7 @@ export const ticketTypes = {
 
 // ── Mensajes programados (días: 0 domingo … 6 sábado) ────────
 export const scheduled = [
-  { time: "09:30", days: [1], channel: "general", message: "☕ **¡Buen lunes!** ¿En qué estáis trabajando esta semana? Contadlo aquí 👇" },
-  { time: "09:30", days: [1], channel: "en_general", message: "☕ **Happy Monday!** What are you working on this week? Tell us here 👇" },
+  // { time: "09:30", days: [1], channel: "general", message: "…" }  (el «¡Buen lunes!» se quitó el 16-12)
 ];
 
 // ── Servidor de registros ────────────────────────────────────
