@@ -9,6 +9,7 @@ import { bandas } from "./bandas";
 import { handling } from "./handling";
 import { ropa } from "./ropa";
 import { inventario } from "./inventario";
+import { housing } from "./housing";
 
 /** id del catálogo (scripts-fivem.ts) → su ficha */
 export const fichasDocs: Record<string, Ficha> = {
@@ -18,6 +19,7 @@ export const fichasDocs: Record<string, Ficha> = {
   "menu-handling": handling,
   "ropa-barberia-tatuajes": ropa,
   inventario,
+  housing,
 };
 
 export const guiaGeneral: DocSeccion[] = [

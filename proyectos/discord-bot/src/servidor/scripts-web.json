@@ -1,5 +1,61 @@
 [
   {
+    "id": "housing",
+    "nombre": "Housing",
+    "nombreEn": "Housing",
+    "estado": "disponible",
+    "categoria": "Comercio",
+    "categoriaEn": "Commerce",
+    "recurso": "antoniooojdev_housing",
+    "resumen": "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, reparten llaves, las decoran y atienden el timbre desde el móvil.",
+    "resumenEn": "Houses in the game's own interiors: staff create them from a panel and players buy them, hand out keys, decorate them and answer the doorbell from their phone.",
+    "claves": [
+      "Interiores IPL y MLO del juego",
+      "Llaves con permisos, almacén y garaje",
+      "5.375 muebles y app «Mi casa»"
+    ],
+    "clavesEn": [
+      "The game's IPL and MLO interiors",
+      "Keys with permissions, storage and garage",
+      "5,375 furniture items and «My home» app"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": 34.99,
+    "precioAntes": 49.99,
+    "version": "1.5.0",
+    "tienda": "https://antonioooj-dev-store.tebex.store/package/housing",
+    "datos": [
+      {
+        "v": "5.375",
+        "l": "muebles para decorar",
+        "lEn": "furniture items to decorate"
+      },
+      {
+        "v": "28",
+        "l": "interiores",
+        "lEn": "interiores"
+      }
+    ],
+    "capturas": [
+      "https://antonioooj.dev/fivem/housing/media/app_mi_casa.webp",
+      "https://antonioooj.dev/fivem/housing/media/casa_duenio.webp",
+      "https://antonioooj.dev/fivem/housing/media/casa_en_venta.webp",
+      "https://antonioooj.dev/fivem/housing/media/crear_casa.webp",
+      "https://antonioooj.dev/fivem/housing/media/decorar.webp",
+      "https://antonioooj.dev/fivem/housing/media/decorar_categorias.webp",
+      "https://antonioooj.dev/fivem/housing/media/interiores.webp",
+      "https://antonioooj.dev/fivem/housing/media/panel_resumen.webp",
+      "https://antonioooj.dev/fivem/housing/media/propiedades.webp",
+      "https://antonioooj.dev/fivem/housing/media/registro.webp"
+    ],
+    "portada": "https://antonioooj.dev/fivem/housing/media/housing_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/housing/"
+  },
+  {
     "id": "inventario",
     "nombre": "Inventario",
     "nombreEn": "Inventory",
@@ -26,8 +82,8 @@
     ],
     "precio": 30,
     "precioAntes": 45,
-    "version": "3.0.1",
-    "tienda": null,
+    "version": "3.2.0",
+    "tienda": "https://antonioooj-dev-store.tebex.store/package/inventory",
     "datos": [
       {
         "v": "1-5",
@@ -591,61 +647,5 @@
     "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
     "link": "https://antonioooj.dev/servicios/fivem/rascas/"
-  },
-  {
-    "id": "housing",
-    "nombre": "Housing",
-    "nombreEn": "Housing",
-    "estado": "desarrollo",
-    "categoria": "Comercio",
-    "categoriaEn": "Commerce",
-    "recurso": "antoniooojdev_housing",
-    "resumen": "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, reparten llaves, las decoran y atienden el timbre desde el móvil.",
-    "resumenEn": "Houses in the game's own interiors: staff create them from a panel and players buy them, hand out keys, decorate them and answer the doorbell from their phone.",
-    "claves": [
-      "Interiores IPL y MLO del juego",
-      "Llaves con permisos, almacén y garaje",
-      "5.375 muebles y app «Mi casa»"
-    ],
-    "clavesEn": [
-      "The game's IPL and MLO interiors",
-      "Keys with permissions, storage and garage",
-      "5,375 furniture items and «My home» app"
-    ],
-    "frameworks": [
-      "ESX Legacy",
-      "QBCore",
-      "Qbox"
-    ],
-    "precio": null,
-    "precioAntes": null,
-    "version": "",
-    "tienda": null,
-    "datos": [
-      {
-        "v": "5.375",
-        "l": "muebles para decorar",
-        "lEn": "furniture items to decorate"
-      },
-      {
-        "v": "28",
-        "l": "interiores",
-        "lEn": "interiores"
-      }
-    ],
-    "capturas": [
-      "https://antonioooj.dev/fivem/housing/media/app_mi_casa.webp",
-      "https://antonioooj.dev/fivem/housing/media/casa_duenio.webp",
-      "https://antonioooj.dev/fivem/housing/media/casa_en_venta.webp",
-      "https://antonioooj.dev/fivem/housing/media/crear_casa.webp",
-      "https://antonioooj.dev/fivem/housing/media/decorar.webp",
-      "https://antonioooj.dev/fivem/housing/media/decorar_categorias.webp",
-      "https://antonioooj.dev/fivem/housing/media/interiores.webp",
-      "https://antonioooj.dev/fivem/housing/media/panel_resumen.webp",
-      "https://antonioooj.dev/fivem/housing/media/propiedades.webp",
-      "https://antonioooj.dev/fivem/housing/media/registro.webp"
-    ],
-    "portada": "https://antonioooj.dev/fivem/housing/media/housing_promo.webp",
-    "link": "https://antonioooj.dev/servicios/fivem/housing/"
   }
 ]

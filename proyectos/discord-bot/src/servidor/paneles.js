@@ -68,7 +68,7 @@ function panelTienda(en) {
       `${h3(en ? "Available on Tebex" : "Disponibles en Tebex")}\n${lista(enVenta)}`,
       faltan.length ? `${h3(en ? "Coming soon to Tebex" : "Próximamente en Tebex")}\n${lista(faltan)}` : null,
       `-# ${en ? "Questions before buying? Open a ticket in" : "¿Dudas antes de comprar? Abre un ticket en"} ${chan(en ? EN("abrir_ticket") : "abrir_ticket")}`,
-      gallery(`${SITE}/discord/scripts-${en ? "en" : "es"}.webp`),
+      gallery(`${SITE}/discord/scripts-7-${en ? "en" : "es"}.webp`),
       row(
         linkBtn(en ? "Buy on Tebex" : "Comprar en Tebex", en ? TIENDA_TEBEX : `${TIENDA_TEBEX}/es`, E.presupuesto),
         linkBtn(en ? "See them on my website" : "Verlos en mi web", `${SITE}/servicios/fivem/`, E.paginasWeb),

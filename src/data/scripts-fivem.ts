@@ -46,6 +46,24 @@ export const portadaDe = (s: ScriptFivem) => s.portada ?? (s.estado === "desarro
 
 export const scriptsFivem: ScriptFivem[] = [
   {
+    id: "housing",
+    nombre: "Housing",
+    recurso: "antoniooojdev_housing",
+    icono: "house",
+    categoria: "Comercio",
+    estado: "disponible",
+    nuevo: true,
+    resumen: "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, reparten llaves, las decoran y atienden el timbre desde el móvil.",
+    claves: ["Interiores IPL y MLO del juego", "Llaves con permisos, almacén y garaje", "5.375 muebles y app «Mi casa»"],
+    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
+    portada: "/fivem/housing/media/housing_promo.webp",
+    pila: "/fivem/housing/media/panel_resumen.webp",
+    datos: [
+      { v: "5.375", l: "muebles para decorar" },
+      { v: "28", l: "interiores" },
+    ],
+  },
+  {
     id: "inventario",
     nombre: "Inventario",
     recurso: "antoniooojdev_inventory",
@@ -228,22 +246,5 @@ export const scriptsFivem: ScriptFivem[] = [
     claves: ["Se rascan con el ratón", "Premios y probabilidades a tu gusto", "Venta en tiendas y gasolineras"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
     datos: [{ v: "3", l: "tipos de boleto" }],
-  },
-  {
-    id: "housing",
-    nombre: "Housing",
-    recurso: "antoniooojdev_housing",
-    icono: "house",
-    categoria: "Comercio",
-    estado: "desarrollo",
-    resumen: "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, reparten llaves, las decoran y atienden el timbre desde el móvil.",
-    claves: ["Interiores IPL y MLO del juego", "Llaves con permisos, almacén y garaje", "5.375 muebles y app «Mi casa»"],
-    frameworks: ["ESX Legacy", "QBCore", "Qbox"],
-    portada: "/fivem/housing/media/housing_promo.webp",
-    pila: "/fivem/housing/media/panel_resumen.webp",
-    datos: [
-      { v: "5.375", l: "muebles para decorar" },
-      { v: "28", l: "interiores" },
-    ],
   },
 ];

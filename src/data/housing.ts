@@ -1,7 +1,7 @@
 // Ficha de venta del housing (antoniooojdev_housing) para /servicios/fivem/housing (FichaScript.astro).
-// Aún no está en Tebex: `proximamente` quita el botón de compra y enseña «Próximamente en la tienda».
+// En Tebex desde el 2026-12-16 (paquete 7884178).
 // Datos sacados del recurso (Servidor_Qbox\…\[antoniooojdev]\antoniooojdev_housing: config.lua,
-// config_muebles.lua, config_telefono.lua, shared/interiores.lua, puente/, web/). Las imágenes son el
+// config_furniture.lua, config_phone.lua, shared/interiores.lua, puente/, web/). Las imágenes son el
 // menú de verdad (web/ del recurso) abierto en el navegador con datos de prueba, en public/fivem/housing/media.
 // Para poner el vídeo de un apartado: public/fivem/housing/media/<id>.webm y rellena `video`.
 import type { Ficha, FichaModulo, DocSeccion } from "./fichas";
@@ -15,16 +15,18 @@ export const housing: Ficha = {
   lema: "Casas de verdad en los interiores del propio juego",
   lead:
     "El staff crea una casa en un par de minutos desde su panel, con interiores IPL y MLO del juego y su foto. Los jugadores la compran, reparten llaves con permisos, guardan cosas y coches, la decoran con más de 5.000 muebles y atienden el timbre desde el móvil.",
-  // oferta de lanzamiento: 35 € tachado → 25 € (-29 %)
-  precio: 25,
-  precioAntes: 35,
-  descuento: 29,
-  proximamente: true,
-  version: "1.2.0",
+  // oferta de lanzamiento: 49,99 € tachado → 34,99 € (-30 %)
+  precio: 34.99,
+  precioAntes: 49.99,
+  descuento: 30,
+  nuevo: true,
+  nuevoTexto: "Acaba de salir el housing",
+  tienda: "https://antonioooj-dev-store.tebex.store/package/housing",
+  version: "1.5.0",
   frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["Panel del staff para crear casas", "Interiores IPL y MLO del juego", "5.375 muebles para decorar", "App «Mi casa» con timbre y cámara"],
-  // contadas en el recurso: shared/interiores.lua (22 IPL + 6 MLO, 3 garajes), config_muebles.lua (5.375 muebles,
-  // 30 categorías), config.lua (3 niveles de llave), config_telefono.lua (4 móviles)
+  // contadas en el recurso: shared/interiores.lua (22 IPL + 6 MLO, 3 garajes), config_furniture.lua (5.375 muebles,
+  // 30 categorías), config.lua (3 niveles de llave), config_phone.lua (4 móviles)
   cifras: [
     { v: 28, l: "interiores del juego" },
     { v: 5375, l: "muebles con foto" },
@@ -157,6 +159,7 @@ export const housing: Ficha = {
       resumen:
         "Cada casa tiene su almacén con casillas y peso propios, un armario con tus conjuntos y, si el staff le pone garaje, plazas para guardar tus coches.",
       funciones: [
+        "Hasta dos almacenes y dos vestuarios por casa, que el dueño coloca donde quiera desde /decorar.",
         "Almacén con ox_inventory (panel propio del housing), qb-inventory, qs-inventory, ps-inventory o lj-inventory.",
         "Armario con tu script de ropa (antoniooojdev_clothing, illenium-appearance o qb-clothing) o el que pongas.",
         "Garajes interiores del juego con sus plazas: guardas el coche en la puerta y lo sacas cuando quieras.",
@@ -208,7 +211,7 @@ export const housing: Ficha = {
     {
       id: "configuracion",
       t: "Configuración",
-      intro: "Todo está en config.lua, comentado. Los muebles van en config_muebles.lua y los móviles en config_telefono.lua.",
+      intro: "Todo está en config.lua, comentado. Los muebles van en config_furniture.lua y los móviles en config_phone.lua.",
       tabla: {
         cols: ["Opción", "Para qué sirve"],
         filas: [
@@ -251,7 +254,7 @@ export const housing: Ficha = {
       id: "movil",
       t: "Añadir otro móvil",
       pasos: [
-        "Abre config_telefono.lua (no está encriptado).",
+        "Abre config_phone.lua (no está encriptado).",
         "Copia uno de los bloques de Config.Phones y cámbiale el nombre por el del recurso de tu móvil.",
         "Rellena sus funciones con los exports de tu móvil: add y remove (obligatorias), send, isOpen, notify y fromNumber.",
         "Añade el nombre a Config.PhoneOrder o ponlo en Config.App.phone y reinicia el script.",
@@ -283,7 +286,7 @@ export const housing: Ficha = {
       t: "Actualizaciones",
       pasos: [
         "Descarga la versión nueva desde Cfx.re.",
-        "Guarda tus config.lua, config_muebles.lua, config_telefono.lua y la carpeta data/ (fotos y calibrado de los interiores).",
+        "Guarda tus config.lua, config_furniture.lua, config_phone.lua y la carpeta data/ (fotos y calibrado de los interiores).",
         "Sustituye el recurso y vuelve a poner esos archivos.",
         "Reinicia el servidor.",
       ],
@@ -294,7 +297,7 @@ export const housing: Ficha = {
       t: "Problemas típicos",
       pasos: [
         "No me deja usar /housing: falta el ace o el grupo de admin (ver «Permisos»).",
-        "No sale la app en el móvil: comprueba que tu móvil está en Config.PhoneOrder y arranca antes que el housing; si no está, añádelo en config_telefono.lua.",
+        "No sale la app en el móvil: comprueba que tu móvil está en Config.PhoneOrder y arranca antes que el housing; si no está, añádelo en config_phone.lua.",
         "El almacén no se abre: tu inventario no es uno de los compatibles; fuerza el tuyo en Config.Inventory.",
         "Las tarjetas de los interiores salen sin foto: falta screencapture o no se han sacado aún desde Interiores.",
       ],
@@ -304,8 +307,7 @@ export const housing: Ficha = {
     { q: "¿Usa shells?", a: "No. Todas las casas son interiores del propio GTA: IPL (apartamentos, áticos, casas de Vinewood, clubs) o MLO (casas reales del mapa). Nada que descargar aparte." },
     { q: "¿Funciona con mi framework?", a: "Sí: ESX Legacy, QBCore y Qbox. Lo detecta solo al arrancar, igual que el inventario." },
     { q: "¿Qué pasa si no tengo móvil?", a: "Todo funciona igual. El timbre avisa con una notificación y la app «Mi casa» se abre en pantalla con /micasa." },
-    { q: "¿Mi móvil es compatible?", a: "Trae preparados antoniooojdev_phone, sd-phone, lb-phone y qs-smartphone-pro. Si usas otro, se añade en config_telefono.lua copiando un bloque y poniendo sus exports." },
-    { q: "¿Puedo añadir mis propios muebles?", a: "Sí: son una línea en config_muebles.lua con el modelo, el nombre, la categoría y el precio. El staff saca su foto con /fotosmuebles." },
-    { q: "¿Cuándo sale?", a: "Está terminándose. Escríbeme por el chat de la web o por Discord si lo quieres en cuanto salga." },
+    { q: "¿Mi móvil es compatible?", a: "Trae preparados antoniooojdev_phone, sd-phone, lb-phone y qs-smartphone-pro. Si usas otro, se añade en config_phone.lua copiando un bloque y poniendo sus exports." },
+    { q: "¿Puedo añadir mis propios muebles?", a: "Sí: son una línea en config_furniture.lua con el modelo, el nombre, la categoría y el precio. El staff saca su foto con /fotosmuebles." },
   ],
 };

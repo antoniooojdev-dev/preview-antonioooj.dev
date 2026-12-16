@@ -9,6 +9,7 @@ import { bandas } from "@/data/bandas";
 import { handling } from "@/data/handling";
 import { ropa } from "@/data/ropa";
 import { inventario } from "@/data/inventario";
+import { housing } from "@/data/housing";
 
 interface Props {
   s: ScriptFivem;
@@ -25,6 +26,7 @@ const precios: Record<string, { precio: number; antes?: number; descuento?: numb
   "menu-handling": { precio: handling.precio, antes: handling.precioAntes, descuento: handling.descuento },
   "ropa-barberia-tatuajes": { precio: ropa.precio, antes: ropa.precioAntes, descuento: ropa.descuento },
   inventario: { precio: inventario.precio, antes: inventario.precioAntes, descuento: inventario.descuento },
+  housing: { precio: housing.precio, antes: housing.precioAntes, descuento: housing.descuento },
 };
 const euros = (n: number) => `${n.toLocaleString("es-ES", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
 const dev = s.estado === "desarrollo";
