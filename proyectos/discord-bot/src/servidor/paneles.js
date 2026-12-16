@@ -9,7 +9,7 @@ import { panelMessage as verificationPanel } from "../features/verification.js";
 import { panelMessage as rolesPanel } from "../features/selfroles.js";
 import { idiomaRow } from "../features/idioma.js";
 import { box, btn, etiqueta, gallery, h1, h2, h3, linkBtn, MAYUS, row, v2, withThumb } from "../lib/ui.js";
-import { aLaVenta, cifrasDe, clavesDe, categoriaDe, docsDe, enDesarrollo, nombreDe, precioDe, resumenDe } from "../lib/catalogo.js";
+import { aLaVenta, cifrasDe, clavesDe, categoriaDe, botonCompra, docsDe, enDesarrollo, enTebex, nombreDe, precioDe, resumenDe, TIENDA_TEBEX } from "../lib/catalogo.js";
 import { EN, emojis as E, LANGS, LOGO, SITE, socials, taskStatus } from "./plan.js";
 
 const chan = (key) => (config.ids.channels[key] ? `<#${config.ids.channels[key]}>` : `#${key}`);
@@ -21,7 +21,7 @@ function normas() {
     ["Respeto", "Se puede discrepar *sin faltar*. Los insultos, el acoso y la discriminación no tienen cabida."],
     ["Cero spam", "El flood, las cadenas, las menciones masivas y la **publicidad** no están permitidos."],
     ["Contenido", "El contenido NSFW, violento o ilegal no está permitido, __como tampoco los leaks, cracks o recursos robados__."],
-    ["Cada cosa en su sitio", `Las dudas de código van en ${chan("ayuda")}, con el **código** y el **error**.`],
+    ["Cada cosa en su sitio", `Las dudas, los fallos y el soporte se llevan por ${chan("abrir_ticket")}, con el **error** y capturas.`],
     ["Privacidad", "Las contraseñas, los tokens y los datos personales **nunca** se piden ni se comparten."],
     ["Encargos por ticket", `Los presupuestos y los pagos se gestionan __solo__ por ${chan("abrir_ticket")}.`],
     ["Decisión del equipo", "El equipo puede actuar ante cualquier conducta que perjudique a la comunidad."],
@@ -30,7 +30,7 @@ function normas() {
     ["Respect", "You can disagree *without being rude*. Insults, harassment and discrimination have no place here."],
     ["No spam", "Flooding, chain messages, mass mentions and **advertising** are not allowed."],
     ["Content", "NSFW, violent or illegal content is not allowed, __nor are leaks, cracks or stolen resources__."],
-    ["Right place", `Code questions go in ${chan("ayuda")} / ${chan(EN("ayuda"))}, with the **code** and the **error**.`],
+    ["Right place", `Questions, bugs and support are handled in ${chan(EN("abrir_ticket"))}, with the **error** and screenshots.`],
     ["Privacy", "Passwords, tokens and personal data are **never** asked for or shared."],
     ["Orders by ticket", `Quotes and payments are handled __only__ through ${chan("abrir_ticket")} / ${chan(EN("abrir_ticket"))}.`],
     ["Team decision", "The team can act on any behaviour that harms the community."],
@@ -50,18 +50,29 @@ function normas() {
 function panelTienda(en) {
   const venta = aLaVenta();
   const pronto = enDesarrollo();
-  const cabecera = v2(
+  const lista = (l) => l.map((s) => `- **${nombreDe(s, en)}**  ·  ${precioDe(s)}`).join("\n");
+  const enVenta = venta.filter(enTebex);
+  const faltan = venta.filter((s) => !enTebex(s));
+  // va el último: es lo primero que se ve al abrir el canal
+  const resumen = v2(
     box([
-      withThumb(
-        LOGO,
-        h1(en ? "Store" : "Tienda", "🛒"),
-        en ? `The **FiveM scripts** for sale: **${venta.length}** ready to install.` : `Los **scripts de FiveM** a la venta: **${venta.length}** listos para instalar.`,
-        en ? "-# One-time payment  ·  own interface  ·  Spanish and English included" : "-# Pago único  ·  interfaz propia  ·  en español e inglés",
-      ),
+      h1(en ? "Store" : "Tienda", E.scriptsFivem),
+      en
+        ? "All my **FiveM scripts** for **ESX, QBCore and Qbox**. One-time payment."
+        : "Todos mis **scripts de FiveM** para **ESX, QBCore y Qbox**. Pago único.",
       "---",
       en
-        ? `**\`01\`**  Pick a script and press **Buy on the website**\n**\`02\`**  Questions before buying? Open a ticket in ${chan(EN("abrir_ticket"))}\n**\`03\`**  Its updates are posted in ${chan(EN("proy_fivem"))}`
-        : `**\`01\`**  Elige un script y pulsa **Comprar en la web**\n**\`02\`**  ¿Dudas antes de comprar? Abre un ticket en ${chan("abrir_ticket")}\n**\`03\`**  Sus actualizaciones salen en ${chan("proy_fivem")}`,
+        ? "**Purchases are made only through my Tebex store.** On my website you can see each script in detail: screenshots, features and documentation."
+        : "**Las compras se realizan únicamente en mi tienda de Tebex.** En mi web puedes ver cada script en detalle: capturas, funciones y documentación.",
+      "---",
+      `${h3(en ? "Available on Tebex" : "Disponibles en Tebex")}\n${lista(enVenta)}`,
+      faltan.length ? `${h3(en ? "Coming soon to Tebex" : "Próximamente en Tebex")}\n${lista(faltan)}` : null,
+      `-# ${en ? "Questions before buying? Open a ticket in" : "¿Dudas antes de comprar? Abre un ticket en"} ${chan(en ? EN("abrir_ticket") : "abrir_ticket")}`,
+      gallery(`${SITE}/discord/scripts-${en ? "en" : "es"}.webp`),
+      row(
+        linkBtn(en ? "Buy on Tebex" : "Comprar en Tebex", en ? TIENDA_TEBEX : `${TIENDA_TEBEX}/es`, E.presupuesto),
+        linkBtn(en ? "See them on my website" : "Verlos en mi web", `${SITE}/servicios/fivem/`, E.paginasWeb),
+      ),
     ]),
   );
   const fichas = venta.map((s) => {
@@ -75,8 +86,8 @@ function panelTienda(en) {
         clavesDe(s, en).map((c) => `- ${c}`).join("\n"),
         cifras && `-# ${cifras}`,
         "---",
-        `**${en ? "PRICE" : "PRECIO"}** · ${precioDe(s)}`,
-        row(linkBtn(en ? "Buy on the website" : "Comprar en la web", s.link, "🛒"), linkBtn(en ? "Docs" : "Documentación", docsDe(s), "📘")),
+        `**${en ? "PRICE" : "PRECIO"}** · ${precioDe(s)}${enTebex(s) ? "" : en ? "  ·  *coming soon to Tebex*" : "  ·  *próximamente en Tebex*"}`,
+        row(botonCompra(s, en), linkBtn(en ? "Docs" : "Documentación", docsDe(s), "📘")),
       ]),
     );
   });
@@ -89,7 +100,7 @@ function panelTienda(en) {
         ]),
       )
     : null;
-  return [cabecera, ...fichas, proximamente].filter(Boolean);
+  return [...fichas, proximamente, resumen].filter(Boolean);
 }
 
 // ── CONTENIDO: un panel por red ──────────────────────────────
@@ -295,32 +306,6 @@ export const panelesSueltos = { ...paneles, roles: () => rolesPanel({ extras: [i
 // npm run paneles -- --foros publica o edita estos posts (ids en data/servidor.json → messages.guia_<foro>).
 const paso = (lineas) => lineas.map((l, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${l}`).join("\n");
 const GUIAS_FORO = {
-  ayuda: {
-    es: {
-      titulo: "📌 Cómo pedir ayuda",
-      intro: "Un sitio para **dudas de código**: webs, JavaScript, Python, PHP, FiveM/Lua y bases de datos.",
-      pasos: [
-        "**Un post por duda**, con un título claro · *«Error al guardar el inventario en Qbox»*",
-        "Pega el **código** en un bloque de código y el **error completo** (F8, consola del servidor o del navegador)",
-        "Cuenta **qué esperabas**, **qué pasa** y **qué has probado** ya",
-        "Ponle su **etiqueta** (Web, JavaScript, Python, PHP, FiveM / Lua, Bases de datos)",
-        "Cuando se resuelva, márcalo con **Resuelto** para que sirva a otros",
-      ],
-      pie: () => `-# ¿Problema con un script **comprado**? Mejor un ticket en ${chan("abrir_ticket")}  ·  nunca compartas tokens ni contraseñas`,
-    },
-    en: {
-      titulo: "📌 How to ask for help",
-      intro: "A place for **code questions**: websites, JavaScript, Python, PHP, FiveM/Lua and databases.",
-      pasos: [
-        "**One post per question**, with a clear title · *“Error saving the inventory on Qbox”*",
-        "Paste the **code** in a code block and the **full error** (F8, server or browser console)",
-        "Tell us **what you expected**, **what happens** and **what you already tried**",
-        "Add its **tag** (Web, JavaScript, Python, PHP, FiveM / Lua, Databases)",
-        "Once it's solved, tag it **Solved** so it helps others",
-      ],
-      pie: () => `-# A problem with a script you **bought**? Better open a ticket in ${chan(EN("abrir_ticket"))}  ·  never share tokens or passwords`,
-    },
-  },
   sugerencias: {
     es: {
       titulo: "📌 Cómo sugerir algo",

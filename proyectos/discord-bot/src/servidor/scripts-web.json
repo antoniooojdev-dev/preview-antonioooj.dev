@@ -20,11 +20,14 @@
       "Create items without restarting"
     ],
     "frameworks": [
+      "ESX Legacy",
+      "QBCore",
       "Qbox"
     ],
     "precio": 30,
     "precioAntes": 45,
-    "version": "2.2.0",
+    "version": "3.0.1",
+    "tienda": null,
     "datos": [
       {
         "v": "1-5",
@@ -81,6 +84,7 @@
     "precio": 20,
     "precioAntes": 30,
     "version": "1.0.0",
+    "tienda": null,
     "datos": [
       {
         "v": "30",
@@ -131,6 +135,7 @@
     "precio": 40,
     "precioAntes": 60,
     "version": "1.0.0",
+    "tienda": null,
     "datos": [
       {
         "v": "5",
@@ -193,7 +198,8 @@
     ],
     "precio": 15,
     "precioAntes": 25,
-    "version": "2.0.0",
+    "version": "3.0.1",
+    "tienda": "https://antonioooj-dev-store.tebex.store/package/handling-menu",
     "datos": [
       {
         "v": "63",
@@ -240,9 +246,10 @@
       "QBCore",
       "Qbox"
     ],
-    "precio": 40,
+    "precio": 44.99,
     "precioAntes": 60,
-    "version": "2.0.4",
+    "version": "3.2.1",
+    "tienda": "https://antonioooj-dev-store.tebex.store/package/sapd-police-tablet",
     "datos": [
       {
         "v": "MDT",
@@ -266,6 +273,46 @@
     ],
     "portada": "https://antonioooj.dev/fivem/policia/media/tablet_sapd_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/policia/"
+  },
+  {
+    "id": "policia-gold",
+    "nombre": "Sistema de Policía SAPD GOLD",
+    "nombreEn": "SAPD Police System GOLD",
+    "estado": "disponible",
+    "categoria": "Legal",
+    "categoriaEn": "Legal",
+    "recurso": "antoniooojdev_police_gold",
+    "resumen": "La edición dorada del sistema de policía: las mismas funciones, con la tablet y los menús en negro y oro.",
+    "resumenEn": "The gold edition of the police system: the same features, with the tablet and menus in black and gold.",
+    "claves": [
+      "MDT con fichas y antecedentes",
+      "Rangos, servicio y divisiones",
+      "Diseño dorado exclusivo"
+    ],
+    "clavesEn": [
+      "MDT with records and criminal history",
+      "Ranks, duty and divisions",
+      "Exclusive gold design"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": 44.99,
+    "precioAntes": null,
+    "version": "3.3.1",
+    "tienda": "https://antonioooj-dev-store.tebex.store/package/sapd-police-tablet-gold",
+    "datos": [
+      {
+        "v": "GOLD",
+        "l": "edición",
+        "lEn": "edición"
+      }
+    ],
+    "capturas": [],
+    "portada": "https://antonioooj.dev/fivem/policia-gold/media/tablet_sapd_gold_promo.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/policia-gold/"
   },
   {
     "id": "panel-admin",
@@ -293,6 +340,7 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
         "v": "0",
@@ -332,6 +380,7 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
         "v": "3",
@@ -344,24 +393,24 @@
     "link": "https://antonioooj.dev/servicios/fivem/pack-hud/"
   },
   {
-    "id": "pack-chat",
-    "nombre": "Pack de chat y CitizenMenu",
-    "nombreEn": "Chat & CitizenMenu pack",
+    "id": "pack-inventario-f10",
+    "nombre": "Pack Inventario + menú F10",
+    "nombreEn": "Inventory + F10 menu pack",
     "estado": "desarrollo",
     "categoria": "Interfaz",
     "categoriaEn": "Interface",
-    "recurso": "antoniooojdev_chat",
-    "resumen": "Chat de rol rediseñado y menú del ciudadano para hacerlo todo sin comandos: documentos, facturas, ropa y más.",
-    "resumenEn": "A redesigned roleplay chat and a citizen menu to do everything without commands: documents, invoices, clothing and more.",
+    "recurso": "antoniooojdev_inventory",
+    "resumen": "El inventario y el menú del ciudadano (F10) unificados en un solo script, con el mismo diseño.",
+    "resumenEn": "The inventory and the citizen menu (F10) merged into a single script, with the same design.",
     "claves": [
-      "Canales /me, /do, OOC y anónimos",
-      "Menú del ciudadano con un botón",
-      "Documentos, facturas y ropa"
+      "Inventario con ropa, mochila y chaleco",
+      "Cargar personas y meterlas en el vehículo",
+      "Voz, HUD y posición de las armas"
     ],
     "clavesEn": [
-      "/me, /do, OOC and anonymous channels",
-      "Citizen menu on a single key",
-      "Documents, invoices and clothing"
+      "Inventory with clothing, backpack and vest",
+      "Carry people and put them in vehicles",
+      "Voice, HUD and weapon position"
     ],
     "frameworks": [
       "ESX Legacy",
@@ -371,6 +420,7 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
         "v": "2",
@@ -380,7 +430,47 @@
     ],
     "capturas": [],
     "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
-    "link": "https://antonioooj.dev/servicios/fivem/pack-chat/"
+    "link": "https://antonioooj.dev/servicios/fivem/pack-inventario-f10/"
+  },
+  {
+    "id": "chat",
+    "nombre": "Chat de rol",
+    "nombreEn": "Roleplay chat",
+    "estado": "desarrollo",
+    "categoria": "Interfaz",
+    "categoriaEn": "Interface",
+    "recurso": "antoniooojdev_chat",
+    "resumen": "Chat de rol rediseñado, con un color y un icono para cada canal y el nombre del personaje.",
+    "resumenEn": "A redesigned roleplay chat, with a colour and icon for each channel and the character's name.",
+    "claves": [
+      "Canales /me, /do, OOC y anónimos",
+      "Canales de trabajo",
+      "Colores, iconos y nombre del personaje"
+    ],
+    "clavesEn": [
+      "/me, /do, OOC and anonymous channels",
+      "Job channels",
+      "Colours, icons and the character's name"
+    ],
+    "frameworks": [
+      "ESX Legacy",
+      "QBCore",
+      "Qbox"
+    ],
+    "precio": null,
+    "precioAntes": null,
+    "version": "",
+    "tienda": null,
+    "datos": [
+      {
+        "v": "/me",
+        "l": "y /do",
+        "lEn": "y /do"
+      }
+    ],
+    "capturas": [],
+    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "link": "https://antonioooj.dev/servicios/fivem/chat/"
   },
   {
     "id": "loadingscreen",
@@ -410,6 +500,7 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
         "v": "100%",
@@ -449,6 +540,7 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
         "v": "ESC",
@@ -488,6 +580,7 @@
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
         "v": "3",
@@ -507,33 +600,52 @@
     "categoria": "Comercio",
     "categoriaEn": "Commerce",
     "recurso": "antoniooojdev_housing",
-    "resumen": "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, las cierran con llave y las decoran.",
-    "resumenEn": "Houses inside the game's own interiors: staff create them from a panel and players buy them, lock them and decorate them.",
+    "resumen": "Casas en los interiores del propio juego: el staff las crea desde un panel y los jugadores las compran, reparten llaves, las decoran y atienden el timbre desde el móvil.",
+    "resumenEn": "Houses in the game's own interiors: staff create them from a panel and players buy them, hand out keys, decorate them and answer the doorbell from their phone.",
     "claves": [
       "Interiores IPL y MLO del juego",
       "Llaves con permisos, almacén y garaje",
-      "Decoración con más de 700 muebles"
+      "5.375 muebles y app «Mi casa»"
     ],
     "clavesEn": [
       "The game's IPL and MLO interiors",
       "Keys with permissions, storage and garage",
-      "Decoration with over 700 furniture items"
+      "5,375 furniture items and «My home» app"
     ],
     "frameworks": [
+      "ESX Legacy",
+      "QBCore",
       "Qbox"
     ],
     "precio": null,
     "precioAntes": null,
     "version": "",
+    "tienda": null,
     "datos": [
       {
-        "v": "765",
+        "v": "5.375",
         "l": "muebles para decorar",
         "lEn": "furniture items to decorate"
+      },
+      {
+        "v": "28",
+        "l": "interiores",
+        "lEn": "interiores"
       }
     ],
-    "capturas": [],
-    "portada": "https://antonioooj.dev/fivem/comun/media/desarrollando_script.webp",
+    "capturas": [
+      "https://antonioooj.dev/fivem/housing/media/app_mi_casa.webp",
+      "https://antonioooj.dev/fivem/housing/media/casa_duenio.webp",
+      "https://antonioooj.dev/fivem/housing/media/casa_en_venta.webp",
+      "https://antonioooj.dev/fivem/housing/media/crear_casa.webp",
+      "https://antonioooj.dev/fivem/housing/media/decorar.webp",
+      "https://antonioooj.dev/fivem/housing/media/decorar_categorias.webp",
+      "https://antonioooj.dev/fivem/housing/media/interiores.webp",
+      "https://antonioooj.dev/fivem/housing/media/panel_resumen.webp",
+      "https://antonioooj.dev/fivem/housing/media/propiedades.webp",
+      "https://antonioooj.dev/fivem/housing/media/registro.webp"
+    ],
+    "portada": "https://antonioooj.dev/fivem/housing/media/housing_promo.webp",
     "link": "https://antonioooj.dev/servicios/fivem/housing/"
   }
 ]

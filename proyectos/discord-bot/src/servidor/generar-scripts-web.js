@@ -23,7 +23,7 @@ const en = (t) => dict[t]?.en ?? extraEn[t] ?? t;
 
 // Ficha de venta de los disponibles: título, precio y versión (sin importar el .ts, que
 // depende de otros sin extensión)
-const fichas = { policia: "policia.ts", "sistema-bandas": "bandas.ts", "menu-handling": "handling.ts", inventario: "inventario.ts", "ropa-barberia-tatuajes": "ropa.ts" };
+const fichas = { policia: "policia.ts", "policia-gold": "policia-gold.ts", "sistema-bandas": "bandas.ts", "menu-handling": "handling.ts", inventario: "inventario.ts", "ropa-barberia-tatuajes": "ropa.ts" };
 function ficha(id) {
   if (!fichas[id]) return {};
   const s = fs.readFileSync(path.join(WEB, "src/data", fichas[id]), "utf8");
@@ -32,7 +32,7 @@ function ficha(id) {
     const m = s.match(new RegExp(`\\n  ${k}:\\s*(?:"([^"\\n]+)"|([^,\\n]+)),`));
     return m?.[1] ?? m?.[2];
   };
-  return { titulo: campo("titulo"), precio: Number(campo("precio")), precioAntes: Number(campo("precioAntes")), version: campo("version") };
+  return { titulo: campo("titulo"), precio: Number(campo("precio")), precioAntes: Number(campo("precioAntes")), version: campo("version"), tienda: campo("tienda") };
 }
 
 function capturas(s) {
@@ -60,6 +60,8 @@ const lista = scriptsFivem.map((s) => {
     precio: f.precio || null,
     precioAntes: f.precioAntes || null,
     version: f.version ?? "",
+    // paquete de Tebex (null si aún no está en la tienda)
+    tienda: f.tienda ?? null,
     datos: (s.datos ?? []).map((d) => ({ v: d.v, l: d.l, lEn: en(d.l) })),
     // capturas de su carpeta de la web (las que no son la portada), para anuncios y tienda
     capturas: capturas(s),

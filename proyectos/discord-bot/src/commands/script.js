@@ -4,7 +4,7 @@
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
 import config from "../config.js";
-import { aLaVenta, categoriaDe, cifrasDe, clavesDe, docsDe, enDesarrollo, nombreDe, precioDe, resumenDe } from "../lib/catalogo.js";
+import { aLaVenta, botonCompra, categoriaDe, cifrasDe, clavesDe, docsDe, enDesarrollo, nombreDe, precioDe, resumenDe } from "../lib/catalogo.js";
 import { enIngles, esIngles } from "../lib/idioma-cmd.js";
 import { box, etiqueta, gallery, h1, linkBtn, row, v2 } from "../lib/ui.js";
 import { emojis as E, SITE } from "../servidor/plan.js";
@@ -29,7 +29,7 @@ function ficha(s, en) {
         `**${en ? "RESOURCE" : "RECURSO"}** · \`${s.recurso}\``,
       ].join("\n"),
     ]),
-    row(linkBtn(en ? "Buy on the website" : "Comprar en la web", s.link, "🛒"), linkBtn(en ? "Docs" : "Documentación", docsDe(s), "📘")),
+    row(botonCompra(s, en), linkBtn(en ? "Docs" : "Documentación", docsDe(s), "📘")),
   );
 }
 

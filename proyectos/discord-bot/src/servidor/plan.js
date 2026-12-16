@@ -178,14 +178,6 @@ export const categories = [
     access: "chat",
     channels: [
       { key: "general", name: "💬・general", topic: "Charla general. Preséntate, comenta y sé buena gente." },
-      {
-        key: "ayuda",
-        name: "🆘・ayuda",
-        type: "forum",
-        topic: "Abre un post por duda. Pega el código (con ```), el error completo y qué has probado. Marca ✅ Resuelto cuando esté.",
-        tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Bases de datos", "✅ Resuelto"],
-        reaction: "👍",
-      },
     ],
   },
   {
@@ -240,7 +232,7 @@ export const categories = [
     name: "SERVICIOS",
     access: "lectura",
     channels: [
-      { key: "tienda", name: "🛒・tienda", topic: "Los scripts de FiveM a la venta: precio, versión y botón para comprarlos en la web." },
+      { key: "tienda", name: "🛒・tienda", topic: "Los scripts de FiveM a la venta: precio, versión y enlace a la tienda de Tebex, donde se hacen las compras." },
       { key: "abrir_ticket", name: "🎫・soporte", topic: "Abre un ticket privado con el equipo." },
     ],
   },
@@ -267,14 +259,6 @@ export const categories = [
     access: "chat",
     channels: [
       { key: "en_general", name: "💬・chat", topic: "General chat. Introduce yourself, share and be nice." },
-      {
-        key: "en_ayuda",
-        name: "🆘・help",
-        type: "forum",
-        topic: "One post per question. Paste the code (with ```), the full error and what you tried. Tag ✅ Solved when it is.",
-        tags: ["🌐 Web", "⚛️ JavaScript", "🐍 Python", "🐘 PHP", "🎮 FiveM / Lua", "🗄️ Databases", "✅ Solved"],
-        reaction: "👍",
-      },
     ],
   },
   {
@@ -428,16 +412,16 @@ export const ticketTypes = {
     ],
   },
   reporte: {
-    label: "Reportar a alguien",
+    label: "Reportar un fallo",
     emoji: "🚨",
     icono: "<:reportar:1578162600611414157>", // emoji del servidor (solo panel y menú; `emoji` sigue en nombres de canal y formularios)
-    desc: "Un usuario se salta las normas",
-    en: { label: "Report someone", desc: "A user is breaking the rules" },
+    desc: "Algo no funciona bien en un script, una web o un bot",
+    en: { label: "Report a bug", desc: "Something is not working in a script, a website or a bot" },
     fields: [
-      { id: "usuario", label: "Usuario reportado", style: "short", max: 100, placeholder: "Nombre o ID", en: { label: "Reported user", placeholder: "Name or ID" } },
+      { id: "donde", label: "¿Dónde está el fallo?", style: "short", max: 100, placeholder: "Script, web o bot (y su versión, si la sabes)", en: { label: "Where is the bug?", placeholder: "Script, website or bot (and its version, if you know it)" } },
       {
-        id: "detalle", label: "¿Qué ha pasado?", style: "paragraph", max: 1500, placeholder: "Añade enlaces a los mensajes si puedes",
-        en: { label: "What happened?", placeholder: "Add links to the messages if you can" },
+        id: "detalle", label: "¿Qué falla?", style: "paragraph", max: 1500, placeholder: "Pasos para repetirlo, qué esperabas y el error de la consola (F8) si lo hay",
+        en: { label: "What goes wrong?", placeholder: "Steps to repeat it, what you expected and the console error (F8) if any" },
       },
     ],
   },

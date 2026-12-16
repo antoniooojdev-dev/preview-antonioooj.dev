@@ -1,5 +1,5 @@
-// Foros: sugerencias con votación 👍/👎 y etiqueta «En revisión»,
-// bugs con plantilla de seguimiento y ayuda con recordatorio de marcar «Resuelto».
+// Foros: sugerencias con votación 👍/👎 y etiqueta «En revisión»
+// y bugs con plantilla de seguimiento.
 
 import { Events } from "discord.js";
 import config from "../config.js";
@@ -55,7 +55,6 @@ const avisos = {
         "-# The team changes the tag to 🟡 Confirmed and ✅ Fixed as it progresses.",
       ]),
     ),
-  ayudaEn: () => v2(box([etiqueta("🆘 Help", "**open**"), "When it is solved, the **✅ Solved** tag helps others find the answer."])),
   bug: () =>
     v2(
       box([
@@ -70,13 +69,6 @@ const avisos = {
         ].join("\n"),
         "---",
         "-# El equipo cambia la etiqueta a 🟡 Confirmado y ✅ Arreglado según avanza.",
-      ]),
-    ),
-  ayuda: () =>
-    v2(
-      box([
-        etiqueta("🆘 Ayuda", "**abierta**"),
-        "Cuando esté resuelto, la etiqueta **✅ Resuelto** ayuda a que otros encuentren la solución.",
       ]),
     ),
 };
@@ -124,8 +116,5 @@ export default {
     }
 
     if (def.reaction && starter) await starter.react(def.reaction).catch(() => {});
-    if (key === "ayuda" || key === "en_ayuda") {
-      await thread.send({ ...(en ? avisos.ayudaEn() : avisos.ayuda()), allowedMentions: { parse: [] } }).catch(() => {});
-    }
   },
 };
