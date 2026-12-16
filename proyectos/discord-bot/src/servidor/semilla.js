@@ -10,13 +10,6 @@ const SITE = "https://antonioooj.dev/proyectos";
 
 const PROYECTOS = [
   {
-    name: "Sistema de garajes",
-    category: "fivem",
-    summary: "Garajes y depósito con interfaz NUI propia, compatible con ESX y QBCore y validado en servidor.",
-    stack: "Lua · ox_lib · oxmysql · NUI",
-    link: `${SITE}/fivem-garajes/`,
-  },
-  {
     name: "Sistema de bandas",
     category: "fivem",
     summary: "Tablet de bandas para ESX: miembros, rangos y crews, con interfaz NUI propia.",
