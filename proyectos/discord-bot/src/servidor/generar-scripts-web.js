@@ -18,7 +18,7 @@ const { fivem } = await desde("src/i18n/textos/fivem.ts");
 const { fichas: textosFichas } = await desde("src/i18n/textos/fichas.ts");
 const dict = { ...fivem, ...textosFichas, ...servicios };
 // textos cortos que la web no tiene en sus diccionarios
-const extraEn = { "con mochila": "with backpack", tiendas: "shops", tatuajes: "tattoos", propio: "built in" };
+const extraEn = { "con mochila": "with backpack", tiendas: "shops", tatuajes: "tattoos", propio: "built in", interiores: "interiors" };
 const en = (t) => dict[t]?.en ?? extraEn[t] ?? t;
 
 // Ficha de venta de los disponibles: título, precio y versión (sin importar el .ts, que

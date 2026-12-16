@@ -28,6 +28,10 @@ await guild.channels.fetch();
 // están a la venta y, el último, el más nuevo de la web (el primero de la lista con estado disponible)
 const orden = [...scripts.filter((s) => s.estado !== "disponible").reverse(), ...scripts.filter((s) => s.estado === "disponible").reverse()];
 
+// scripts que han cambiado de id en la web: su post se aprovecha con la ficha nueva
+const RENOMBRADOS = { "pack-chat": "chat" };
+for (const p of Object.values(db.projects)) if (RENOMBRADOS[p?.script?.id]) p.script.id = RENOMBRADOS[p.script.id];
+
 let creados = 0;
 let actualizados = 0;
 for (const s of orden) {
@@ -51,6 +55,7 @@ for (const s of orden) {
       categoriaEn: s.categoriaEn,
       precio: s.precio,
       precioAntes: s.precioAntes,
+      tienda: s.tienda,
     },
   };
 
@@ -65,6 +70,8 @@ for (const s of orden) {
     continue;
   }
 
+  // «Actualizado»: cuando cambia la versión o sale a la venta
+  if (p.version !== datos.version || p.status !== datos.status) p.fichaAt = Date.now();
   Object.assign(p, datos);
   // imagen nueva de la web en la ficha de los dos idiomas (sustituye la que tuviera)
   const img = await imageFile(s.portada, "portada");

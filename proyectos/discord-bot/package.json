@@ -22,6 +22,7 @@
     "rehacer-tareas": "node --env-file=.env src/servidor/rehacer-tareas.js",
     "paneles-extra": "node --env-file=.env src/servidor/paneles-extra.js",
     "scripts-web": "node src/servidor/generar-scripts-web.js",
+    "ficha-ajbot": "node --env-file=.env src/servidor/ficha-ajbot.js",
     "scripts-foro": "node --env-file=.env src/servidor/scripts-foro.js",
     "anuncio-script": "node --env-file=.env src/servidor/anuncio-script.js",
     "refrescar-fichas": "node --env-file=.env src/servidor/refrescar-fichas.js",

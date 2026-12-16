@@ -13,6 +13,7 @@ import { AttachmentBuilder, ChannelType, MessageFlags } from "discord.js";
 import config from "../config.js";
 import { db, save } from "../lib/store.js";
 import { log } from "../lib/logger.js";
+import { botonCompra, precioDe } from "../lib/catalogo.js";
 import { box, btn, etiqueta, gallery, h1, h2, linkBtn, row, v2 } from "../lib/ui.js";
 import { EN, projectCategories, projectStatus, updateTypes } from "../servidor/plan.js";
 
@@ -85,6 +86,7 @@ export function projectCard(p, lang = "es") {
   if (p.script) return scriptCard(p, { en, cat, st, last, rol });
   const buttons = [
     p.link && linkBtn(en ? "View project" : "Ver proyecto", p.link, "🔗"),
+    p.servicio && linkBtn(en ? "Get it for your server" : "Pedirlo para mi servidor", p.servicio, "🤖"),
     btn(`proyecto:historial:${p.threadId}${en ? ":en" : ""}`, en ? "Changelog" : "Historial", { emoji: "📜" }),
   ].filter(Boolean);
 
@@ -94,6 +96,9 @@ export function projectCard(p, lang = "es") {
       etiqueta(`${cat.emoji} ${en ? cat.en : cat.label}`, `${st.icono ?? st.emoji} **${en ? st.en : st.label}**`),
       h1(nombre(p, lang)),
       (en && p.summaryEn) || p.summary,
+      // explicación aparte del resumen (p.detalle / p.detalleEn), ej. cómo trabaja AJ Bot en cada servidor
+      p.detalle && "---",
+      p.detalle && ((en && p.detalleEn) || p.detalle),
       "---",
       [
         `**${en ? "VERSION" : "VERSIÓN"}** · \`${p.version || "—"}\``,
@@ -123,17 +128,19 @@ function scriptCard(p, { en, cat, st, last, rol }) {
   const claves = (en && s.clavesEn?.length ? s.clavesEn : s.claves) ?? [];
   const categoria = `**${en ? "CATEGORY" : "CATEGORÍA"}** · ${(en && s.categoriaEn) || s.categoria}`;
   const frameworks = `**FRAMEWORKS** · ${s.frameworks.join("  ·  ")}`;
-  const precio = s.precio && `${s.precioAntes ? `~~${s.precioAntes} €~~ ` : ""}**${s.precio} €**`;
+  const precio = s.precio && precioDe(s);
   const ficha = enVenta
     ? [
         `**${en ? "VERSION" : "VERSIÓN"}** · \`${p.version || "—"}\``,
         precio && `**${en ? "PRICE" : "PRECIO"}** · ${precio}`,
+        `**${en ? "STORE" : "TIENDA"}** · ${s.tienda ? (en ? "available on Tebex" : "disponible en Tebex") : en ? "coming soon to Tebex" : "próximamente en Tebex"}`,
         frameworks,
         categoria,
-        `**${en ? "UPDATED" : "ACTUALIZADO"}** · ${ts(last?.at ?? p.createdAt)}`,
+        `**${en ? "UPDATED" : "ACTUALIZADO"}** · ${ts(Math.max(last?.at ?? p.createdAt, p.fichaAt ?? 0))}`,
       ]
     : [en ? "🔜 **COMING SOON** · we're still building it" : "🔜 **PRÓXIMAMENTE** · todavía lo estamos desarrollando", frameworks, categoria];
   const buttons = [
+    enVenta && s.tienda && botonCompra(s, en),
     p.link && linkBtn(enVenta ? (en ? "View on the website" : "Ver en la web") : en ? "See progress" : "Ver avance", p.link, enVenta ? "🔗" : "🧪"),
     btn(`proyecto:historial:${p.threadId}${en ? ":en" : ""}`, en ? "Changelog" : "Historial", { emoji: "📜" }),
   ].filter(Boolean);
