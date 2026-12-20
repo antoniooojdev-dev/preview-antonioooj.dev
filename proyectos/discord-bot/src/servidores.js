@@ -232,9 +232,10 @@ export const servidores = {
       {
         clave: "tickets",
         canal: "1582071496627720242", // tickets
-        titulo: "Soporte",
-        banner: false, // sin el logo del servidor
-        tipos: ["comisionado", "staff", "denuncia_suceso", "bug", "otro"],
+        titulo: "Sistema de soporte",
+        banner: false, // sin el banner del servidor
+        logo: "assets/servidores/revolucion/sapd.png", // arriba a la derecha
+        tipos: ["comisionado", "staff", "denuncia_suceso", "otro"],
       },
       {
         clave: "tickets_iaa",
@@ -249,7 +250,7 @@ export const servidores = {
     ticketTypes: {
       comisionado: {
         icono: em("comisionado"),
-        label: "Hablar con el comisionado",
+        label: "Comisionado",
         emoji: "🎖️",
         desc: "Asuntos que debe tratar el comisionado de la SAPD",
         roles: [], // rol del comisionado: cuando exista
@@ -260,7 +261,7 @@ export const servidores = {
       },
       staff: {
         icono: em("soporte"),
-        label: "Hablar con el staff",
+        label: "Staff",
         emoji: "🛡️",
         desc: "Dudas, problemas o gestiones con el staff del servidor",
         roles: [R.staff, R.soporte, R.moderador],

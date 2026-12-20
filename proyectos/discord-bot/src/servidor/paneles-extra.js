@@ -74,8 +74,16 @@ for (const [guildId, s] of Object.entries(servidores)) {
     // banner: false → ese panel sale sin el logo del servidor
     for (const p of paneles) {
       const conLogo = p.banner !== false;
-      const panel = ticketsPanel(guildId, { banner: conLogo ? banner : undefined, tipos: p.tipos, titulo: p.titulo, texto: p.texto });
-      await publicar(guildId, p.clave, p.canal, panel, conLogo ? adjunto : null);
+      // logo: imagen pequeña arriba a la derecha (solo en paneles sin banner: un adjunto por mensaje)
+      const logo = !conLogo && p.logo ? { name: basename(p.logo), data: readFileSync(join(RAIZ, p.logo)) } : null;
+      const panel = ticketsPanel(guildId, {
+        banner: conLogo ? banner : undefined,
+        logo: logo ? `attachment://${logo.name}` : null,
+        tipos: p.tipos,
+        titulo: p.titulo,
+        texto: p.texto,
+      });
+      await publicar(guildId, p.clave, p.canal, panel, conLogo ? adjunto : logo);
     }
   }
 }

@@ -51,7 +51,7 @@ const sufijo = (lang) => (lang === "en" ? ":en" : "");
  * Mensaje del panel con el menú de tipos de ticket.
  * tipos/titulo/texto: para servidores con varios paneles (servidores.js → panelesTickets)
  */
-export function panelMessage(guildId, { banner, lang = "es", tipos = null, titulo = "Soporte", texto = null } = {}) {
+export function panelMessage(guildId, { banner, lang = "es", tipos = null, titulo = "Soporte", texto = null, logo = null } = {}) {
   const todos = tiposDe(guildId);
   const claves = tipos?.filter((k) => todos[k]) ?? Object.keys(todos);
   const ticketTypes = Object.fromEntries(claves.map((k) => [k, enIdioma(todos[k], lang)]));
@@ -79,9 +79,15 @@ export function panelMessage(guildId, { banner, lang = "es", tipos = null, titul
   return v2(
     box([
       banner && gallery(banner),
-      nombre && etiqueta(nombre),
-      h1(titulo),
-      texto ?? "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
+      // logo: imagen pequeña arriba a la derecha (servidores.js → panelesTickets[].logo)
+      ...(() => {
+        const cabecera = [
+          nombre && etiqueta(nombre),
+          h1(titulo),
+          texto ?? "Cada tipo abre un formulario corto y, al enviarlo, un canal __privado__ con el equipo.",
+        ].filter(Boolean);
+        return logo ? [withThumb(logo, ...cabecera)] : cabecera;
+      })(),
       corte,
       Object.values(ticketTypes)
         .map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.icono ?? t.emoji} **${t.label.toLocaleUpperCase("es-ES")}**\n-# ${t.desc}`)
@@ -93,7 +99,8 @@ export function panelMessage(guildId, { banner, lang = "es", tipos = null, titul
     row(
       new StringSelectMenuBuilder()
         .setCustomId("ticket:menu")
-        .setPlaceholder("📩 Abrir un ticket…")
+        // servidores extra: sin emoji de Windows
+        .setPlaceholder(esExtra ? "Abrir un ticket…" : "📩 Abrir un ticket…")
         .addOptions(Object.entries(ticketTypes).map(([value, t]) => ({ value, label: t.label, emoji: parseEmoji(t.icono ?? t.emoji), description: t.desc }))),
     ),
   );
