@@ -170,11 +170,11 @@ const canales = [
     v2(
       box(
         [
-          withThumb(avatar, etiqueta("SAPD · Comunicado", "División", `<t:${Math.floor(Date.now() / 1000)}:f>`), h1("Nuevo horario de la academia"), "-# Desde la **Academia**"),
+          withThumb(avatar, etiqueta("Comunicados SAPD"), h1("Nuevo horario de la academia"), "-# Desde la **Academia**"),
           "===",
           "A partir del lunes, las clases para cadetes serán a las **20:00** en la sala de formación de la comisaría. La asistencia es obligatoria para pasar a Oficial I.",
           "---",
-          `-# Firmado por <@${BOT}>`,
+          `-# *Firmado por <@${BOT}>*  ·  <t:${Math.floor(Date.now() / 1000)}:f>`,
           "-# EJEMPLO",
         ],
         color,

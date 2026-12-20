@@ -14,7 +14,6 @@ import { box, etiqueta, v2 } from "../lib/ui.js";
 const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
 const IAA = "internal"; // id de Asuntos internos en sapd.divisiones
-const TIPOS = { division: "División", iaa: "Asuntos internos", escala: "Escala" };
 
 /** Lista de la casilla «destino» según el tipo */
 function lista(guildId, tipo) {
@@ -80,11 +79,11 @@ export default {
       ...v2(
         box(
           [
-            cabeceraSapd(logo(interaction.guild), etiqueta("SAPD · Comunicado", TIPOS[tipo], discordTime(Date.now(), "f")), titulo, `Desde la **${g.nombre}**`),
+            cabeceraSapd(logo(interaction.guild), etiqueta("Comunicados SAPD"), titulo, `Desde la **${g.nombre}**`),
             "===",
             texto,
             "---",
-            `-# Firmado por <@${interaction.user.id}>`,
+            `-# *Firmado por <@${interaction.user.id}>*  ·  ${discordTime(Date.now(), "f")}`,
           ],
           g.color ?? colorDe(interaction.guildId, "comunicado"),
         ),
