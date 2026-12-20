@@ -9,6 +9,7 @@ import { db, save } from "../lib/store.js";
 import { log } from "../lib/logger.js";
 import * as polls from "./polls.js";
 import * as giveaways from "./giveaways.js";
+import { revisarRecordatorios } from "./citaciones.js";
 
 const TICK_MS = 30_000;
 
@@ -89,6 +90,7 @@ export function startScheduler(client) {
       await runReminders(client);
       await runEndings(client);
       await runScheduled(client);
+      await revisarRecordatorios(client); // citaciones SAPD: avisos 24 h y 30 min antes
     } catch (err) {
       log.error("Error en el planificador:", err);
     }

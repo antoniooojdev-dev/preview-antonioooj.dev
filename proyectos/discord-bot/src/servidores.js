@@ -96,7 +96,6 @@ export const servidores = {
       "permisos", // solo Administrador: roles de cada comando (features/permisos.js)
       // SAPD (features/sapd.js)
       "citación",
-      "citación-iaa",
       "gestionar-rango",
       "registrar-sanción",
       "códigos-radiales",

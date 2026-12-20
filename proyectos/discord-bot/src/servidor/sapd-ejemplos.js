@@ -6,10 +6,11 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REST, Routes } from "discord.js";
+import { REST, Routes, TextDisplayBuilder } from "discord.js";
 import { de } from "../config.js";
 import { servidores } from "../servidores.js";
 import { ansi, cfg, E, fechaLarga, tarjeta } from "../features/sapd.js";
+import { tarjetaCita } from "../features/citaciones.js";
 import { box, etiqueta, h1, h3, v2, withThumb } from "../lib/ui.js";
 import { log } from "../lib/logger.js";
 
@@ -55,6 +56,13 @@ function guia({ titulo, comando, quien, opciones = [], pasa }) {
 
 /** Ejemplo: la tarjeta de verdad, con datos de prueba */
 const ejemplo = (o) => tarjeta({ guild, por: BOT, pie: "EJEMPLO", ...o });
+// citación de ejemplo: el diseño de verdad, sin los botones y con «EJEMPLO» debajo
+const ejemploCita = (o) => {
+  const p = tarjetaCita(guild, { id: "ejemplo", numero: 1, por: BOT, at: Date.now(), asistencia: null, recordatorios: {}, ...o });
+  p.components = [p.components[0]];
+  p.components[0].addTextDisplayComponents(new TextDisplayBuilder().setContent("-# EJEMPLO"));
+  return p;
+};
 
 // en los ejemplos, las menciones son a la cuenta del dueño del servidor (sin avisarle: allowed_mentions vacío)
 const YO = (await rest.get(Routes.guild(G))).owner_id;
@@ -65,30 +73,27 @@ const canales = [
   [K.citaciones, "citacion", [
     guia({
       titulo: "Citaciones",
-      comando: "/citación agente fecha motivo [lugar]",
+      comando: "/citación tipo:Normal agente fecha motivo [lugar]",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["agente", "a quién se cita"], ["fecha", "día y hora, como texto (ej.: 16/12 a las 21:00)"], ["motivo", "por qué se le cita"], ["lugar", "opcional; si no, «Comisaría»"]],
-      pasa: "La citación sale en este canal con su número. Al agente le llega por privado con el botón **Confirmar lectura**; al pulsarlo, aquí se marca como leída.",
+      opciones: [["tipo", "Normal (o Asuntos internos, que sale en su canal)"], ["agente", "a quién se cita"], ["fecha", "día y hora (ej.: 16/12 a las 21:00)"], ["motivo", "por qué se le cita"], ["lugar", "opcional; si no, «Comisaría»"]],
+      pasa: "La citación sale en este canal y le llega al agente por privado, con **Confirmar asistencia** (solo el agente) y **Apuntar recordatorio** (el agente o quien le cita): el bot avisa por privado 24 horas y 30 minutos antes.",
     }),
-    ejemplo({
-      tipo: "Citación", numero: 1, titulo: "Citación",
-      subtitulo: "Presentarse en la fecha y el lugar indicados es obligatorio.",
-      lectura: LEIDO,
-      campos: [["Agente citado", M], ["Citado por", `<@${BOT}>`], ["Fecha y hora", "16/12 a las 21:00"], ["Lugar", "Comisaría de Vespucci, despacho del capitán"], ["Motivo", "Revisión del informe de la persecución del 14/12."]],
+    ejemploCita({
+      iaa: false, agente: YO, cuando: Date.now() + 2 * DIA, color: c.colores.citacion,
+      lugar: "Comisaría de Vespucci, despacho del capitán", motivo: "Revisión del informe de la persecución del 14/12.",
     }),
   ]],
   [K.citacionesIaa, "citacionIaa", [
     guia({
       titulo: "Citaciones de Asuntos internos",
-      comando: "/citación-iaa agente fecha motivo [lugar]",
+      comando: "/citación tipo:Asuntos internos (IAA) agente fecha motivo [lugar]",
       quien: "Solo la división **Asuntos internos**, y los mandos.",
       opciones: [["agente", "agente investigado"], ["fecha", "día y hora"], ["motivo", "qué se investiga"], ["lugar", "opcional"]],
-      pasa: "Igual que una citación, pero de Asuntos internos: tarjeta aquí y aviso por privado con **Confirmar lectura**.",
+      pasa: "Igual que una citación, pero de Asuntos internos: tarjeta aquí y por privado, con **Confirmar asistencia** y **Apuntar recordatorio** (aviso 24 horas y 30 minutos antes).",
     }),
-    ejemplo({
-      tipo: "Citación de Asuntos internos", numero: 1, titulo: "Citación · Asuntos internos",
-      subtitulo: "Presentarse es obligatorio. La conversación es confidencial.",
-      campos: [["Agente citado", M], ["Citado por", `<@${BOT}>`], ["Fecha y hora", "17/12 a las 20:30"], ["Lugar", "Oficina de Asuntos internos"], ["Motivo", "Denuncia #0003 por trato inadecuado a un detenido."]],
+    ejemploCita({
+      iaa: true, agente: YO, cuando: Date.now() + 3 * DIA, color: c.colores.citacionIaa,
+      lugar: "Oficina de Asuntos internos", motivo: "Denuncia #0003 por trato inadecuado a un detenido.",
     }),
   ]],
   [K.rangos, "rangos", [

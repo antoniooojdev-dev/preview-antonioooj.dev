@@ -75,6 +75,11 @@ export default {
         const [, , guildId, clave] = interaction.customId.split(":");
         return sapd.onButton(interaction, "leido", guildId, clave).catch((err) => log.error("sapd:leido:", err));
       }
+      // botones de las citaciones SAPD (también llegan por privado): sapd:cita:<accion>:<guildId>:<id>
+      if (interaction.isButton() && interaction.customId.startsWith("sapd:cita:")) {
+        const [, , accion, guildId, id] = interaction.customId.split(":");
+        return sapd.onButton(interaction, "cita", accion, guildId, id).catch((err) => log.error("sapd:cita:", err));
+      }
       if (interaction.isRepliable()) await replyError(interaction, "Este bot solo funciona dentro de un servidor.");
       return;
     }

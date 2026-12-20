@@ -1,6 +1,7 @@
 // /comunicado tipo titulo texto [menciones] [color] · comunicado oficial en nombre de la división o la
 // escala del que lo envía, o de Asuntos internos (IAA), todo con las casillas del comando (sin formulario).
-//  · División: la de la casilla «division» (sin ser miembro) o, si se deja vacía, la del autor (su rol).
+//  · División: la de la casilla «division» (sin ser miembro) o, si se deja vacía, la del autor (su rol);
+//    si no tiene ninguna, sale en nombre de la SAPD en general.
 //    Escala: la de su rango (desde Teniente I, permisos.comunicadoEscala).
 //    IAA: miembros de Asuntos internos o permisos.comunicadoDivision.
 //  · /permisos puede dar cada tipo a roles concretos (claves comunicado.division|iaa|escala): eso manda
@@ -22,6 +23,7 @@ import { box, btn, etiqueta, row, v2 } from "../lib/ui.js";
 import { comprobar } from "../features/permisos.js";
 
 const IAA = "internal"; // id de Asuntos internos en sapd.divisiones
+const SAPD = { id: "sapd", nombre: "San Andreas Police Department" }; // sin división: la SAPD en general
 
 const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
@@ -36,7 +38,8 @@ function grupoDelAutor(member, tipo, elegida) {
   }
   // división: la primera que tenga (Asuntos internos, solo si no tiene otra)
   const suyas = (c?.divisiones ?? []).filter((d) => enDivision(member, d));
-  return suyas.find((d) => d.id !== IAA) ?? suyas[0] ?? null;
+  // sin división: en nombre de la SAPD en general (color de los comunicados)
+  return suyas.find((d) => d.id !== IAA) ?? suyas[0] ?? SAPD;
 }
 
 /** «hola \n adiós» → «hola» / «adiós» en dos líneas */
@@ -145,7 +148,9 @@ export default {
     const porRoles = comprobar(interaction.member, `comunicado.${tipo}`);
     const permitido =
       porRoles ??
-      (tipo === "escala"
+      (g === SAPD
+        ? true
+        : tipo === "escala"
         ? puede(interaction.member, "comunicadoEscala")
         : tipo === "iaa"
           ? enDivision(interaction.member, g) || puede(interaction.member, "comunicadoDivision")

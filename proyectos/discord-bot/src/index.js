@@ -39,8 +39,8 @@ log.info(`${client.commands.size} comandos cargados`);
 const GUILD = loadServidor().guildId;
 const atiende = (eventName, arg) => {
   const id = arg?.guildId ?? arg?.guild?.id;
-  // por privado solo el botón «Confirmar lectura» de los avisos SAPD
-  if (!id) return eventName === "interactionCreate" && !!arg?.customId?.startsWith?.("sapd:leido:");
+  // por privado solo los botones de los avisos SAPD («Confirmar lectura») y de las citaciones
+  if (!id) return eventName === "interactionCreate" && /^sapd:(leido|cita):/.test(arg?.customId ?? "");
   if (!GUILD || id === GUILD) return true;
   return eventName === "interactionCreate" && !!extra(id);
 };

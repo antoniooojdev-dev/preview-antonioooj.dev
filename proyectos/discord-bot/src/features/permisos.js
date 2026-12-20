@@ -1,5 +1,5 @@
 // /permisos: en cada servidor, qué roles pueden usar cada comando del bot (y cada tipo de /comunicado).
-// Guardado en db.permisos[guildId][clave] = [roleId…]. Clave = nombre del comando o «comunicado.<tipo>».
+// Guardado en db.permisos[guildId][clave] = [roleId…]. Clave = nombre del comando o «<comando>.<tipo>» (SUBTIPOS).
 // Si una clave tiene roles, MANDA: solo esos roles (o quien tenga Administrador) pueden usarla, aunque
 // las reglas del bot (rangos de sapd.permisos) digan otra cosa. Sin roles = reglas de siempre.
 // Solo lo gestionan los que tienen el permiso de Administrador.
@@ -9,7 +9,11 @@ import { db, save } from "../lib/store.js";
 import { extra } from "../servidores.js";
 import { box, btn, etiqueta, h1, row, v2 } from "../lib/ui.js";
 
-const TIPOS_COMUNICADO = { division: "División", iaa: "Asuntos internos (IAA)", escala: "Escala" };
+// comandos con tipos que se pueden dar a roles por separado (clave «<comando>.<tipo>»)
+const SUBTIPOS = {
+  comunicado: { division: "División", iaa: "Asuntos internos (IAA)", escala: "Escala" },
+  "citación": { normal: "Normal", iaa: "Asuntos internos (IAA)" },
+};
 
 /** Roles guardados de una clave (null si no tiene) */
 const rolesDe = (guildId, clave) => {
@@ -32,7 +36,7 @@ function claves(guildId) {
   const lista = [];
   for (const c of cmds) {
     lista.push({ clave: c, nombre: `/${c}` });
-    if (c === "comunicado") for (const [t, n] of Object.entries(TIPOS_COMUNICADO)) lista.push({ clave: `comunicado.${t}`, nombre: `/comunicado · ${n}` });
+    for (const [t, n] of Object.entries(SUBTIPOS[c] ?? {})) lista.push({ clave: `${c}.${t}`, nombre: `/${c} · ${n}` });
   }
   return lista;
 }
