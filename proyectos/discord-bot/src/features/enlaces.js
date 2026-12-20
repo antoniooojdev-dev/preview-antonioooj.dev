@@ -10,11 +10,12 @@ import { box, linkBtn, row, v2Ephemeral } from "../lib/ui.js";
  * @param {"es"|"en"} lang
  * @param {string} placeholder
  * @param {{label:string,url:string,emoji?:string,desc?:string}[]} enlaces  emoji = emoji del servidor (<:nombre:id>)
+ * @param {{ estilo?: "creditos" }} [opciones]  creditos: respuesta en mayúsculas, sin «Pulsa el botón…» y botón «Acceder»
  */
-export const menuEnlaces = (lang, placeholder, enlaces) =>
+export const menuEnlaces = (lang, placeholder, enlaces, { estilo } = {}) =>
   row(
     new StringSelectMenuBuilder()
-      .setCustomId(`enlace:${lang}`)
+      .setCustomId(`enlace:${lang}${estilo ? `:${estilo}` : ""}`)
       .setPlaceholder(placeholder)
       .addOptions(
         enlaces.map((e) => ({
@@ -26,12 +27,23 @@ export const menuEnlaces = (lang, placeholder, enlaces) =>
       ),
   );
 
-export async function onSelect(interaction, lang) {
+export async function onSelect(interaction, lang, estilo) {
   const url = interaction.values[0];
   if (!/^https:\/\//.test(url)) return;
   const en = lang === "en";
   const op = interaction.component.options.find((o) => o.value === url);
   const emoji = op?.emoji?.id ? `<${op.emoji.animated ? "a" : ""}:${op.emoji.name}:${op.emoji.id}>` : "";
+  const btnEmoji = op?.emoji?.id ? { id: op.emoji.id, name: op.emoji.name } : undefined;
+  if (estilo === "creditos") {
+    return interaction.reply(
+      v2Ephemeral(
+        box([
+          `${emoji} **${(op?.label ?? "Enlace").toLocaleUpperCase("es-ES")}**`,
+          row(linkBtn("Acceder", url, btnEmoji)),
+        ]),
+      ),
+    );
+  }
   await interaction.reply(
     v2Ephemeral(
       box([

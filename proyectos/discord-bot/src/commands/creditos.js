@@ -41,7 +41,7 @@ export default {
         menuEnlaces("es", "Más información…", [
           { label: "Discord de la comunidad", url: DISCORD_INVITE, emoji: emojis.partnership, desc: "Información, novedades y soporte" },
           { label: "Web de AntonioooJ", url: SITE, emoji: emojis.paginasWeb, desc: web },
-        ]),
+        ], { estilo: "creditos" }),
       ),
     );
   },
