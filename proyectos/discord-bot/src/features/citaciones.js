@@ -96,7 +96,7 @@ export function tarjetaCita(guild, c) {
         style: ButtonStyle.Success,
         disabled: !!c.asistencia,
       }),
-      btn(`sapd:cita:recordar:${guild.id}:${c.id}`, "Apuntar recordatorio", { emoji: e("recordatorio", "⏰"), style: ButtonStyle.Secondary }),
+      btn(`sapd:cita:recordar:${guild.id}:${c.id}`, "Apuntar recordatorio", { emoji: e("abierto", "⏰"), style: ButtonStyle.Secondary }),
     ),
   );
 }
