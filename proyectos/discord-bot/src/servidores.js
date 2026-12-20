@@ -93,6 +93,7 @@ export const servidores = {
     // /resolucion solo funciona dentro de un ticket y para el equipo o los encargados de ese tipo
     comandos: [
       "creditos",
+      "permisos", // solo Administrador: roles de cada comando (features/permisos.js)
       // SAPD (features/sapd.js)
       "citación",
       "citación-iaa",

@@ -128,7 +128,8 @@ export async function sinPermiso(interaction, clave) {
     await interaction.reply({ embeds: [falla(interaction.guildId, "Este servidor no tiene configurado el sistema SAPD.")], flags: MessageFlags.Ephemeral });
     return true;
   }
-  if (puede(interaction.member, clave)) return false;
+  // roles fijados en /permisos para ese comando: ya comprobados en interactionCreate
+  if (interaction.permitidoPorRoles || puede(interaction.member, clave)) return false;
   const regla = reglaTexto(interaction.guildId, clave);
   await interaction.reply({
     embeds: [falla(interaction.guildId, regla ? `Este comando es solo para ${regla}.` : "Este comando es solo para los mandos.")],

@@ -11,6 +11,7 @@ import * as tareas from "../features/tareas.js";
 import * as clientes from "../features/clientes.js";
 import * as enlaces from "../features/enlaces.js";
 import * as sapd from "../features/sapd.js";
+import * as permisos from "../features/permisos.js";
 import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { onModal as publicarModal } from "../commands/publicar.js";
@@ -21,7 +22,7 @@ import { extra, tieneComando, tieneModulo } from "../servidores.js";
 // En un servidor extra (src/servidores.js) cada función necesita su módulo activado
 const MODULO = { verify: "verificacion", ticket: "tickets", sapd: "sapd" };
 // botones de funciones que van con un comando: funcionan si ese servidor tiene el comando
-const DE_COMANDO = { poll: "encuesta", giveaway: "sorteo" };
+const DE_COMANDO = { poll: "encuesta", giveaway: "sorteo", permisos: "permisos" };
 
 // customId de botones, menús y formularios: "<función>:<acción>:<argumento>"
 const handlers = {
@@ -35,6 +36,7 @@ const handlers = {
     tarea: tareas.onButton,
     bot: clientes.onButton,
     sapd: sapd.onButton,
+    permisos: permisos.onButton,
   },
   select: {
     ticket: tickets.onSelect,
@@ -42,6 +44,7 @@ const handlers = {
     idioma: idioma.onSelect,
     bot: clientes.onSelect,
     enlace: enlaces.onSelect,
+    permisos: permisos.onSelect,
   },
   modal: {
     ticket: tickets.onModal,
@@ -98,6 +101,15 @@ export default {
       const command = interaction.client.commands.get(interaction.commandName);
       // comandos que no son de este bot (los atiende el bot de la web, que usa la misma app)
       if (!command) return;
+      // /permisos: si ese comando tiene roles fijados, solo ellos (o Administrador) y mandan sobre sus reglas
+      const porRoles = permisos.comprobar(interaction.member, interaction.commandName);
+      if (porRoles === false) {
+        return interaction.reply({
+          embeds: [fail("No tienes ninguno de los roles que pueden usar este comando.")],
+          flags: MessageFlags.Ephemeral,
+        });
+      }
+      interaction.permitidoPorRoles = porRoles === true;
       try {
         await command.execute(interaction);
       } catch (err) {
@@ -107,7 +119,7 @@ export default {
       return;
     }
 
-    const kind = interaction.isButton() ? "button" : interaction.isStringSelectMenu() ? "select" : interaction.isModalSubmit() ? "modal" : null;
+    const kind = interaction.isButton() ? "button" : interaction.isStringSelectMenu() || interaction.isRoleSelectMenu() ? "select" : interaction.isModalSubmit() ? "modal" : null;
     if (!kind) return;
 
     const [feature, action, ...args] = interaction.customId.split(":");

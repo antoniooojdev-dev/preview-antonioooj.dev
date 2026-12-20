@@ -1,7 +1,10 @@
 // /comunicado tipo titulo texto [menciones] [color] · comunicado oficial en nombre de la división o la
 // escala del que lo envía, o de Asuntos internos (IAA), todo con las casillas del comando (sin formulario).
-//  · División: la del autor (su rol de división). Escala: la de su rango (desde Teniente I, permisos.comunicadoEscala).
+//  · División: la de la casilla «division» (sin ser miembro) o, si se deja vacía, la del autor (su rol).
+//    Escala: la de su rango (desde Teniente I, permisos.comunicadoEscala).
 //    IAA: miembros de Asuntos internos o permisos.comunicadoDivision.
+//  · /permisos puede dar cada tipo a roles concretos (claves comunicado.division|iaa|escala): eso manda
+//    sobre las reglas de aquí.
 //  · texto: «\n» = salto de línea (se quitan los espacios de alrededor).
 //  · menciones: roles o personas (@…) a los que avisa, en un mensaje aparte debajo.
 //  · color: hex de la barra (#fad97f); si no, el de su escala o división.
@@ -10,20 +13,22 @@
 
 import { ButtonStyle, MessageFlags, SlashCommandBuilder } from "discord.js";
 import {
-  E, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, escalaDeRango, falla, hecho, logo, puede, rangoDe, registrarBoton, siguiente, sinPermiso,
+  E, autocompletar, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, escalaDeRango, falla, hecho, logo, puede, rangoDe, registrarBoton, siguiente, sinPermiso,
 } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
 import { log } from "../lib/logger.js";
 import { save } from "../lib/store.js";
 import { box, btn, etiqueta, row, v2 } from "../lib/ui.js";
+import { comprobar } from "../features/permisos.js";
 
 const IAA = "internal"; // id de Asuntos internos en sapd.divisiones
 
 const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
-/** División o escala del autor según el tipo; null si no tiene */
-function grupoDelAutor(member, tipo) {
+/** División o escala del comunicado según el tipo (la elegida o la del autor); null si no hay */
+function grupoDelAutor(member, tipo, elegida) {
   const c = cfg(member.guild.id);
+  if (tipo === "division" && elegida) return c?.divisiones?.find((d) => d.id === elegida) ?? null;
   if (tipo === "iaa") return c?.divisiones?.find((d) => d.id === IAA) ?? null;
   if (tipo === "escala") {
     const i = rangoDe(member);
@@ -106,17 +111,23 @@ export default {
         .setName("tipo")
         .setDescription("En nombre de quién se publica")
         .setRequired(true)
-        .addChoices({ name: "Mi división", value: "division" }, { name: "Asuntos internos (IAA)", value: "iaa" }, { name: "Mi escala", value: "escala" }),
+        .addChoices({ name: "División", value: "division" }, { name: "Asuntos internos (IAA)", value: "iaa" }, { name: "Mi escala", value: "escala" }),
     )
     .addStringOption((o) => o.setName("titulo").setDescription("Título del comunicado").setRequired(true).setMaxLength(100))
     .addStringOption((o) => o.setName("texto").setDescription("Texto (escribe \\n para saltar de línea)").setRequired(true).setMaxLength(4000))
+    .addStringOption((o) => o.setName("division").setDescription("Solo con tipo División: en nombre de cuál (vacío = la tuya)").setAutocomplete(true))
     .addStringOption((o) => o.setName("menciones").setDescription("Roles o personas a mencionar (@rol @persona…)").setMaxLength(1000))
     .addStringOption((o) => o.setName("color").setDescription("Color de la barra en hex, p. ej. #fad97f").setMaxLength(7)),
+
+  async autocomplete(interaction) {
+    return autocompletar(interaction, cfg(interaction.guildId)?.divisiones ?? []);
+  },
 
   async execute(interaction) {
     if (await sinPermiso(interaction, "comunicado")) return;
     const tipo = interaction.options.getString("tipo", true);
-    const g = grupoDelAutor(interaction.member, tipo);
+    const elegida = tipo === "division" ? interaction.options.getString("division") : null;
+    const g = grupoDelAutor(interaction.member, tipo, elegida);
     if (!g) {
       return no(
         interaction,
@@ -124,15 +135,27 @@ export default {
           ? "No tienes ningún rango de la SAPD, así que no hay escala desde la que publicar."
           : tipo === "iaa"
             ? "No está configurada la división de Asuntos internos."
-            : "No tienes rol de ninguna división.",
+            : elegida
+              ? "Elige una división de la lista."
+              : "No tienes rol de ninguna división: elige en nombre de cuál en la casilla **division**.",
       );
     }
+    // /permisos (roles de ese tipo) manda; si no está configurado: escala desde Teniente I, IAA sus miembros
+    // o mandos, división cualquiera que pueda usar /comunicado
+    const porRoles = comprobar(interaction.member, `comunicado.${tipo}`);
     const permitido =
-      tipo === "escala" ? puede(interaction.member, "comunicadoEscala") : enDivision(interaction.member, g) || puede(interaction.member, "comunicadoDivision");
+      porRoles ??
+      (tipo === "escala"
+        ? puede(interaction.member, "comunicadoEscala")
+        : tipo === "iaa"
+          ? enDivision(interaction.member, g) || puede(interaction.member, "comunicadoDivision")
+          : true);
     if (!permitido) {
       return no(
         interaction,
-        tipo === "escala"
+        porRoles === false
+          ? "No tienes ninguno de los roles que pueden publicar este tipo de comunicado."
+          : tipo === "escala"
           ? "Los comunicados de una escala son para **Teniente I** o superior."
           : `Solo los miembros de **${g.nombre}** (o los mandos) publican en su nombre.`,
       );
