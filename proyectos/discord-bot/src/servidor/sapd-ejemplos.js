@@ -116,7 +116,7 @@ const canales = [
       titulo: "Sanciones",
       comando: "/registrar-sanción agente tipo motivo [dias]",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["tipo", "Amonestación verbal, Amonestación escrita, Suspensión de empleo, Degradación o Expulsión del cuerpo"], ["motivo", "qué ha pasado"], ["dias", "opcional: cuántos días dura; sale la fecha en que termina"]],
+      opciones: [["tipo", "Amonestación verbal, Amonestación escrita, Suspensión de empleo, Degrado o Expulsión del cuerpo"], ["motivo", "qué ha pasado"], ["dias", "opcional: cuántos días dura; sale la fecha en que termina"]],
       pasa: "Sale aquí con su número y, si dura unos días, la fecha límite. Al agente le llega por privado con **Confirmar lectura**.",
     }),
     ejemplo({
@@ -127,14 +127,14 @@ const canales = [
   [K.multas, "multa", [
     guia({
       titulo: "Multas retiradas",
-      comando: "/retirar-multa ciudadano motivo [importe] [referencia] [usuario]",
+      comando: "/retirar-multa ciudadano id nombre-multa fecha-multa referencia motivo [importe]",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["ciudadano", "nombre en el rol"], ["motivo", "por qué se anula"], ["importe", "opcional, en $"], ["referencia", "opcional: número o concepto"], ["usuario", "opcional: su Discord; le llega por privado con **Confirmar lectura**"]],
+      opciones: [["ciudadano", "nombre en el rol"], ["id", "ID del ciudadano"], ["nombre-multa", "nombre de la multa"], ["fecha-multa", "cuándo se puso, como texto"], ["referencia", "número de la multa"], ["motivo", "por qué se anula"], ["importe", "opcional, en $"]],
       pasa: "Queda constancia aquí de que esa multa está anulada.",
     }),
     ejemplo({
       tipo: "Multa retirada", numero: 1, titulo: "Multa retirada", subtitulo: "La multa queda anulada y no tiene que pagarse.",
-      campos: [["Ciudadano", "Carlos Méndez"], ["Retirada por", `<@${BOT}>`], ["Multa", "Exceso de velocidad en Vinewood Blvd"], ["Importe", "$1.500"], ["Motivo", "El radar estaba mal calibrado ese día."]],
+      campos: [["Ciudadano", "Carlos Méndez"], ["ID", "48213"], ["Multa", "Exceso de velocidad en Vinewood Blvd"], ["Fecha de la multa", "18/12 por la noche"], ["Referencia", "M-0457"], ["Importe", "$1.500"], ["Motivo", "El radar estaba mal calibrado ese día."], ["Retirada por", `<@${BOT}>`]],
     }),
   ]],
   [K.ausencias, "ausencia", [
@@ -154,9 +154,9 @@ const canales = [
   [K.codigos9, "codigo9", [
     guia({
       titulo: "Códigos 9",
-      comando: "/códigos-9 registrar | lista | modificar | retirar",
+      comando: "/códigos-9 accion [codigo] [implicado] [citizenid] [motivo] [detalles]",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["registrar", "casillas: implicado, citizenid, motivo y detalles (opcional); luego te sale la lista"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y rellena solo las casillas que cambien"], ["retirar", "elige el número y di por qué"]],
+      opciones: [["accion: Registrar", "rellena implicado, citizenid, motivo y detalles (opcional); luego te sale la lista"], ["accion: Lista", "los códigos 9 activos (solo lo ves tú)"], ["accion: Modificar", "elige el número en codigo y rellena solo las casillas que cambien"], ["accion: Retirar", "elige el número en codigo y escribe el motivo"]],
       pasa: "Cada código 9 tiene aquí su tarjeta (en verde), que se actualiza sola al modificarlo; al retirarlo pasa a rojo. La lista sale en amarillo.",
     }),
     ejemplo({

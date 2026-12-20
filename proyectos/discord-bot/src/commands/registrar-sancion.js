@@ -9,7 +9,7 @@ const TIPOS = {
   verbal: "Amonestación verbal",
   escrita: "Amonestación escrita",
   suspension: "Suspensión de empleo",
-  degradacion: "Degradación",
+  degradacion: "Degrado",
   expulsion: "Expulsión del cuerpo",
 };
 
