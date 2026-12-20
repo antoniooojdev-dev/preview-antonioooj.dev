@@ -1,4 +1,4 @@
-// /códigos-9 accion … · registro de códigos 9 en un solo comando; la casilla «accion» decide:
+// /códigos-9 · registro de códigos 9, todo con las casillas del comando (sin formularios):
 //   registrar  implicado citizenid motivo [detalles] → tarjeta «Nuevo código 9 registrado» en el canal
 //              y, solo para quien lo registra, la lista de los activos
 //   lista      los activos (solo lo ve quien lo pide)
@@ -73,29 +73,40 @@ function lista(interaction, nuevo = null) {
   );
 }
 
+const codigoOpcion = (o) => o.setName("codigo").setDescription("Número del código 9").setRequired(true).setAutocomplete(true);
+
 export default {
   soloExtra: true,
-  // un solo comando: la casilla «accion» decide qué hace y qué casillas hacen falta
   data: new SlashCommandBuilder()
     .setName("códigos-9")
-    .setDescription("Registro de códigos 9 (registrar, lista, modificar o retirar)")
-    .addStringOption((o) =>
-      o
-        .setName("accion")
-        .setDescription("Qué hacer")
-        .setRequired(true)
-        .addChoices(
-          { name: "Registrar (implicado, citizenid y motivo)", value: "registrar" },
-          { name: "Lista de activos", value: "lista" },
-          { name: "Modificar (código + lo que cambie)", value: "modificar" },
-          { name: "Retirar (código y motivo)", value: "retirar" },
-        ),
+    .setDescription("Registro de códigos 9")
+    .addSubcommand((s) =>
+      s
+        .setName("registrar")
+        .setDescription("Registrar un nuevo código 9")
+        .addStringOption((o) => o.setName("implicado").setDescription("Nombre del implicado (en el rol)").setRequired(true).setMaxLength(100))
+        .addStringOption((o) => o.setName("citizenid").setDescription("CitizenID del implicado").setRequired(true).setMaxLength(50))
+        .addStringOption((o) => o.setName("motivo").setDescription("Motivo del código 9").setRequired(true).setMaxLength(1000))
+        .addStringOption((o) => o.setName("detalles").setDescription("Vehículo, zona, pruebas…").setMaxLength(1000)),
     )
-    .addIntegerOption((o) => o.setName("codigo").setDescription("Modificar / retirar: número del código 9").setAutocomplete(true))
-    .addStringOption((o) => o.setName("implicado").setDescription("Registrar / modificar: nombre del implicado (en el rol)").setMaxLength(100))
-    .addStringOption((o) => o.setName("citizenid").setDescription("Registrar / modificar: CitizenID del implicado").setMaxLength(50))
-    .addStringOption((o) => o.setName("motivo").setDescription("Motivo del código 9 (o de la retirada)").setMaxLength(1000))
-    .addStringOption((o) => o.setName("detalles").setDescription("Registrar / modificar: vehículo, zona, pruebas…").setMaxLength(1000)),
+    .addSubcommand((s) => s.setName("lista").setDescription("Lista de códigos 9 activos"))
+    .addSubcommand((s) =>
+      s
+        .setName("modificar")
+        .setDescription("Modificar un código 9 (rellena solo lo que cambie)")
+        .addIntegerOption(codigoOpcion)
+        .addStringOption((o) => o.setName("implicado").setDescription("Nuevo nombre del implicado").setMaxLength(100))
+        .addStringOption((o) => o.setName("citizenid").setDescription("Nuevo CitizenID").setMaxLength(50))
+        .addStringOption((o) => o.setName("motivo").setDescription("Nuevo motivo").setMaxLength(1000))
+        .addStringOption((o) => o.setName("detalles").setDescription("Nuevos detalles").setMaxLength(1000)),
+    )
+    .addSubcommand((s) =>
+      s
+        .setName("retirar")
+        .setDescription("Retirar un código 9")
+        .addIntegerOption(codigoOpcion)
+        .addStringOption((o) => o.setName("motivo").setDescription("Por qué se retira").setRequired(true).setMaxLength(500)),
+    ),
 
   async autocomplete(interaction) {
     const q = String(interaction.options.getFocused() ?? "").toLowerCase();
@@ -109,14 +120,12 @@ export default {
 
   async execute(interaction) {
     if (await sinPermiso(interaction, "codigo9")) return;
-    const sub = interaction.options.getString("accion", true);
+    const sub = interaction.options.getSubcommand();
     const op = (n) => interaction.options.getString(n)?.trim() || null;
 
     if (sub === "lista") return interaction.reply(lista(interaction));
 
     if (sub === "registrar") {
-      const faltan = ["implicado", "citizenid", "motivo"].filter((k) => !op(k));
-      if (faltan.length) return no(interaction, `Para registrar hace falta rellenar: **${faltan.join("**, **")}**.`);
       const numero = siguiente(interaction.guildId, "codigo9");
       const c = { numero, implicado: op("implicado"), citizenid: op("citizenid"), motivo: op("motivo"), detalles: op("detalles"), por: interaction.user.id, at: Date.now() };
       const msg = await publicar(interaction, "codigos9", tarjetaCodigo(interaction.guild, c));
@@ -127,8 +136,7 @@ export default {
       return interaction.reply(lista(interaction, numero));
     }
 
-    const numero = interaction.options.getInteger("codigo");
-    if (numero === null) return no(interaction, "Elige el código 9 en la casilla **codigo**.");
+    const numero = interaction.options.getInteger("codigo", true);
     const c = datos(interaction.guildId).codigos9[numero];
     if (!c) return no(interaction, `No existe el código 9 **#${pad(numero)}**.`);
     if (c.retirado) return no(interaction, `El código 9 **#${pad(numero)}** ya está retirado.`);
@@ -143,8 +151,7 @@ export default {
     }
 
     // retirar
-    if (!op("motivo")) return no(interaction, "Para retirarlo, escribe el motivo en la casilla **motivo**.");
-    c.retirado = { por: interaction.user.id, at: Date.now(), motivo: op("motivo") };
+    c.retirado = { por: interaction.user.id, at: Date.now(), motivo: interaction.options.getString("motivo", true) };
     save();
     await redibujar(interaction.guild, c);
     return interaction.reply({ embeds: [bien(interaction.guildId, `Código 9 **#${pad(numero)}** retirado.`)], flags: MessageFlags.Ephemeral });

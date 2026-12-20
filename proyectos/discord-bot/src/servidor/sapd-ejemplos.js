@@ -154,9 +154,9 @@ const canales = [
   [K.codigos9, "codigo9", [
     guia({
       titulo: "Códigos 9",
-      comando: "/códigos-9 accion [codigo] [implicado] [citizenid] [motivo] [detalles]",
+      comando: "/códigos-9 registrar | lista | modificar | retirar",
       quien: "Desde **Sargento I**, y los mandos.",
-      opciones: [["accion: Registrar", "rellena implicado, citizenid, motivo y detalles (opcional); luego te sale la lista"], ["accion: Lista", "los códigos 9 activos (solo lo ves tú)"], ["accion: Modificar", "elige el número en codigo y rellena solo las casillas que cambien"], ["accion: Retirar", "elige el número en codigo y escribe el motivo"]],
+      opciones: [["registrar", "casillas: implicado, citizenid, motivo y detalles (opcional); luego te sale la lista"], ["lista", "los códigos 9 activos (solo lo ves tú)"], ["modificar", "elige el número y rellena solo las casillas que cambien"], ["retirar", "elige el número y di por qué"]],
       pasa: "Cada código 9 tiene aquí su tarjeta (en verde), que se actualiza sola al modificarlo; al retirarlo pasa a rojo. La lista sale en amarillo.",
     }),
     ejemplo({
