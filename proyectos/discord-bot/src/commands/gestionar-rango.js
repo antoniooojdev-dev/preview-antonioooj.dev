@@ -8,6 +8,12 @@ import { save } from "../lib/store.js";
 
 const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
+// texto fijo del campo «Motivo» (ya no se escribe en el comando)
+const MOTIVO = {
+  ascenso: "Ascenso concedido por el mando en reconocimiento a su trabajo y compromiso con la SAPD.",
+  descenso: "Descenso aplicado por decisión del mando de la SAPD.",
+};
+
 export default {
   soloExtra: true,
   data: new SlashCommandBuilder()
@@ -20,14 +26,12 @@ export default {
         .setRequired(true)
         .addChoices({ name: "Ascender", value: "ascender" }, { name: "Descender", value: "descender" }),
     )
-    .addUserOption((o) => o.setName("agente").setDescription("Agente").setRequired(true))
-    .addStringOption((o) => o.setName("motivo").setDescription("Motivo (sale en el registro)").setMaxLength(500)),
+    .addUserOption((o) => o.setName("agente").setDescription("Agente").setRequired(true)),
 
   async execute(interaction) {
     if (await sinPermiso(interaction, "rango")) return;
     const accion = interaction.options.getString("accion", true);
     const agente = interaction.options.getMember("agente");
-    const motivo = interaction.options.getString("motivo") ?? "Sin motivo indicado";
     if (!agente) return no(interaction, "Ese usuario no está en el servidor.");
     if (agente.id === interaction.user.id && !esMando(interaction.member)) return no(interaction, "No puedes cambiar tu propio rango.");
 
@@ -67,7 +71,9 @@ export default {
 
     const sube = accion === "ascender";
     const numero = siguiente(guild.id, "rango");
+    const motivo = sube ? MOTIVO.ascenso : MOTIVO.descenso;
     const card = {
+      cabecera: "Comunicados SAPD",
       tipo: sube ? "Ascenso" : "Descenso",
       numero,
       titulo: sube ? "Ascenso" : "Descenso",

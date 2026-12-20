@@ -99,15 +99,15 @@ const canales = [
   [K.rangos, "rangos", [
     guia({
       titulo: "Gestión de rangos",
-      comando: "/gestionar-rango accion agente [motivo]",
+      comando: "/gestionar-rango accion agente",
       quien: "Desde **Teniente I**, y los mandos. Solo a agentes de rango inferior al tuyo y nunca hasta tu rango.",
-      opciones: [["accion", `${E(G, "ascender", "⬆️")} Ascender o ${E(G, "descender", "⬇️")} Descender (un rango)`], ["agente", "a quién"], ["motivo", "opcional; sale en el registro"]],
+      opciones: [["accion", `${E(G, "ascender", "⬆️")} Ascender o ${E(G, "descender", "⬇️")} Descender (un rango)`], ["agente", "a quién"]],
       pasa: `El bot le quita el rol del rango actual y le pone el siguiente o el anterior; si cambia de escala, también el rol de la escala. Le llega por privado con **Confirmar lectura**. Orden: ${c.rangos.join(" › ")}.`,
     }),
     ejemplo({
-      tipo: "Ascenso", titulo: "Ascenso",
+      cabecera: "Comunicados SAPD", tipo: "Ascenso", titulo: "Ascenso",
       lectura: LEIDO,
-      campos: [["Agente", M], ["Ascendido por", `<@${BOT}>`], ["Rango", ansi(["Oficial III+", "gris"], ["  ▲  ", "verde", true], ["Sargento I", "verde", true])], ["Motivo", "Buen desempeño en patrulla y en la formación de cadetes."]],
+      campos: [["Agente", M], ["Ascendido por", `<@${BOT}>`], ["Rango", ansi(["Oficial III+", "gris"], ["  ▲  ", "verde", true], ["Sargento I", "verde", true])], ["Motivo", "Ascenso concedido por el mando en reconocimiento a su trabajo y compromiso con la SAPD."]],
       subtitulo: "Pasa a la Escala de Supervisión",
     }),
   ]],

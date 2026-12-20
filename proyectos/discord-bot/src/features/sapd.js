@@ -159,7 +159,7 @@ export const campo = (i, titulo, valor) => `**\`${String(i).padStart(2, "0")}\` 
  * Tarjeta del registro: cabecera con logo, campos numerados y pie con autor y fecha.
  * @param {{ guild, tipo, numero?, titulo, subtitulo?, campos: [titulo, valor][], por, at?, pie?, color? }} o
  */
-export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, at = Date.now(), pie, color, lectura }) {
+export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, at = Date.now(), pie, color, lectura, cabecera }) {
   const g = de(guild.id);
   const url = logo(guild);
   // cabecera siempre de 3 líneas (etiqueta con la fecha, título y subtítulo) para que el hueco
@@ -168,7 +168,8 @@ export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, at = D
   return v2(
     box(
       [
-        cabeceraSapd(url, etiqueta("SAPD", numero ? `${tipo} **#${pad(numero)}**` : tipo, discordTime(at, "f")), titulo, subtitulo),
+        // cabecera: texto fijo en lugar de «SAPD · Tipo #N · fecha» (p. ej. «Comunicados SAPD» en los rangos)
+        cabeceraSapd(url, cabecera ? etiqueta(cabecera) : etiqueta("SAPD", numero ? `${tipo} **#${pad(numero)}**` : tipo, discordTime(at, "f")), titulo, subtitulo),
         "===",
         campos.filter(Boolean).map(([t, v], i) => campo(i + 1, t, v)).join("\n\n"),
         pieLineas.length && "---",
