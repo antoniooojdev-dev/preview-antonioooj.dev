@@ -1,7 +1,9 @@
-// /comunicados escala|division · comunicado oficial en nombre de una escala o de una división, todo
-// con las casillas del comando (sin formulario): cuál (autocompletar), título, texto (\n = salto de
-// línea) y si avisa a sus roles. Sale en el canal de comunicados con el color de esa escala o división.
-// Escala: desde Teniente I (permisos.comunicadoEscala). División: sus miembros o permisos.comunicadoDivision.
+// /comunicado tipo destino titulo texto [mencionar] · comunicado oficial en nombre de una división,
+// de Asuntos internos (IAA) o de una escala, todo con las casillas del comando (sin formulario).
+// La 1.ª casilla (tipo) decide qué sale en la 2.ª (destino, autocompletar): las divisiones, las escalas
+// o solo Asuntos internos. Discord no deja ocultar casillas según otra: por eso cambia la lista, no la casilla.
+// Sale en el canal de comunicados con el color de esa escala o división.
+// Escala: desde Teniente I (permisos.comunicadoEscala). División/IAA: sus miembros o permisos.comunicadoDivision.
 
 import { MessageFlags, SlashCommandBuilder } from "discord.js";
 import { autocompletar, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, falla, hecho, logo, puede, rangosDeEscala, rolDe, sinPermiso } from "../features/sapd.js";
@@ -11,8 +13,16 @@ import { box, etiqueta, v2 } from "../lib/ui.js";
 
 const no = (interaction, texto) => interaction.reply({ embeds: [falla(interaction.guildId, texto)], flags: MessageFlags.Ephemeral });
 
-/** Escala o división elegida */
-const grupo = (guildId, tipo, id) => (tipo === "escala" ? cfg(guildId)?.escalas : cfg(guildId)?.divisiones)?.find((x) => x.id === id);
+const IAA = "internal"; // id de Asuntos internos en sapd.divisiones
+const TIPOS = { division: "División", iaa: "Asuntos internos", escala: "Escala" };
+
+/** Lista de la casilla «destino» según el tipo */
+function lista(guildId, tipo) {
+  const c = cfg(guildId);
+  if (tipo === "escala") return c?.escalas ?? [];
+  if (tipo === "iaa") return (c?.divisiones ?? []).filter((d) => d.id === IAA);
+  return c?.divisiones ?? [];
+}
 
 /** ¿Puede hablar en nombre de ese grupo? */
 const puedeGrupo = (member, tipo, g) =>
@@ -24,31 +34,34 @@ function rolesDe(guild, tipo, g) {
   return [...new Set(nombres.map((n) => rolDe(guild, n)?.id).filter(Boolean))];
 }
 
-const opciones = (s, nombre, desc) =>
-  s
-    .addStringOption((o) => o.setName(nombre).setDescription(desc).setRequired(true).setAutocomplete(true))
-    .addStringOption((o) => o.setName("titulo").setDescription("Título del comunicado").setRequired(true).setMaxLength(100))
-    .addStringOption((o) => o.setName("texto").setDescription("Texto (escribe \\n para saltar de línea)").setRequired(true).setMaxLength(4000))
-    .addBooleanOption((o) => o.setName("mencionar").setDescription("Avisar a sus roles (por defecto, no)"));
-
 export default {
   soloExtra: true,
   data: new SlashCommandBuilder()
-    .setName("comunicados")
-    .setDescription("Publicar un comunicado de una escala o de una división")
-    .addSubcommand((s) => opciones(s.setName("escala").setDescription("Comunicado desde una escala"), "escala", "Escala que lo publica"))
-    .addSubcommand((s) => opciones(s.setName("division").setDescription("Comunicado desde una división"), "division", "División que lo publica")),
+    .setName("comunicado")
+    .setDescription("Publicar un comunicado de una división, de Asuntos internos o de una escala")
+    .addStringOption((o) =>
+      o
+        .setName("tipo")
+        .setDescription("Quién publica el comunicado")
+        .setRequired(true)
+        .addChoices({ name: "División", value: "division" }, { name: "Asuntos internos (IAA)", value: "iaa" }, { name: "Escala", value: "escala" }),
+    )
+    .addStringOption((o) => o.setName("destino").setDescription("División o escala (según el tipo)").setRequired(true).setAutocomplete(true))
+    .addStringOption((o) => o.setName("titulo").setDescription("Título del comunicado").setRequired(true).setMaxLength(100))
+    .addStringOption((o) => o.setName("texto").setDescription("Texto (escribe \\n para saltar de línea)").setRequired(true).setMaxLength(4000))
+    .addBooleanOption((o) => o.setName("mencionar").setDescription("Avisar a sus roles (por defecto, no)")),
 
   async autocomplete(interaction) {
-    const sub = interaction.options.getSubcommand();
-    const c = cfg(interaction.guildId);
-    return autocompletar(interaction, (sub === "escala" ? c?.escalas : c?.divisiones) ?? []);
+    const tipo = interaction.options.getString("tipo");
+    if (!tipo) return interaction.respond([{ name: "Elige primero el tipo (1.ª casilla)", value: "_" }]);
+    return autocompletar(interaction, lista(interaction.guildId, tipo));
   },
 
   async execute(interaction) {
     if (await sinPermiso(interaction, "comunicado")) return;
-    const tipo = interaction.options.getSubcommand();
-    const g = grupo(interaction.guildId, tipo, interaction.options.getString(tipo, true));
+    const tipo = interaction.options.getString("tipo", true);
+    const id = tipo === "iaa" ? IAA : interaction.options.getString("destino", true);
+    const g = lista(interaction.guildId, tipo).find((x) => x.id === id);
     if (!g) return no(interaction, `Elige una ${tipo === "escala" ? "escala" : "división"} de la lista.`);
     if (!puedeGrupo(interaction.member, tipo, g)) {
       return no(
@@ -67,7 +80,7 @@ export default {
       ...v2(
         box(
           [
-            cabeceraSapd(logo(interaction.guild), etiqueta("SAPD · Comunicado", tipo === "escala" ? "Escala" : "División", discordTime(Date.now(), "f")), titulo, `Desde la **${g.nombre}**`),
+            cabeceraSapd(logo(interaction.guild), etiqueta("SAPD · Comunicado", TIPOS[tipo], discordTime(Date.now(), "f")), titulo, `Desde la **${g.nombre}**`),
             "===",
             texto,
             "---",

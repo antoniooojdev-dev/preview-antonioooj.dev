@@ -103,7 +103,7 @@ export const servidores = {
       "ausencia",
       "resolución-caso",
       "códigos-9",
-      "comunicados",
+      "comunicado",
     ],
     // SAPD: comandos policiales (features/sapd.js). Rangos, escalas y divisiones = roles de Discord,
     // buscados por ID en `roles` ({ "Oficial I": "id" }) o, si no está, por su nombre.
