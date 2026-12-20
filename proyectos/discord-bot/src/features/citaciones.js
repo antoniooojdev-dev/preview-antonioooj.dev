@@ -12,7 +12,7 @@ import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { log } from "../lib/logger.js";
 import { box, btn, etiqueta, h1, linkBtn, row, v2 } from "../lib/ui.js";
-import { E, cabeceraSapd, campo, canal, colorDe, datos, falla, logo, pad, registrarBoton } from "./sapd.js";
+import { E, cabeceraSapd, campo, canal, colorDe, datos, falla, logo, mencionOculta, pad, registrarBoton } from "./sapd.js";
 
 const H = 3600_000;
 const AVISOS = [
@@ -66,12 +66,14 @@ export function leerFechaHora(texto) {
 
 const titulo = (c) => (c.iaa ? "Citación · Asuntos internos" : "Citación");
 const subtitulo = (c) =>
-  `Citación **#${pad(c.numero)}**  ·  ${c.iaa ? "Presentarse es obligatorio. La conversación es confidencial." : "Presentarse en la fecha y el lugar indicados es obligatorio."}`;
+  c.iaa ? "Presentarse es obligatorio. La conversación es confidencial." : "Presentarse en la fecha y el lugar indicados es obligatorio.";
 
 /** Tarjeta de la citación con sus dos botones (la misma en el canal y por privado) */
 export function tarjetaCita(guild, c) {
   const e = (n, d) => E(guild.id, n, d);
   return v2(
+    // mención oculta al agente, encima de la tarjeta y en el mismo mensaje
+    c.id === "ejemplo" ? [] : mencionOculta([c.agente]),
     box(
       [
         cabeceraSapd(logo(guild), etiqueta("Comunicados SAPD"), titulo(c), subtitulo(c)),

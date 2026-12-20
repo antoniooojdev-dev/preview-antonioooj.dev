@@ -7,14 +7,14 @@
 //  · /permisos puede dar cada tipo a roles concretos (claves comunicado.division|iaa|escala): eso manda
 //    sobre las reglas de aquí.
 //  · texto: «\n» = salto de línea (se quitan los espacios de alrededor).
-//  · menciones: roles o personas (@…) a los que avisa, en un mensaje aparte debajo.
+//  · menciones: roles o personas (@…) a los que avisa, ocultas (||@||) encima del recuadro.
 //  · color: hex de la barra (#fad97f); si no, el de su escala o división.
 // Sale en el canal de comunicados con el botón «Confirmar lectura»: cada lectura se apunta una vez y
 // deja registro en sapd.canales.lecturas.
 
 import { ButtonStyle, MessageFlags, SlashCommandBuilder } from "discord.js";
 import {
-  E, autocompletar, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, escalaDeRango, falla, hecho, logo, puede, rangoDe, registrarBoton, siguiente, sinPermiso,
+  E, autocompletar, mencionOculta, cabeceraSapd, canal, cfg, colorDe, datos, enDivision, escalaDeRango, falla, hecho, logo, puede, rangoDe, registrarBoton, siguiente, sinPermiso,
 } from "../features/sapd.js";
 import { discordTime } from "../lib/duration.js";
 import { log } from "../lib/logger.js";
@@ -63,7 +63,7 @@ function leerMenciones(v) {
 
 /** Botón «Confirmar lectura» de un comunicado */
 const botonLectura = (guildId, n) =>
-  row(btn(`sapd:comleido:${n}`, "Confirmar lectura", { emoji: E(guildId, "confirmar_lectura", "📖"), style: ButtonStyle.Success }));
+  row(btn(`sapd:comleido:${n}`, "Confirmar lectura", { emoji: E(guildId, "confirmar_lectura", "📖"), style: ButtonStyle.Secondary }));
 
 // sapd:comleido:<n> → apunta la lectura (una vez por persona) y la registra en el canal de lecturas
 registrarBoton("comleido", async (interaction, n) => {
@@ -175,6 +175,8 @@ export default {
     const ch = canal(interaction, "comunicados");
     const msg = await ch.send({
       ...v2(
+        // menciones ocultas (||@||) encima del recuadro, en el mismo mensaje
+        mencionOculta([...menciones.roles.map((r) => `&${r}`), ...menciones.users]) ?? [],
         box(
           [
             cabeceraSapd(logo(interaction.guild), etiqueta("Comunicados SAPD"), titulo, `Desde la **${g.nombre}**`),
@@ -187,15 +189,8 @@ export default {
         ),
         botonLectura(interaction.guildId, n),
       ),
-      allowedMentions: { parse: [] },
+      allowedMentions: { roles: menciones.roles, users: menciones.users },
     });
-    // los componentes v2 no llevan `content`: el aviso va en un mensaje aparte, debajo
-    if (menciones.users.length || menciones.roles.length) {
-      await ch.send({
-        content: [...menciones.roles.map((r) => `<@&${r}>`), ...menciones.users.map((u) => `<@${u}>`)].join(" "),
-        allowedMentions: { roles: menciones.roles, users: menciones.users },
-      });
-    }
 
     datos(interaction.guildId).comunicados.push({ n, tipo, grupo: g.id, titulo, por: interaction.user.id, at: Date.now(), msg: msg.url, lecturas: {} });
     save();

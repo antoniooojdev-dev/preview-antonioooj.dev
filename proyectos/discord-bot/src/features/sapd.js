@@ -11,7 +11,7 @@ import { extra } from "../servidores.js";
 import { db, save } from "../lib/store.js";
 import { discordTime } from "../lib/duration.js";
 import { fail, info, ok } from "../lib/embeds.js";
-import { box, btn, etiqueta, h1, row, v2, v2Ephemeral, withThumb } from "../lib/ui.js";
+import { box, btn, etiqueta, h1, row, text, v2, v2Ephemeral, withThumb } from "../lib/ui.js";
 import { log } from "../lib/logger.js";
 
 export const pad = (n) => String(n).padStart(4, "0");
@@ -140,6 +140,10 @@ export async function sinPermiso(interaction, clave) {
 
 // ── Mensajes ─────────────────────────────────────────────────
 
+/** Mención oculta (||@||) encima de la tarjeta, en el mismo mensaje. ids de usuario; roles con prefijo «&» */
+export const mencionOculta = (ids = []) =>
+  ids.length ? text(`||${ids.map((id) => `<@${id}>`).join(" ")}||`) : null;
+
 /** Color de un tipo de tarjeta (sapd.colores[clave]) o el del tema del servidor */
 export const colorDe = (guildId, clave) => cfg(guildId)?.colores?.[clave] ?? de(guildId).tema.color;
 
@@ -159,13 +163,14 @@ export const campo = (i, titulo, valor) => `**\`${String(i).padStart(2, "0")}\` 
  * Tarjeta del registro: cabecera con logo, campos numerados y pie con autor y fecha.
  * @param {{ guild, tipo, numero?, titulo, subtitulo?, campos: [titulo, valor][], por, at?, pie?, color? }} o
  */
-export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, at = Date.now(), pie, color, lectura, cabecera }) {
+export function tarjeta({ guild, tipo, numero, titulo, subtitulo, campos, at = Date.now(), pie, color, lectura, cabecera = "Comunicados SAPD", menciones }) {
   const g = de(guild.id);
   const url = logo(guild);
   // cabecera siempre de 3 líneas (etiqueta con la fecha, título y subtítulo) para que el hueco
-  // hasta la barra sea igual en todas las tarjetas. Quién lo hace va en los campos.
+  // hasta la barra sea igual en todas las tarjetas. Quién lo hace va en los campos. Cabecera por defecto «Comunicados SAPD».
   const pieLineas = [pie && `-# ${pie}`, lectura && `-# ${lectura}`].filter(Boolean);
   return v2(
+    mencionOculta(menciones) ?? [],
     box(
       [
         // cabecera: texto fijo en lugar de «SAPD · Tipo #N · fecha» (p. ej. «Comunicados SAPD» en los rangos)
@@ -205,22 +210,26 @@ const lecturaCanal = (a) =>
       ? null
       : `${E(a.guildId, "aviso", "⚠️")} No se ha podido avisar por privado a <@${a.usuario}> (tiene los mensajes directos cerrados)`;
 
+/** Botón «Confirmar lectura» (por privado y en la tarjeta del canal; solo lo pulsa el usuario del aviso) */
+const botonLeido = (guild, clave, a) =>
+  row(
+    btn(`sapd:leido:${guild.id}:${clave}`, a.leido ? "Lectura confirmada" : "Confirmar lectura", {
+      emoji: a.leido ? E(guild.id, "aceptado", "✅") : E(guild.id, "confirmar_lectura", "📖"),
+      style: ButtonStyle.Secondary, // gris: el icono se ve mejor que sobre verde
+      disabled: !!a.leido,
+    }),
+  );
+
 /** Mensaje privado: la tarjeta + botón de confirmar lectura */
 function avisoPrivado(guild, clave, a) {
   const p = tarjeta({ guild, ...a.card, lectura: a.leido ? `${E(guild.id, "aceptado", "✅")} Lectura confirmada · ${discordTime(a.leido, "f")}` : null });
-  return {
-    ...p,
-    components: [
-      ...p.components,
-      row(
-        btn(`sapd:leido:${guild.id}:${clave}`, a.leido ? "Lectura confirmada" : "Confirmar lectura", {
-          emoji: a.leido ? E(guild.id, "aceptado", "✅") : E(guild.id, "confirmar_lectura", "📖"),
-          style: ButtonStyle.Success, // verde (también ya confirmada, desactivado)
-          disabled: !!a.leido,
-        }),
-      ),
-    ],
-  };
+  return { ...p, components: [...p.components, botonLeido(guild, clave, a)] };
+}
+
+/** Tarjeta del canal: línea de lectura y, en las de registrarConAviso, también el botón */
+function tarjetaCanal(guild, clave, a) {
+  const p = tarjeta({ guild, ...a.card, lectura: lecturaCanal(a) });
+  return a.botonCanal ? { ...p, components: [...p.components, botonLeido(guild, clave, a)] } : p;
 }
 
 /**
@@ -230,13 +239,14 @@ function avisoPrivado(guild, clave, a) {
 export async function registrarConAviso(interaction, canalClave, clave, card, usuario) {
   const { guild } = interaction;
   const d = datos(guild.id);
-  const a = { guildId: guild.id, card, usuario: usuario?.id ?? null, leido: null, dm: null };
+  if (usuario) card.menciones = [usuario.id]; // mención oculta encima de la tarjeta
+  const a = { guildId: guild.id, card, usuario: usuario?.id ?? null, leido: null, dm: null, botonCanal: !!usuario };
   if (usuario) {
     d.avisos[clave] = a;
     const dm = await usuario.send({ ...avisoPrivado(guild, clave, a), allowedMentions: { parse: [] } }).catch(() => null);
     if (dm) a.dm = { canal: dm.channelId, mensaje: dm.id };
   }
-  const msg = await publicar(interaction, canalClave, tarjeta({ guild, ...card, lectura: usuario ? lecturaCanal(a) : null }), {
+  const msg = await publicar(interaction, canalClave, usuario ? tarjetaCanal(guild, clave, a) : tarjeta({ guild, ...card }), {
     usuarios: usuario ? [usuario.id] : [],
   });
   if (usuario) {
@@ -261,7 +271,7 @@ export async function avisarPrivado(guild, clave, card, usuario, { canal, mensaj
   return lecturaCanal(a);
 }
 
-/** Botón «Confirmar lectura» (llega por privado, sin servidor) */
+/** Botón «Confirmar lectura» (por privado o en la tarjeta del canal) */
 async function confirmarLectura(interaction, guildId, clave) {
   const a = db.sapd?.[guildId]?.avisos?.[clave];
   const guild = interaction.client.guilds.cache.get(guildId);
@@ -272,11 +282,14 @@ async function confirmarLectura(interaction, guildId, clave) {
     a.leido = Date.now();
     save();
   }
-  await interaction.update({ ...avisoPrivado(guild, clave, a), allowedMentions: { parse: [] } });
-  const ch = await interaction.client.channels.fetch(a.canal).catch(() => null);
-  await ch?.messages
-    .edit(a.mensaje, { ...tarjeta({ guild, ...a.card, lectura: lecturaCanal(a) }), allowedMentions: { parse: [] } })
-    .catch((err) => log.warn("SAPD: no se pudo marcar la lectura en el canal:", err.message));
+  const enCanal = interaction.message?.id === a.mensaje;
+  const sin = { allowedMentions: { parse: [] } };
+  // se actualiza el mensaje pulsado y se edita el otro (canal ↔ privado)
+  await interaction.update({ ...(enCanal ? tarjetaCanal(guild, clave, a) : avisoPrivado(guild, clave, a)), ...sin });
+  const [chId, msgId, pago] = enCanal ? [a.dm?.canal, a.dm?.mensaje, avisoPrivado(guild, clave, a)] : [a.canal, a.mensaje, tarjetaCanal(guild, clave, a)];
+  if (!chId) return;
+  const ch = await interaction.client.channels.fetch(chId).catch(() => null);
+  await ch?.messages.edit(msgId, { ...pago, ...sin }).catch((err) => log.warn("SAPD: no se pudo marcar la lectura en el otro mensaje:", err.message));
 }
 
 // ── Formatos ─────────────────────────────────────────────────

@@ -166,7 +166,7 @@ export const servidores = {
       },
       // color de la barra de cada tarjeta (los comunicados usan el de su escala o división)
       colores: {
-        citacion: 0x3b82f6, // azul
+        citacion: 0x1e3a8a, // azul marino
         citacionIaa: 0xf472b6, // rosa (Asuntos internos)
         ascenso: 0x22c55e, // verde
         descenso: 0xef4444, // rojo

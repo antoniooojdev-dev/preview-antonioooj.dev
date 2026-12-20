@@ -75,7 +75,7 @@ export function box(parts, accent = ACCENT) {
   const c = new ContainerBuilder();
   if (accent !== null) c.setAccentColor(accent);
   for (const p of parts.flat()) {
-    if (p === null || p === undefined || p === false) continue;
+    if (p === null || p === undefined || p === false || p === 0 || p === "") continue; // 0 y "" de los «x.length && …»
     if (p === "---") c.addSeparatorComponents(sep());
     else if (p === "===") c.addSeparatorComponents(sep(true));
     else if (typeof p === "string") c.addTextDisplayComponents(text(p));

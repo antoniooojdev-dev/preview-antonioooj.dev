@@ -59,7 +59,7 @@ const ejemplo = (o) => tarjeta({ guild, por: BOT, pie: "EJEMPLO", ...o });
 // citación de ejemplo: el diseño de verdad, sin los botones y con «EJEMPLO» debajo
 const ejemploCita = (o) => {
   const p = tarjetaCita(guild, { id: "ejemplo", numero: 1, por: BOT, at: Date.now(), asistencia: null, recordatorios: {}, ...o });
-  p.components = [p.components[0]];
+  p.components = p.components.filter((x) => x.data?.type === 17); // solo el recuadro (sin mención ni botones)
   p.components[0].addTextDisplayComponents(new TextDisplayBuilder().setContent("-# EJEMPLO"));
   return p;
 };
@@ -99,10 +99,10 @@ const canales = [
   [K.rangos, "rangos", [
     guia({
       titulo: "Gestión de rangos",
-      comando: "/gestionar-rango accion agente",
+      comando: "/gestionar-rango agente rango-actual rango-proximo",
       quien: "Desde **Teniente I**, y los mandos. Solo a agentes de rango inferior al tuyo y nunca hasta tu rango.",
-      opciones: [["accion", `${E(G, "ascender", "⬆️")} Ascender o ${E(G, "descender", "⬇️")} Descender (un rango)`], ["agente", "a quién"]],
-      pasa: `El bot le quita el rol del rango actual y le pone el siguiente o el anterior; si cambia de escala, también el rol de la escala. Le llega por privado con **Confirmar lectura**. Orden: ${c.rangos.join(" › ")}.`,
+      opciones: [["agente", "a quién"], ["rango-actual", "el rango que tiene ahora (o «Sin rango»)"], ["rango-proximo", "el rango al que pasa: si es mayor, asciende; si es menor, desciende"]],
+      pasa: `El bot le quita sus roles de rango y le pone el nuevo; si cambia de escala, también el rol de la escala. Le llega por privado con **Confirmar lectura**. Orden: ${c.rangos.join(" › ")}.`,
     }),
     ejemplo({
       cabecera: "Comunicados SAPD", tipo: "Ascenso", titulo: "Ascenso",
