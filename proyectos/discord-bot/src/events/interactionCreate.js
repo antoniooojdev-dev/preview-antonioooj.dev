@@ -22,7 +22,7 @@ import { extra, tieneComando, tieneModulo } from "../servidores.js";
 // En un servidor extra (src/servidores.js) cada función necesita su módulo activado
 const MODULO = { verify: "verificacion", ticket: "tickets", sapd: "sapd" };
 // botones de funciones que van con un comando: funcionan si ese servidor tiene el comando
-const DE_COMANDO = { poll: "encuesta", giveaway: "sorteo", permisos: "permisos" };
+const DE_COMANDO = { poll: "encuesta", giveaway: "sorteo", permisos: "permisos", enlace: "creditos" };
 
 // customId de botones, menús y formularios: "<función>:<acción>:<argumento>"
 const handlers = {
