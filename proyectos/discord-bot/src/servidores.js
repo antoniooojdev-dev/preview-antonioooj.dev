@@ -161,6 +161,7 @@ export const servidores = {
         ausencias: "1582074376235389039",
         codigos9: "1582074377812451488",
         comunicados: "1582071511270031380",
+        lecturas: "1584330169236328530", // lecturas-comunicados: quién confirma la lectura de cada comunicado
         // solo guía y hoja fija: códigos-radiales 1582074379288846466 · denuncias 1582074380849127586
       },
       // color de la barra de cada tarjeta (los comunicados usan el de su escala o división)
@@ -178,6 +179,7 @@ export const servidores = {
         radio: 0x38bdf8, // celeste
         denuncia: 0xa78bfa, // violeta
         comunicado: 0xfad97f, // dorado
+        lectura: 0x22c55e, // verde: lectura de un comunicado confirmada
       },
       // /resolución-caso: tipos de ticket de cada caso (los demás son «otro»)
       casos: { iaa: ["denuncia_agente"], denuncia: ["denuncia_suceso"] },
@@ -227,6 +229,10 @@ export const servidores = {
       support: R.staff, // aviso si un tipo no tiene encargados
       staff: [R.jefe],
     },
+    // tickets abiertos a la vez por persona y texto de abajo de los paneles de tickets
+    maxTickets: 2,
+    pieTickets:
+      "Se pueden abrir un máximo de **dos tickets** simultáneamente. Al finalizar, llega el registro del ticket por privado. El equipo __nunca__ pide información confidencial fuera de un ticket.",
     // paneles de tickets: cada uno con sus tipos (npm run paneles-extra)
     panelesTickets: [
       {

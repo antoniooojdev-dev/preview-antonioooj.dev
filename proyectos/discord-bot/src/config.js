@@ -115,6 +115,8 @@ export function de(guildId) {
     roles: { staff: [], supportTeam: [], support: "", verified: "", ...e.roles },
     ids: e.channels,
     ticketTypes: e.ticketTypes,
+    maxTickets: e.maxTickets,
+    pieTickets: e.pieTickets,
     tema: {
       color: e.tema?.color ?? ACCENT,
       ok: e.tema?.botones === "oscuros" ? ButtonStyle.Secondary : ButtonStyle.Success,

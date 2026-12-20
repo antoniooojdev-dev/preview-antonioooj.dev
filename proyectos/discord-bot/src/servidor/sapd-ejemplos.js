@@ -162,10 +162,10 @@ const canales = [
   [K.comunicados, "comunicado", [
     guia({
       titulo: "Comunicados",
-      comando: "/comunicado tipo destino titulo texto [mencionar]",
-      quien: "**División / IAA:** sus miembros, desde Teniente I o los mandos. **Escala:** desde Teniente I.",
-      opciones: [["tipo", "División, Asuntos internos (IAA) o Escala"], ["destino", "cambia según el tipo: " + c.divisiones.map((d) => d.nombre).join(", ") + " · o " + c.escalas.map((e) => e.nombre).join(", ")], ["titulo", "título del comunicado"], ["texto", "el comunicado; escribe \\n para saltar de línea"], ["mencionar", "opcional: avisa a los roles de esa escala o división"]],
-      pasa: "El comunicado sale aquí firmado, en nombre de esa escala o división y con su color.",
+      comando: "/comunicado tipo titulo texto [menciones] [color]",
+      quien: "**Mi división:** la de tu rol de división. **IAA:** miembros de Asuntos internos o mandos. **Mi escala:** la de tu rango, desde Teniente I.",
+      opciones: [["tipo", "Mi división, Asuntos internos (IAA) o Mi escala"], ["titulo", "título del comunicado"], ["texto", "el comunicado; escribe \\n para saltar de línea"], ["menciones", "opcional: roles o personas a mencionar (@rol @persona)"], ["color", "opcional: color de la barra en hex, p. ej. #fad97f"]],
+      pasa: "El comunicado sale aquí firmado, con su color y el botón «Confirmar lectura»: cada lectura queda registrada en #lecturas-comunicados.",
     }),
     v2(
       box(

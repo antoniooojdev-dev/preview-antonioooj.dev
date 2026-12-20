@@ -55,7 +55,7 @@ export function panelMessage(guildId, { banner, lang = "es", tipos = null, titul
   const todos = tiposDe(guildId);
   const claves = tipos?.filter((k) => todos[k]) ?? Object.keys(todos);
   const ticketTypes = Object.fromEntries(claves.map((k) => [k, enIdioma(todos[k], lang)]));
-  const { nombre, tema, extra: esExtra } = de(guildId);
+  const { nombre, tema, extra: esExtra, pieTickets } = de(guildId);
   if (lang === "en") {
     return v2(
       box([
@@ -93,7 +93,7 @@ export function panelMessage(guildId, { banner, lang = "es", tipos = null, titul
         .map((t, i) => `**\`${String(i + 1).padStart(2, "0")}\`**  ${t.icono ?? t.emoji} **${t.label.toLocaleUpperCase("es-ES")}**\n-# ${t.desc}`)
         .join(esExtra ? "\n\n" : "\n"),
       corte,
-      "-# **Un ticket a la vez**  ·  al cerrarlo, la conversación llega por privado  ·  el equipo __nunca__ pide pagos ni contraseñas fuera de un ticket",
+      `-# ${pieTickets ?? "**Un ticket a la vez**  ·  al cerrarlo, la conversación llega por privado  ·  el equipo __nunca__ pide pagos ni contraseñas fuera de un ticket"}`,
     ], tema.color),
     // el menú va debajo, fuera del recuadro (como el botón de las normas)
     row(
@@ -195,8 +195,10 @@ const isSupport = (member, ticket) =>
   [...de(member.guild.id).roles.supportTeam, ...encargados(member.guild.id, ticket?.type)].some((r) => member.roles.cache.has(r)) ||
   member.permissions.has(PermissionFlagsBits.ManageChannels);
 
+/** Tickets abiertos del usuario; devuelve uno de ellos si ya ha llegado al máximo del servidor (servidores.js → maxTickets, 1 por defecto) */
 function openTicketOf(guild, userId) {
-  return Object.entries(db.tickets).find(([channelId, t]) => t.guildId === guild.id && t.ownerId === userId && guild.channels.cache.has(channelId));
+  const abiertos = Object.entries(db.tickets).filter(([channelId, t]) => t.guildId === guild.id && t.ownerId === userId && guild.channels.cache.has(channelId));
+  return abiertos.length >= (de(guild.id).maxTickets ?? 1) ? abiertos[0] : undefined;
 }
 
 // ── Router ───────────────────────────────────────────────────
@@ -222,7 +224,9 @@ export async function onModal(interaction, action, arg, lang) {
 
 /** Aviso de que ya tiene un ticket abierto */
 const yaAbierto = (id, lang, guildId) =>
-  lang === "en"
+  (de(guildId).maxTickets ?? 1) > 1
+    ? failG(guildId, `Solo se pueden tener **${de(guildId).maxTickets} tickets a la vez**, y ya los tienes abiertos (por ejemplo, <#${id}>).`, "Máximo de tickets abiertos")
+    : lang === "en"
     ? failG(guildId, `You can only have **one ticket at a time**, and there is one open already: <#${id}>`, "Ticket already open")
     : failG(guildId, `Solo se puede tener **un ticket a la vez**, y ya hay uno abierto: <#${id}>`, "Ticket ya abierto");
 
