@@ -12,6 +12,7 @@ import * as clientes from "../features/clientes.js";
 import * as enlaces from "../features/enlaces.js";
 import * as sapd from "../features/sapd.js";
 import * as permisos from "../features/permisos.js";
+import * as resenas from "../features/resenas.js";
 import { onModal as proyectoModal } from "../commands/proyecto.js";
 import { onModal as novedadModal } from "../commands/novedad.js";
 import { onModal as publicarModal } from "../commands/publicar.js";
@@ -37,6 +38,7 @@ const handlers = {
     bot: clientes.onButton,
     sapd: sapd.onButton,
     permisos: permisos.onButton,
+    resena: resenas.onButton,
   },
   select: {
     ticket: tickets.onSelect,
@@ -55,6 +57,7 @@ const handlers = {
     tarea: tareas.onModal,
     bot: clientes.onModal,
     sapd: sapd.onModal,
+    resena: resenas.onModal,
   },
 };
 
@@ -79,6 +82,15 @@ export default {
       if (interaction.isButton() && interaction.customId.startsWith("sapd:cita:")) {
         const [, , accion, guildId, id] = interaction.customId.split(":");
         return sapd.onButton(interaction, "cita", accion, guildId, id).catch((err) => log.error("sapd:cita:", err));
+      }
+      // reseñas de clientes: el botón y su formulario (llegan por privado)
+      if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith("resena:")) {
+        const [, accion, producto] = interaction.customId.split(":");
+        const fn = interaction.isButton() ? resenas.onButton : resenas.onModal;
+        return fn(interaction, accion, producto).catch(async (err) => {
+          log.error(`${interaction.customId}:`, err);
+          await replyError(interaction);
+        });
       }
       if (interaction.isRepliable()) await replyError(interaction, "Este bot solo funciona dentro de un servidor.");
       return;
