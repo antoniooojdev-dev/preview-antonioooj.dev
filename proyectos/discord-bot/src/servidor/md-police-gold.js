@@ -1,5 +1,5 @@
-// Mensaje privado: hay novedades en el Police Gold, con botón al aviso de su post del foro.
-//   node --env-file=.env src/servidor/md-police-gold.js <usuarioId>
+// Mensaje privado para clientes del Police Gold: agradece la compra y avisa de su retirada, con botón al aviso de su post del foro.
+//   node --env-file=.env src/servidor/md-police-gold.js <usuarioId> [--editar <msgId>]
 
 import { REST, Routes } from "discord.js";
 import { box, etiqueta, gallery, h1, h3, linkBtn, row, v2 } from "../lib/ui.js";
@@ -17,18 +17,26 @@ const cuerpo = v2(
   box(
     [
       gallery("https://antonioooj.dev/fivem/policia-gold/media/tablet_sapd_gold_promo.webp"),
-      etiqueta("Notificación", "Scripts de FiveM"),
-      h1("Novedades en el Police Gold", "<:aviso:1582085610733174827>"),
-      "Hay una actualización importante sobre el **Sistema de Policía SAPD GOLD**.",
+      etiqueta("Aviso para clientes", "Sistema de Policía SAPD GOLD"),
+      h1("Estimado cliente", "<:partnership:1578162616365490257>"),
+      "Muchas gracias por la compra del **Sistema de Policía SAPD GOLD** y por la confianza depositada en mi trabajo.",
+      "Le escribo para informarle de que el script **dejará de estar disponible en la tienda** próximamente.",
       "---",
       [
-        h3("Qué ha cambiado", "<:informacion:1582085604508827812>"),
-        "> El script **se retira de la tienda** y dejará de recibir actualizaciones.",
-        `> **25 de diciembre de 2026 · 17:00** (hora de España) · <t:${FECHA}:R>`,
+        h3("Fecha de retirada", "<:pendiente:1578068588693159956>"),
+        "> **25 de diciembre de 2026 · 17:00** (hora de España)",
+        `> <t:${FECHA}:R>`,
       ].join("\n"),
       "---",
-      "-# Pulsa el botón para ir a su apartado y ver el cambio completo.",
-      row(linkBtn("Ver el cambio", AVISO, { id: "1582085574255452382", name: "ver_ticket" })),
+      [
+        h3("Qué cambia desde ese momento", "<:informacion:1582085604508827812>"),
+        "<:cerrado:1582085576595611690> **Fin de la venta:** ya no se podrá adquirir.",
+        "<:eliminado:1578101828841775144> **Fin de las actualizaciones:** no recibirá versiones nuevas.",
+      ].join("\n"),
+      "---",
+      "Gracias de nuevo por su apoyo.\n**antonioooj.dev**",
+      "-# Pulse el botón para ver el aviso completo en su apartado.",
+      row(linkBtn("Ver el aviso", AVISO, { id: "1582085574255452382", name: "ver_ticket" })),
     ],
     0xd4af37,
   ),
@@ -36,6 +44,9 @@ const cuerpo = v2(
 
 const rest = new REST().setToken(process.env.DISCORD_TOKEN);
 const md = await rest.post(Routes.userChannels(), { body: { recipient_id: usuario } });
-const m = await enviar(md.id, cuerpo);
+const i = process.argv.indexOf("--editar");
+const m = i >= 0
+  ? await rest.patch(Routes.channelMessage(md.id, process.argv[i + 1]), { body: { components: cuerpo.components.map((c) => c.toJSON()) } })
+  : await enviar(md.id, cuerpo);
 console.log(`MD a ${md.recipients?.[0]?.username} → mensaje ${m.id}`);
 process.exit(0);
