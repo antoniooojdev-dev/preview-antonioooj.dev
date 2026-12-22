@@ -18,9 +18,9 @@ const cuerpo = v2(
     [
       gallery("https://antonioooj.dev/fivem/policia-gold/media/tablet_sapd_gold_promo.webp"),
       etiqueta("Aviso para clientes", "Sistema de Policía SAPD GOLD"),
-      h1("Estimado cliente", "<:partnership:1578162616365490257>"),
-      "Muchas gracias por la compra del **Sistema de Policía SAPD GOLD** y por la confianza depositada en mi trabajo.",
-      "Le escribo para informarle de que el script **dejará de estar disponible en la tienda** próximamente.",
+      h1("Estimado cliente"),
+      "Gracias por haber elegido el **Sistema de Policía SAPD GOLD** para su servidor. Su compra y su confianza han sido un apoyo muy importante para este proyecto.",
+      "Por ello, quiero comunicarle personalmente que esta edición **se retirará de la tienda de forma definitiva**. A continuación encontrará todos los detalles.",
       "---",
       [
         h3("Fecha de retirada", "<:pendiente:1578068588693159956>"),
@@ -40,7 +40,6 @@ const cuerpo = v2(
       ].join("\n"),
       "---",
       "Gracias de nuevo por su apoyo.\n**antonioooj.dev**",
-      "-# Pulse el botón para ver el aviso completo en su apartado.",
       row(linkBtn("Ver el aviso", AVISO, { id: "1582085574255452382", name: "ver_ticket" })),
     ],
     0xd4af37,
