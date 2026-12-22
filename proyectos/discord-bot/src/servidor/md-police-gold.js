@@ -34,6 +34,11 @@ const cuerpo = v2(
         "<:eliminado:1578101828841775144> **Fin de las actualizaciones:** no recibirá versiones nuevas.",
       ].join("\n"),
       "---",
+      [
+        h3("Próximamente", "<:soon:1580709854123794432>"),
+        "El **Sistema de Policía SAPD** se encuentra en una **fase de reestructuración**. Su lanzamiento será en breve y llegará **con un descuento**.",
+      ].join("\n"),
+      "---",
       "Gracias de nuevo por su apoyo.\n**antonioooj.dev**",
       "-# Pulse el botón para ver el aviso completo en su apartado.",
       row(linkBtn("Ver el aviso", AVISO, { id: "1582085574255452382", name: "ver_ticket" })),
