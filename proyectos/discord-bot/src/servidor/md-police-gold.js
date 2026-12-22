@@ -18,9 +18,10 @@ const cuerpo = v2(
     [
       gallery("https://antonioooj.dev/fivem/policia-gold/media/tablet_sapd_gold_promo.webp"),
       etiqueta("Aviso para clientes", "Sistema de Policía SAPD GOLD"),
-      h1("Estimado cliente"),
-      "Gracias por haber elegido el **Sistema de Policía SAPD GOLD** para su servidor. Su compra y su confianza han sido un apoyo muy importante para este proyecto.",
-      "Por ello, quiero comunicarle personalmente que esta edición **se retirará de la tienda de forma definitiva**. A continuación encontrará todos los detalles.",
+      h1("Actualización Police Gold"),
+      "Estimado cliente, espero que se encuentre bien.",
+      "En primer lugar, se agradece la compra del **Sistema de Policía SAPD GOLD** y la confianza depositada en este proyecto.",
+      "Mediante este mensaje se comunica que esta edición **se retirará de la tienda de forma definitiva**. A continuación se detallan la fecha y los cambios previstos.",
       "---",
       [
         h3("Fecha de retirada", "<:pendiente:1578068588693159956>"),
@@ -30,7 +31,7 @@ const cuerpo = v2(
       "---",
       [
         h3("Qué cambia desde ese momento", "<:informacion:1582085604508827812>"),
-        "<:aceptado:1578068275621920920> **Su compra se mantiene:** podrá seguir usando la versión que ya tiene.",
+        "<:aceptado:1578068275621920920> **La compra se mantiene:** se podrá seguir usando la versión ya adquirida.",
         "<:cerrado:1582085576595611690> **Fin de la venta:** ya no se podrá adquirir.",
         "<:eliminado:1578101828841775144> **Fin de las actualizaciones:** no recibirá versiones nuevas.",
       ].join("\n"),
@@ -40,7 +41,7 @@ const cuerpo = v2(
         "El **Sistema de Policía SAPD** se encuentra en una **fase de reestructuración**. Su lanzamiento será en breve y llegará **con un descuento**.",
       ].join("\n"),
       "---",
-      "Gracias de nuevo por su apoyo.\n**antonioooj.dev**",
+      "Se agradece de nuevo el apoyo recibido.\n**antonioooj.dev**",
       row(linkBtn("Ver el aviso", AVISO, { id: "1582085574255452382", name: "ver_ticket" })),
     ],
     0xd4af37,
