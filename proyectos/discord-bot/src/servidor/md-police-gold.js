@@ -2,7 +2,7 @@
 //   node --env-file=.env src/servidor/md-police-gold.js <usuarioId> [--editar <msgId>]
 
 import { REST, Routes } from "discord.js";
-import { box, etiqueta, gallery, h1, h3, linkBtn, row, v2 } from "../lib/ui.js";
+import { box, etiqueta, h1, h3, linkBtn, row, v2 } from "../lib/ui.js";
 import { enviar } from "./anuncio-script.js";
 
 const usuario = process.argv[2];
@@ -16,7 +16,6 @@ const FECHA = Math.floor(Date.parse("2026-12-25T17:00:00+01:00") / 1000);
 const cuerpo = v2(
   box(
     [
-      gallery("https://antonioooj.dev/fivem/policia-gold/media/tablet_sapd_gold_promo.webp"),
       etiqueta("Aviso para clientes", "Sistema de Policía SAPD GOLD"),
       h1("Actualización Police Gold"),
       "Estimado cliente, espero que se encuentre bien.",
@@ -24,7 +23,7 @@ const cuerpo = v2(
       "Mediante este mensaje se comunica que esta edición **se retirará de la tienda de forma definitiva**. A continuación se detallan la fecha y los cambios previstos.",
       "---",
       [
-        h3("Fecha de retirada", "<:pendiente:1578068588693159956>"),
+        h3("Fecha de retirada"),
         "> **25 de diciembre de 2026 · 17:00** (hora de España)",
         `> <t:${FECHA}:R>`,
       ].join("\n"),
@@ -37,7 +36,7 @@ const cuerpo = v2(
       ].join("\n"),
       "---",
       [
-        h3("Próximamente", "<:soon:1580709854123794432>"),
+        h3("Próximamente"),
         "El **Sistema de Policía SAPD** se encuentra en una **fase de reestructuración**. Su lanzamiento será en breve y llegará **con un descuento**.",
       ].join("\n"),
       "---",
