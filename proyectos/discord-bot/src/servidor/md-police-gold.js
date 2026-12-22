@@ -42,7 +42,7 @@ const cuerpo = v2(
       "===",
       [
         h3("Reseña"),
-        "También se puede dejar una reseña del script. Solo hay que rellenar un breve formulario con la valoración, la categoría y un comentario.",
+        "También se puede dejar una reseña del script. Solo hay que rellenar un breve formulario con la valoración, las categorías y un comentario.",
       ].join("\n"),
       "===",
       "Se agradece de nuevo el apoyo recibido.",
