@@ -29,7 +29,7 @@ const cuerpo = v2(
       ].join("\n"),
       "===",
       [
-        h3("Qué cambia desde ese momento", "<:informacion:1582085604508827812>"),
+        h3("Qué cambia desde ese momento"),
         "<:aceptado:1578068275621920920> **La compra se mantiene:** se podrá seguir usando la versión ya adquirida.",
         "<:cerrado:1582085576595611690> **Fin de la venta:** ya no se podrá adquirir.",
         "<:eliminado:1578101828841775144> **Fin de las actualizaciones:** no recibirá versiones nuevas.",
