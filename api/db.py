@@ -12,6 +12,7 @@ db.py · Base de datos del chat (SQLite, en data/chat.db).
                 'ticket': el ticket (chat) al que se vinculó; sus avisos van ahí mientras esté abierto.
   proyecto_eventos -> historial de cambios de cada proyecto.
   opiniones  -> opiniones que dejan los visitantes desde la portada (se leen en /admin).
+  ventas     -> scripts vendidos en Tebex (llegan por webhook, ver ventas.py; se leen en /admin).
   ajustes    -> valores sueltos en JSON (p. ej. «estado»: tu modo en «Sobre mí»).
 """
 import json
@@ -101,6 +102,21 @@ CREATE TABLE IF NOT EXISTS opiniones (
     usuario_id  TEXT REFERENCES usuarios(id) ON DELETE SET NULL,
     creado      INTEGER NOT NULL,
     leida       INTEGER
+);
+CREATE TABLE IF NOT EXISTS ventas (
+    transaccion  TEXT PRIMARY KEY,
+    estado       TEXT NOT NULL,
+    importe      REAL NOT NULL,
+    moneda       TEXT NOT NULL,
+    impuestos    REAL NOT NULL DEFAULT 0,
+    comision     REAL NOT NULL DEFAULT 0,
+    metodo       TEXT NOT NULL DEFAULT '',
+    usuario      TEXT NOT NULL DEFAULT '',
+    usuario_id   TEXT NOT NULL DEFAULT '',
+    pais         TEXT NOT NULL DEFAULT '',
+    productos    TEXT NOT NULL,
+    creado       INTEGER NOT NULL,
+    actualizado  INTEGER NOT NULL
 );
 """
 
@@ -594,3 +610,32 @@ def borrar_opinion(id_: int) -> None:
 def opiniones_sin_leer() -> int:
     with conexion() as db:
         return db.execute("SELECT COUNT(*) FROM opiniones WHERE leida IS NULL").fetchone()[0]
+
+
+# ---------- ventas (Tebex) ----------
+
+def guardar_venta(v: dict, ganada: bool = False) -> bool:
+    """Crea o actualiza una venta. True si es nueva o cambia de estado. Un «pagada» o «rechazada»
+    que llega tarde no pisa un reembolso ni una disputa (salvo que la disputa se haya ganado)."""
+    t = ahora()
+    with conexion() as db:
+        vieja = db.execute("SELECT estado FROM ventas WHERE transaccion = ?", (v["transaccion"],)).fetchone()
+        if not vieja:
+            db.execute(
+                """INSERT INTO ventas (transaccion, estado, importe, moneda, impuestos, comision, metodo, usuario,
+                                       usuario_id, pais, productos, creado, actualizado)
+                   VALUES (:transaccion, :estado, :importe, :moneda, :impuestos, :comision, :metodo, :usuario,
+                           :usuario_id, :pais, :productos, :t, :t)""", {**v, "t": t})
+            return True
+        if vieja["estado"] == v["estado"]:
+            return False
+        if v["estado"] == "rechazada" or (v["estado"] == "pagada" and vieja["estado"] != "rechazada" and not ganada):
+            return False
+        db.execute("UPDATE ventas SET estado = ?, actualizado = ? WHERE transaccion = ?",
+                   (v["estado"], t, v["transaccion"]))
+        return True
+
+
+def ventas() -> list:
+    with conexion() as db:
+        return db.execute("SELECT * FROM ventas ORDER BY creado DESC, rowid DESC LIMIT 500").fetchall()

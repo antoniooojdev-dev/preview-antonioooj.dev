@@ -41,6 +41,7 @@ import transcripcion  # noqa: E402
 import tickets  # noqa: E402
 import opiniones  # noqa: E402
 import estadisticas  # noqa: E402
+import ventas  # noqa: E402
 
 DISCORD_API = "https://discord.com/api/v10"
 CLIENT_ID = (os.getenv("DISCORD_CLIENT_ID") or "").strip()
@@ -113,7 +114,8 @@ async def cabeceras(request: Request, call_next):
         return JSONResponse({"detail": "Demasiadas peticiones. Espera un momento."}, status_code=429,
                             headers={"Retry-After": "30"})
     # CSRF: lo que cambia datos solo se acepta si viene de la propia web
-    if escribe and not seguridad.origen_valido(request.headers.get("origin"), request.headers.get("referer")):
+    # (el aviso de Tebex viene de su servidor, sin origen: a ese lo valida su firma, ver ventas.py)
+    if escribe and request.url.path != ventas.RUTA and not seguridad.origen_valido(request.headers.get("origin"), request.headers.get("referer")):
         return JSONResponse({"detail": "Origen no permitido"}, status_code=403)
     inicio = time.perf_counter()
     respuesta = await call_next(request)
@@ -671,6 +673,7 @@ app.include_router(estado.crear_router(solo_admin))
 # Canción de Spotify que estás escuchando (también en «Sobre mí»)
 app.include_router(spotify.crear_router(solo_admin, API_URL, PUBLIC_URL))
 # Opiniones que dejan los visitantes desde la portada
+app.include_router(ventas.crear_router(solo_admin, ADMIN_IDS))
 app.include_router(opiniones.crear_router(solo_admin, usuario_json))
 # Visitas de la web (anónimas, sin cookies) y consumo del servidor: pestaña «Estadísticas»
 app.include_router(estadisticas.crear_router(solo_admin, lambda uid: uid in ADMIN_IDS))

@@ -1814,9 +1814,71 @@ function iniciar(panel: HTMLElement) {
   }
 
 
+  // ── ventas ─────────────────────────────────
+  // Scripts vendidos en Tebex; los apunta la API con los avisos que manda Tebex (api/ventas.py).
+
+  interface Venta {
+    transaccion: string;
+    estado: string;
+    importe: number;
+    moneda: string;
+    impuestos: number;
+    metodo: string;
+    usuario: string;
+    pais: string;
+    productos: string[];
+    creado: number;
+  }
+  const ESTADO_VENTA: Record<string, string> = {
+    pagada: "Pagada",
+    rechazada: "Rechazada",
+    reembolsada: "Reembolsada",
+    disputa: "En disputa",
+    disputa_perdida: "Disputa perdida",
+    disputa_cerrada: "Disputa cerrada",
+  };
+
+  async function cargarVentas() {
+    const { configurado, ventas } = await api<{ configurado: boolean; ventas: Venta[] }>("/api/panel/ventas");
+    const dinero = (n: number, m: string) => n.toLocaleString("es-ES", { style: "currency", currency: m });
+    const pagadas = ventas.filter((v) => v.estado === "pagada");
+    // un total por moneda: no se pueden sumar entre sí
+    const totales = new Map<string, number>();
+    for (const v of pagadas) totales.set(v.moneda, (totales.get(v.moneda) ?? 0) + v.importe);
+    $<HTMLElement>('[data-dato="ventasResumen"]', panel).textContent = !configurado
+      ? "falta conectar el aviso de Tebex (TEBEX_WEBHOOK_SECRET)"
+      : pagadas.length
+        ? `${pagadas.length} pagadas · ${[...totales].map(([m, n]) => dinero(n, m)).join(" + ")} cobrados, impuestos incluidos`
+        : "aún no hay ninguna";
+    $<HTMLUListElement>(".pn-ventas", panel).replaceChildren(
+      ...(ventas.length
+        ? ventas.map((v) =>
+            h(
+              "li",
+              {},
+              h(
+                "article",
+                { class: "pn-op" },
+                h(
+                  "div",
+                  { class: "pn-op__top" },
+                  h("strong", {}, dinero(v.importe, v.moneda)),
+                  h("span", { class: "pn-op__tema" }, ESTADO_VENTA[v.estado] ?? v.estado),
+                  h("time", { class: "pn-op__fecha", title: fecha.format(new Date(v.creado * 1000)) }, haceCuanto(v.creado)),
+                ),
+                h("p", { class: "pn-op__texto" }, v.productos.join(", ")),
+                h("div", { class: "pn-op__quien" }, [v.usuario, v.pais, v.metodo].filter(Boolean).join(" · ")),
+                h("div", { class: "pn-op__quien mono" }, v.transaccion),
+              ),
+            ),
+          )
+        : [h("li", { class: "pn-ops__vacio" }, "Aún no ha llegado ninguna venta.")]),
+    );
+  }
+
   // ── secciones ──────────────────────────────
 
-  type Seccion = "proyectos" | "bots" | "estado" | "opiniones" | "estadisticas";
+  type Seccion = "proyectos" | "bots" | "estado" | "opiniones" | "ventas" | "estadisticas";
   let botsCargados = false;
   let estadisticas: ReturnType<typeof montarEstadisticas> | null = null;
 
@@ -1837,6 +1899,9 @@ function iniciar(panel: HTMLElement) {
     // Las opiniones se piden cada vez que se abre su pestaña (pueden llegar nuevas)
     if (s === "opiniones") {
       cargarOpiniones().catch((e) => aviso(e instanceof Error ? e.message : "Error al cargar las opiniones", true));
+    }
+    if (s === "ventas") {
+      cargarVentas().catch((e) => aviso(e instanceof Error ? e.message : "Error al cargar las ventas", true));
     }
     // Los bots se piden a Discord: solo al abrir su sección por primera vez
     if (s === "bots" && !botsCargados) {
@@ -1902,7 +1967,7 @@ function iniciar(panel: HTMLElement) {
     let inicial: Seccion = "proyectos";
     try {
       const guardada = localStorage.getItem("aj-panel-seccion");
-      if (guardada === "bots" || guardada === "estado" || guardada === "opiniones" || guardada === "estadisticas") inicial = guardada;
+      if (guardada === "bots" || guardada === "estado" || guardada === "opiniones" || guardada === "ventas" || guardada === "estadisticas") inicial = guardada;
     } catch {}
     if (location.hash.startsWith("#bot-")) inicial = "bots";
     irASeccion(inicial);
