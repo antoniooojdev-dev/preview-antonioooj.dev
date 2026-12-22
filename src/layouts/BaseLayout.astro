@@ -2,6 +2,7 @@
 import "@/styles/global.css";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
+import Carrito from "@/components/Carrito.astro";
 import SiteLoader from "@/components/SiteLoader.astro";
 import logoMask from "@/assets/logo-mask.png";
 import { site, socials } from "@/data/site";
@@ -130,6 +131,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer fondo={fondoPie} />
+    <Carrito />
 
     <script>
       import "@/scripts/i18n";

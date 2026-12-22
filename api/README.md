@@ -48,11 +48,11 @@ server {
     # SAMEORIGIN (no DENY): las demos jugables de /servicios/fivem/... se cargan en un iframe de la propia web
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
-    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(self \"https://pay.tebex.io\"), usb=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
     # La misma que en public/_headers. connect-src y form-action incluyen web3forms: sin él, el
     # formulario de contacto no podría enviar.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com; frame-src 'self' https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.tebex.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com https://headless.tebex.io; form-action 'self' https://api.web3forms.com; frame-src 'self' https://www.youtube-nocookie.com https://pay.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests" always;
 
     # Borradores que están en public/ y no deben verse en producción
     location ~ ^/(test|pruebas)\.html$ { return 404; }

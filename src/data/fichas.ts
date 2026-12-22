@@ -49,6 +49,9 @@ export interface Ficha {
   proximamente?: boolean;
   /** paquete en la tienda de Tebex: «Comprar ahora» lleva ahí (sin él, sale el aviso de la ficha) */
   tienda?: string;
+  /** número del paquete en Tebex: con él se compra sin salir de la web (src/data/tebex.ts) y `tienda`
+   *  queda de reserva por si falla */
+  paquete?: number;
   version: string;
   frameworks: string[];
   /** puntos fuertes (para tarjetas o la tienda) */

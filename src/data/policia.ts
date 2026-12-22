@@ -21,6 +21,7 @@ export const policia: Ficha = {
   descuento: 25,
   nuevo: true,
   tienda: "https://antonioooj-dev-store.tebex.store/package/sapd-police-tablet",
+  paquete: 7864545,
   version: "3.2.1",
   frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["Tablet MDT completa", "17 rangos y 10 divisiones", "Central con mapa en vivo", "App SAPD para ciudadanos"],

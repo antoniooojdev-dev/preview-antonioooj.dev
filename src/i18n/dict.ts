@@ -25,6 +25,7 @@ import { interactivo } from "./textos/interactivo";
 import { discord } from "./textos/discord";
 import { mantenimiento } from "./textos/mantenimiento";
 import { bot } from "./textos/bot";
+import { cesta } from "./textos/cesta";
 
 export const IDIOMAS = [
   { id: "es", nombre: "Español", corto: "ES", locale: "es-ES" },
@@ -465,7 +466,7 @@ export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
 // el resto de la web va por zonas en src/i18n/textos/
 const TABLA = new Map<string, Trad>();
-for (const lista of [bot, mantenimiento, discord, D, portada, servicios, demos, proyectos, cuenta, chat, contacto, legal, fivem, fichas, interactivo]) {
+for (const lista of [cesta, bot, mantenimiento, discord, D, portada, servicios, demos, proyectos, cuenta, chat, contacto, legal, fivem, fichas, interactivo]) {
   for (const [es, tr] of Object.entries(lista)) TABLA.set(norm(es), tr);
 }
 

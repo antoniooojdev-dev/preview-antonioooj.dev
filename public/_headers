@@ -6,15 +6,16 @@
 # 'unsafe-inline' en scripts porque Astro mete scripts pequeños en cada página; aun así, un código
 # inyectado no podría mandar nada a otro servidor (connect-src / form-action), cargar plugins
 # (object-src) ni cambiar la base de los enlaces (base-uri).
+# Tebex (compra de scripts, src/data/tebex-config.ts): js/headless/pay.tebex.io, payment y allow-popups.
 # Si algo deja de cargar, mira la consola del navegador y añade ese dominio a su directiva.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Cross-Origin-Opener-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://pay.tebex.io"), usb=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com; form-action 'self' https://api.web3forms.com; frame-src 'self' https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://js.tebex.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com https://headless.tebex.io; form-action 'self' https://api.web3forms.com; frame-src 'self' https://www.youtube-nocookie.com https://pay.tebex.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; upgrade-insecure-requests
 
 # Borrador de diseño que está en public/: que no lo indexen los buscadores
 /test.html

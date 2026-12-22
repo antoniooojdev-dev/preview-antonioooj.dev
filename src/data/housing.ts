@@ -22,6 +22,7 @@ export const housing: Ficha = {
   nuevo: true,
   nuevoTexto: "Acaba de salir el housing",
   tienda: "https://antonioooj-dev-store.tebex.store/package/housing",
+  paquete: 7884178,
   version: "1.5.0",
   frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["Panel del staff para crear casas", "Interiores IPL y MLO del juego", "5.375 muebles para decorar", "App «Mi casa» con timbre y cámara"],

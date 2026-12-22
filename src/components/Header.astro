@@ -49,6 +49,11 @@ import { IDIOMAS } from "@/i18n/dict";
         </ul>
       </div>
       <ThemeToggle />
+      <!-- cesta de scripts (Carrito.astro): solo en la sección FiveM o si hay algo dentro -->
+      <button type="button" class="hd-cesta" data-cesta-abrir hidden aria-label="Abrir la cesta" title="Cesta">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Z"></path><path d="M9 8V7a3 3 0 0 1 6 0v1"></path></svg>
+        <span data-cesta-num hidden></span>
+      </button>
       <!-- Sin sesión, Chat y Contactar pasan por /login; con sesión van directos (ver script) -->
       <a href="/admin" class="btn btn-ghost cta hd-admin" hidden>Admin</a>
       <a href="/login?volver=/chat" class="btn btn-ghost cta btn-barrido" data-con-sesion="/chat">Chat</a>
@@ -430,6 +435,39 @@ import { IDIOMAS } from "@/i18n/dict";
   .lang__menu button[aria-checked="true"] b {
     background: var(--fg);
     color: var(--bg-elev);
+  }
+
+  .hd-cesta {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .hd-cesta:hover {
+    border-color: var(--fg);
+  }
+
+  .hd-cesta span {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: grid;
+    place-items: center;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.25rem;
+    border-radius: 99px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.625rem;
+    font-weight: 700;
   }
 
   .hd-account {

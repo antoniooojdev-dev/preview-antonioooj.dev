@@ -22,6 +22,7 @@ export const inventario: Ficha = {
   nuevo: true,
   nuevoTexto: "Acaba de salir el inventario",
   tienda: "https://antonioooj-dev-store.tebex.store/package/inventory",
+  paquete: 7884176,
   version: "3.2.0",
   frameworks: ["ESX Legacy", "QBCore", "Qbox"],
   fuertes: ["Casillas con arrastrar y soltar", "Ropa, mochila y chaleco puestos", "Lanzar objetos y cogerlos del suelo", "Crear objetos sin reiniciar"],

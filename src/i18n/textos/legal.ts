@@ -61,7 +61,7 @@ export const legal: Record<string, Trad> = {
     pt: "Aqui você tem, sem letras miúdas, quais dados pessoais trato quando você usa este site, para quê, por quanto tempo e o que pode fazer com eles. Aplicam-se o Regulamento (UE) 2016/679 (RGPD) e a Lei Orgânica espanhola 3/2018 de Proteção de Dados e garantia dos direitos digitais (LOPDGDD).",
     fr: "Voici, sans petits caractères, quelles données personnelles je traite lorsque vous utilisez ce site, pourquoi, pendant combien de temps et ce que vous pouvez faire. Le Règlement (UE) 2016/679 (RGPD) et la loi organique espagnole 3/2018 sur la protection des données et les droits numériques (LOPDGDD) s'appliquent.",
   },
-  "Última actualización: 26 de octubre de 2026": { en: "Last updated: 26 October 2026", pt: "Última atualização: 26 de outubro de 2026", fr: "Dernière mise à jour : 26 octobre 2026" },
+  "Última actualización: 22 de diciembre de 2026": { en: "Last updated: 22 December 2026", pt: "Última atualização: 22 de dezembro de 2026", fr: "Dernière mise à jour : 22 décembre 2026" },
   "Buscar en la política de privacidad": { en: "Search the privacy policy", pt: "Buscar na política de privacidade", fr: "Rechercher dans la politique de confidentialité" },
   "Busca algo: cookies, chat, borrar mis datos…": { en: "Search: cookies, chat, delete my data…", pt: "Busque algo: cookies, chat, apagar meus dados…", fr: "Rechercher : cookies, chat, supprimer mes données…" },
   "Borrar búsqueda": { en: "Clear search", pt: "Limpar busca", fr: "Effacer la recherche" },

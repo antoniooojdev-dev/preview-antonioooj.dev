@@ -1,0 +1,141 @@
+---
+// Cesta de scripts de FiveM: panel lateral que abren «Comprar ahora» (data-paquete, en
+// CabeceraFicha.astro) y el botón de la cabecera. La lógica está en src/scripts/carrito.ts y los
+// productos en src/data/tebex.ts. Va en BaseLayout, así la cesta sigue al cambiar de página.
+import { productos } from "@/data/tebex";
+import { tebex } from "@/data/tebex-config";
+---
+
+<dialog class="cesta" data-cesta data-productos={JSON.stringify(productos)} aria-labelledby="cesta-t" data-lenis-prevent>
+  <div class="cesta__caja">
+    <header class="cesta__cab">
+      <h2 id="cesta-t">Tu cesta</h2>
+      <button type="button" class="cesta__x" data-cesta-cerrar aria-label="Cerrar la cesta">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </header>
+
+    <div class="cesta__cuerpo">
+      <ul role="list" class="cesta__lista" data-cesta-lista></ul>
+
+      <div class="cesta__aviso" data-cesta-vacia hidden>
+        <b>La cesta está vacía</b>
+        <p>Elige un script del catálogo y aparecerá aquí.</p>
+        <a href="/servicios/fivem#catalogo" class="btn btn-ghost" data-cesta-cerrar>Ver los scripts</a>
+      </div>
+
+      <div class="cesta__aviso" data-cesta-gracias hidden>
+        <b>¡Gracias por tu compra!</b>
+        <p>Tebex te envía el recibo por correo. El script aparece en tu cuenta de Cfx.re, listo para descargar.</p>
+        <a href="https://portal.cfx.re/assets/granted-assets" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Descargar en Cfx.re</a>
+        <a href="/documentacion" class="btn btn-ghost">Cómo se instala</a>
+      </div>
+    </div>
+
+    <footer class="cesta__pie" data-cesta-pie hidden>
+      <dl class="cesta__cuentas">
+        <div><dt>Subtotal</dt><dd data-cesta-base>—</dd></div>
+        <div><dt>IVA o impuestos de tu país</dt><dd data-cesta-iva>—</dd></div>
+        <div class="cesta__total"><dt>Total</dt><dd data-cesta-total>—</dd></div>
+      </dl>
+
+      <p class="cesta__cuenta" data-cesta-cuenta hidden>
+        <span>Compras como</span> <b data-cesta-usuario data-no-i18n></b>
+        <button type="button" data-cesta-cambiar>Cambiar cuenta</button>
+      </p>
+      <p class="cesta__nota" data-cesta-entrar>
+        Primero entras con tu cuenta de Cfx.re, la misma que usa tu servidor, y vuelves aquí para pagar.
+      </p>
+
+      <p class="cesta__error" role="alert" data-cesta-error hidden>
+        <span data-cesta-error-t></span>
+        <a href={tebex.tienda} target="_blank" rel="noopener">Comprar en la tienda de Tebex</a>
+      </p>
+
+      <button type="button" class="btn btn-primary cesta__pagar" data-cesta-pagar>Entrar con Cfx.re</button>
+
+      <p class="cesta__tebex">
+        Pagos procesados por <b>Tebex</b>. Tebex Limited se encarga del cobro, la entrega, las facturas y los reembolsos.{" "}
+        <a href="https://checkout.tebex.io/terms" target="_blank" rel="noopener noreferrer">Condiciones de Tebex</a>
+      </p>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  import "@/scripts/carrito";
+</script>
+
+<style>
+  .cesta {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(27rem, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+  }
+  .cesta[open] {
+    animation: cesta-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cesta::backdrop {
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(3px);
+  }
+  @keyframes cesta-in {
+    from { transform: translateX(100%); }
+  }
+  .cesta [hidden] { display: none; }
+
+  .cesta__caja { display: flex; flex-direction: column; height: 100%; }
+  .cesta__cab {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border);
+  }
+  .cesta__cab h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.03em; }
+  .cesta__x {
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+    border: 1px solid var(--border); border-radius: 50%; cursor: pointer;
+  }
+  .cesta__x:hover { border-color: var(--fg); }
+
+  .cesta__cuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4) var(--space-5); }
+  .cesta__lista { display: grid; gap: var(--space-4); }
+  .cesta__lista :global(li) { display: grid; grid-template-columns: 6rem 1fr auto; gap: var(--space-3); align-items: center; }
+  .cesta__lista :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); background: #0a0a0a; }
+  .cesta__lista :global(a) { font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
+  .cesta__lista :global(a:hover) { text-decoration: underline; }
+  .cesta__lista :global(button) { display: block; margin-top: 0.25rem; padding: 0; font-size: var(--fs-xs); color: var(--fg-subtle); text-decoration: underline; cursor: pointer; }
+  .cesta__lista :global(button:hover) { color: var(--fg); }
+  .cesta__lista :global(.cesta__precio) { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+  .cesta__aviso { display: grid; gap: var(--space-3); padding-block: var(--space-6); text-align: center; }
+  .cesta__aviso b { font-size: 1.15rem; }
+  .cesta__aviso p { color: var(--fg-muted); font-size: var(--fs-sm); line-height: 1.55; }
+  .cesta__aviso :global(.btn) { justify-content: center; }
+
+  .cesta__pie { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); border-top: 1px solid var(--border); }
+  .cesta__cuentas { display: grid; gap: 0.35rem; margin: 0; font-size: var(--fs-sm); color: var(--fg-muted); }
+  .cesta__cuentas div { display: flex; justify-content: space-between; gap: var(--space-3); }
+  .cesta__cuentas dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cesta__cuentas .cesta__total { padding-top: 0.5rem; border-top: 1px solid var(--border); color: var(--fg); font-size: 1.2rem; font-weight: 750; }
+
+  .cesta__cuenta, .cesta__nota { font-size: var(--fs-xs); line-height: 1.5; color: var(--fg-muted); }
+  .cesta__cuenta b { color: var(--fg); }
+  .cesta__cuenta button { margin-left: 0.4rem; padding: 0; text-decoration: underline; color: inherit; cursor: pointer; }
+  .cesta__error { padding: 0.7rem 0.85rem; border: 1px solid var(--border-strong); border-radius: 10px; font-size: var(--fs-xs); line-height: 1.5; }
+  .cesta__error a, .cesta__tebex a { text-decoration: underline; }
+  .cesta__pagar { justify-content: center; width: 100%; }
+  .cesta__pagar:disabled { opacity: 0.55; cursor: wait; }
+  .cesta__tebex { font-size: 0.6875rem; line-height: 1.5; color: var(--fg-subtle); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cesta[open] { animation: none; }
+  }
+</style>

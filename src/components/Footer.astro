@@ -48,6 +48,11 @@ const { fondo = true } = Astro.props;
         <li><a class="link" href="/documentacion">Documentación</a></li>
       </ul>
     </div>
+
+    <p class="tebex">
+      Los pagos de los scripts de FiveM los procesa Tebex Limited, que se encarga del cobro, la entrega, las facturas y
+      los reembolsos.
+    </p>
   </div>
 
   {
@@ -193,5 +198,13 @@ const { fondo = true } = Astro.props;
     .grid {
       grid-template-columns: 1fr;
     }
+  }
+
+  .tebex {
+    grid-column: 1 / -1;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-xs);
+    color: var(--fg-subtle);
   }
 </style>
