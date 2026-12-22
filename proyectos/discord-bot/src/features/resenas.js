@@ -2,8 +2,8 @@
 // canal que solo ve el equipo. Una por persona y producto: si la repite, se actualiza la suya.
 // customId: resena:abrir:<producto> (botón) · resena:enviar:<producto> (formulario)
 
-import { CheckboxGroupBuilder, escapeMarkdown, LabelBuilder, ModalBuilder, RadioGroupBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
-import { box, etiqueta, h3, v2 } from "../lib/ui.js";
+import { escapeMarkdown, LabelBuilder, ModalBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import { box, etiqueta, h1, h3, v2 } from "../lib/ui.js";
 import { log } from "../lib/logger.js";
 import { db, save } from "../lib/store.js";
 
@@ -11,14 +11,6 @@ const CANAL = "1579556664808575088"; // «priv»
 const DORADO = 0xd4af37;
 const PRODUCTOS = { "police-gold": "Sistema de Policía SAPD GOLD" };
 
-const NOTAS = {
-  5: ["Excelente", "Supera lo esperado"],
-  4: ["Muy bueno", "Cumple muy bien, con algún detalle por pulir"],
-  3: ["Bueno", "Cumple con lo esperado"],
-  2: ["Mejorable", "Hay varios aspectos que mejorar"],
-  1: ["Malo", "No cumple con lo esperado"],
-};
-const estrellas = (n) => "⭐".repeat(n);
 const CATEGORIAS = {
   general: "Opinión general",
   diseno: "Diseño de la tablet y los menús",
@@ -33,12 +25,9 @@ export const formulario = (producto) =>
     .setCustomId(`resena:enviar:${producto}`)
     .setTitle("Reseña del Police Gold")
     .addLabelComponents(
-      new LabelBuilder().setLabel("Valoración").setRadioGroupComponent(
-        new RadioGroupBuilder().setCustomId("nota").setRequired(true)
-          .addOptions([5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${estrellas(n)}  ${NOTAS[n][0]}`, description: NOTAS[n][1] }))),
-      ),
-      new LabelBuilder().setLabel("Categorías").setDescription("Se pueden marcar varias").setCheckboxGroupComponent(
-        new CheckboxGroupBuilder().setCustomId("categorias").setRequired(true).setMinValues(1).setMaxValues(Object.keys(CATEGORIAS).length)
+      new LabelBuilder().setLabel("Categoría").setDescription("Se pueden elegir varias").setStringSelectMenuComponent(
+        new StringSelectMenuBuilder().setCustomId("categorias").setPlaceholder("Elegir categoría").setRequired(true)
+          .setMinValues(1).setMaxValues(Object.keys(CATEGORIAS).length)
           .addOptions(Object.entries(CATEGORIAS).map(([value, label]) => ({ value, label }))),
       ),
       new LabelBuilder().setLabel("Reseña").setTextInputComponent(
@@ -52,7 +41,7 @@ export const ficha = (r, usuario, producto) =>
     box(
       [
         etiqueta("Reseña de cliente", PRODUCTOS[producto]),
-        `# ${estrellas(r.nota)}\n### ${r.nota}/5  ·  ${NOTAS[r.nota][0]}`,
+        h1("Nueva reseña"),
         "---",
         [h3("Categorías"), r.categorias.map((c) => `\`${CATEGORIAS[c]}\``).join("  ")].join("\n"),
         "---",
@@ -72,8 +61,7 @@ export async function onButton(interaction, accion, producto) {
 export async function onModal(interaction, accion, producto) {
   if (accion !== "enviar" || !Object.hasOwn(PRODUCTOS, producto)) return;
   const r = {
-    nota: Number(interaction.fields.getRadioGroup("nota", true)),
-    categorias: [...interaction.fields.getCheckboxGroup("categorias")],
+    categorias: [...interaction.fields.getStringSelectValues("categorias")],
     texto: interaction.fields.getTextInputValue("texto").trim(),
     at: Date.now(),
   };
@@ -91,7 +79,7 @@ export async function onModal(interaction, accion, producto) {
   m ??= await canal.send(cuerpo);
   lista[interaction.user.id].messageId = m.id;
   save();
-  log.info(`Reseña de ${interaction.user.username} (${producto}): ${r.nota}/5`);
+  log.info(`Reseña de ${interaction.user.username} (${producto})`);
 
   await interaction.editReply({
     ...v2(
