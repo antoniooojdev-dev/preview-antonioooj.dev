@@ -2,7 +2,7 @@
 //   node --env-file=.env src/servidor/md-police-gold.js <usuarioId> [--editar <msgId>]
 
 import { REST, Routes } from "discord.js";
-import { box, etiqueta, h1, h3, linkBtn, row, v2 } from "../lib/ui.js";
+import { box, etiqueta, h1, h3, linkBtn, row, sep, v2 } from "../lib/ui.js";
 import { enviar } from "./anuncio-script.js";
 
 const usuario = process.argv[2];
@@ -40,7 +40,8 @@ const cuerpo = v2(
         "El **Sistema de Policía SAPD** se encuentra en una **fase de reestructuración**. Su lanzamiento será en breve y llegará **con un descuento**.",
       ].join("\n"),
       "---",
-      "Se agradece de nuevo el apoyo recibido.\n**antonioooj.dev**",
+      "Se agradece de nuevo el apoyo recibido.",
+      sep(true, false), // espacio antes del botón, sin línea
       row(linkBtn("Ver el aviso", AVISO, { id: "1582085574255452382", name: "ver_ticket" })),
     ],
     0xd4af37,
