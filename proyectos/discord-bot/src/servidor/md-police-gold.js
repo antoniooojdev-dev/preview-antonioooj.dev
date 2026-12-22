@@ -24,7 +24,7 @@ const cuerpo = v2(
       "---",
       [
         h3("Fecha de retirada"),
-        "> **25 de diciembre de 2026 · 17:00** (hora de España)",
+        "> **25 de diciembre de 2026 · 17:00 (GMT+1)**",
         `> <t:${FECHA}:R>`,
       ].join("\n"),
       "---",
