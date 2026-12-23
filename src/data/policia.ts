@@ -35,7 +35,7 @@ export const policia: Ficha = {
     { v: 62, l: "objetos para la calle" },
     { v: 30, l: "tablas que crea solo" },
   ],
-  promo: { src: `${M}/tablet_sapd_promo.webp`, t: "SAPD Tablet: terminal policial completa" },
+  promo: { src: `${M}/police_mdt_promo.webp`, t: "SAPD Tablet: terminal policial completa" },
   modulos: [
     {
       id: "mdt",
@@ -53,7 +53,7 @@ export const policia: Ficha = {
         "Entrada con placa y contraseña y pantallas de entrar y salir de servicio.",
       ],
       video: "",
-      galeria: [{ src: `${M}/tablet_sapd_promo.webp`, t: "Tablet MDT del SAPD" }],
+      galeria: [{ src: `${M}/police_mdt_promo.webp`, t: "Tablet MDT del SAPD" }],
     },
     {
       id: "central",
@@ -123,7 +123,7 @@ export const policia: Ficha = {
         { q: "720p", src: `${M}/sapd.webm` },
         { q: "480p", src: `${M}/sapd-480p.webm` },
       ],
-      poster: `${M}/tablet_sapd_promo.webp`,
+      poster: `${M}/police_mdt_promo.webp`,
       imagen: `${M}/tablet_app_sapd.webp`,
       galeria: [
         { src: `${M}/tablet_app_sapd.webp`, t: "App SAPD en la tablet del ciudadano" },

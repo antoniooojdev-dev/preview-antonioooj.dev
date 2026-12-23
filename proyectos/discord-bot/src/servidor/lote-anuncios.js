@@ -32,7 +32,7 @@ function tienda(lang, ping) {
   const canal = ch(en ? "en_tienda" : "tienda");
   return v2(
     box([
-      gallery("https://antonioooj.dev/fivem/policia/media/tablet_sapd_promo.webp", "https://antonioooj.dev/fivem/sistema-bandas/media/tablet_bandas_promo.webp"),
+      gallery("https://antonioooj.dev/fivem/policia/media/police_mdt_promo.webp", "https://antonioooj.dev/fivem/sistema-bandas/media/tablet_bandas_promo.webp"),
       etiqueta(en ? "📢 Announcement" : "📢 Anuncio", r && `<@&${r}>`),
       h1(en ? "New store channel" : "Nuevo canal de tienda"),
       en
@@ -94,7 +94,7 @@ const novedadPolicia = {
   nombre: "Sistema de Policía SAPD",
   categoria: "fivem",
   proyecto: proyectoPol,
-  imagen: "https://antonioooj.dev/fivem/policia/media/tablet_sapd_promo.webp",
+  imagen: "https://antonioooj.dev/fivem/policia/media/police_mdt_promo.webp",
   enlace: "https://antonioooj.dev/servicios/fivem/policia/",
   titulo: "Evidencias, huellas y K9",
   tituloEn: "Evidence, fingerprints and K9",

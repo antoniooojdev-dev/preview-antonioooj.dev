@@ -144,7 +144,7 @@ export const scriptsFivem: ScriptFivem[] = [
     resumen: "Trabajo de policía completo: MDT, multas, cacheos, esposas, radar y gestión del cuerpo.",
     claves: ["MDT con fichas y antecedentes", "Rangos, servicio y divisiones", "Avisos y aviso de agente herido"],
     frameworks: ["ESX Legacy", "QBCore", "Qbox"],
-    portada: "/fivem/policia/media/tablet_sapd_promo.webp",
+    portada: "/fivem/policia/media/police_mdt_promo.webp",
     pila: "/fivem/policia/media/tablet_sapd.webp",
     datos: [{ v: "MDT", l: "propio" }],
   },
