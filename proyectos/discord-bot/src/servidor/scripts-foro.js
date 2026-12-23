@@ -8,6 +8,7 @@
 // Se ejecuta donde está el db.json bueno (en la VM) y con el bot parado, porque guarda en db.json.
 
 import fs from "node:fs";
+import path from "node:path";
 import { Client, GatewayIntentBits } from "discord.js";
 import config from "../config.js";
 import { db, flush } from "../lib/store.js";
@@ -74,7 +75,8 @@ for (const s of orden) {
   if (p.version !== datos.version || p.status !== datos.status) p.fichaAt = Date.now();
   Object.assign(p, datos);
   // imagen nueva de la web en la ficha de los dos idiomas (sustituye la que tuviera)
-  const img = await imageFile(s.portada, "portada");
+  // con el nombre de su archivo: si se llamara igual que la anterior, Discord se queda con la antigua
+  const img = await imageFile(s.portada, path.parse(s.portada ?? "").name);
   if (img) p.imageRef = img.ref;
   for (const lang of LANGS_PROYECTO) {
     const hilo = p[LK[lang].thread] && (await guild.channels.fetch(p[LK[lang].thread]).catch(() => null));
