@@ -91,10 +91,6 @@ export const fichas: Record<string, Trad> = {
   "La tienda abre muy pronto. Mientras, escríbeme por el chat.": { en: "The store opens very soon. In the meantime, message me on the chat.", pt: "A loja abre muito em breve. Enquanto isso, me escreva pelo chat.", fr: "La boutique ouvre très bientôt. En attendant, écrivez-moi sur le chat." },
 
   // ── Policía (SAPD) ──
-  "Sistema de Policía SAPD GOLD": { en: "SAPD Police System GOLD", pt: "Sistema de Polícia SAPD GOLD", fr: "Système de police SAPD GOLD" },
-  "El mismo sistema de policía, con diseño dorado": { en: "The same police system, with a gold design", pt: "O mesmo sistema de polícia, com design dourado", fr: "Le même système de police, avec un design doré" },
-  "Acaba de salir la edición GOLD de la policía": { en: "The GOLD edition of the police script is out now", pt: "Acabou de sair a edição GOLD da polícia", fr: "L'édition GOLD de la police est disponible" },
-  "SAPD Tablet GOLD: terminal policial completa": { en: "SAPD Tablet GOLD: complete police terminal", pt: "SAPD Tablet GOLD: terminal policial completo", fr: "SAPD Tablet GOLD : terminal de police complet" },
   "Funciones comunes del script": { en: "Shared script functions", pt: "Funções comuns do script", fr: "Fonctions communes du script" },
   "Añádelo al server.cfg después del framework, de ox_lib y de oxmysql.": { en: "Add it to server.cfg after the framework, ox_lib and oxmysql.", pt: "Adicione-o ao server.cfg depois do framework, do ox_lib e do oxmysql.", fr: "Ajoutez-la au server.cfg après le framework, ox_lib et oxmysql." },
   "Arranca el servidor: las tablas se crean solas y se ajustan a la codificación de tu base de datos.": { en: "Start the server: the tables are created automatically and match your database encoding.", pt: "Inicie o servidor: as tabelas são criadas sozinhas e se ajustam à codificação do seu banco de dados.", fr: "Démarrez le serveur : les tables se créent toutes seules et s'adaptent à l'encodage de votre base de données." },
